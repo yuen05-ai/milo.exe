@@ -4,20 +4,557 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Quick Borrow · milo.exe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/quick-borrow.css">
 </head>
 <body>
   <div id="site-header"></div>
 
-  <main class="page">
-    <h1 class="page__title">Quick Borrow</h1>
-    <div class="placeholder">
-      <div class="placeholder__icon">⚡</div>
-      <h2 class="placeholder__title">Coming soon</h2>
-      <p class="placeholder__text">Module 2: Smart Borrowing System is under construction.</p>
+  <main class="page qb-page">
+    <div class="qb-glow qb-glow--a" aria-hidden="true"></div>
+    <div class="qb-glow qb-glow--b" aria-hidden="true"></div>
+
+    <!-- Module 2 secondary navigation -->
+    <nav class="modnav" aria-label="Smart Borrowing sections">
+      <div class="modnav__inner" id="borrow-nav"><!-- built by borrow.js --></div>
+    </nav>
+
+    <!-- Hero: Z-pattern (text left, glass art right) -->
+    <section class="hero">
+      <div class="hero__copy">
+        <p class="hero__eyebrow">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+          Module 2 · Smart Borrowing · UUM
+        </p>
+        <h1 class="hero__title">Smart borrowing for campus life.</h1>
+        <p class="hero__sub">Borrow what you need — calculators, chargers, umbrellas and more — for free,
+          from students just around your inasis. No deposits, no fees. Owners approve every request.</p>
+        <div class="hero__ctas">
+          <button type="button" class="btn-hero btn-hero--primary" id="cta-quick-borrow">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+            Quick Borrow
+          </button>
+          <button type="button" class="btn-hero btn-hero--ghost" id="cta-browse">Browse Items</button>
+        </div>
+      </div>
+
+      <div class="hero__art" aria-hidden="true">
+        <svg viewBox="0 0 440 340" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="hgl" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#ADD3EA"/><stop offset="1" stop-color="#5BB4EA"/>
+            </linearGradient>
+            <linearGradient id="hgd" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#3B7497"/><stop offset="1" stop-color="#2a5a7a"/>
+            </linearGradient>
+          </defs>
+          <circle cx="330" cy="60" r="90" fill="url(#hgl)" opacity="0.55"/>
+          <circle cx="70" cy="290" r="70" fill="url(#hgl)" opacity="0.4"/>
+          <rect x="90" y="60" width="260" height="220" rx="34" fill="url(#hgl)" opacity="0.5"/>
+          <rect x="90" y="60" width="260" height="220" rx="34" fill="none" stroke="#ffffff" stroke-opacity="0.8" stroke-width="2"/>
+          <rect x="120" y="96" width="200" height="148" rx="22" fill="#ffffff" opacity="0.55"/>
+          <path d="M150 200 q40 -60 80 -20 t80 -40" fill="none" stroke="url(#hgd)" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="152" cy="126" r="14" fill="#3B7497" opacity="0.85"/>
+        </svg>
+        <div class="hero-float hero-float--1">
+          <span class="hero-float__icon">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+          </span>
+          Free · no deposit
+        </div>
+        <div class="hero-float hero-float--2">
+          <span class="hero-float__icon">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          </span>
+          Nearby inasis owners
+        </div>
+        <div class="hero-float hero-float--3">
+          <span class="hero-float__icon">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+          </span>
+          Owner-approved handover
+        </div>
+      </div>
+    </section>
+
+    <!-- Smart search -->
+    <section class="search-wrap" aria-label="Smart search">
+      <div class="search-shell">
+        <div class="search-shell__field">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="search" id="search-input" placeholder="Search items, brands or models — e.g. “Casio calculator”"
+            aria-label="Search borrowing items by keyword">
+        </div>
+        <div class="search-shell__field" style="flex:0 1 240px;">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <select id="search-location" aria-label="Your current campus location">
+            <option value="">Your location</option>
+          </select>
+        </div>
+        <button type="button" class="btn-imgsearch" id="img-search-btn">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg>
+          Search by photo
+        </button>
+        <input type="file" id="img-search-file" accept="image/*" hidden>
+        <div class="img-preview" id="img-preview" hidden></div>
+        <button type="button" class="img-remove" id="img-remove" hidden aria-label="Remove uploaded image">×</button>
+      </div>
+      <p class="search-hint">Tip: “Search by photo” is a labelled demo — real image matching arrives in a later phase.</p>
+    </section>
+
+    <!-- Browse -->
+    <section class="qb-section" id="browse" aria-label="Browse items">
+      <div class="qb-section__head">
+        <div>
+          <h2 class="qb-section__title">Browse items</h2>
+          <p class="qb-section__hint">Everything here is free to borrow. Tap a card for condition, rules and duration.</p>
+        </div>
+        <p class="result-line"><strong id="result-count">0</strong> items found</p>
+      </div>
+
+      <!-- Hierarchical filter panel -->
+      <div class="filter-shell">
+        <div class="filter-shell__top">
+          <button type="button" class="filter-toggle" id="filter-toggle" aria-expanded="true" aria-controls="filter-grid">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 6h16M7 12h10M10 18h4"/></svg>
+            Filter categories
+          </button>
+          <span class="result-line" style="font-size:.8rem;">Select a category, then pick subcategories</span>
+        </div>
+
+        <div class="filter-grid" id="filter-grid">
+          <ul class="fcat-list" id="fcat-list"><!-- built by borrow.js --></ul>
+
+          <div>
+            <p class="fsub-title" id="fsub-title"></p>
+            <ul class="fsub-list" id="fsub-list"><!-- built by borrow.js --></ul>
+          </div>
+
+          <div class="fquick">
+            <label>Availability
+              <select id="filter-availability">
+                <option value="all">All items</option>
+                <option value="available">Available now</option>
+                <option value="unavailable">On loan</option>
+              </select>
+            </label>
+            <label>Campus location
+              <select id="filter-location"></select>
+            </label>
+            <label>Brand / model
+              <select id="filter-brand"></select>
+            </label>
+            <label>Condition
+              <select id="filter-condition"></select>
+            </label>
+          </div>
+        </div>
+
+        <div class="filter-shell__actions">
+          <button type="button" class="btn-filter btn-filter--clear" id="fclear">Clear</button>
+          <button type="button" class="btn-filter btn-filter--done" id="fdone">Done</button>
+        </div>
+      </div>
+
+      <div class="item-grid" id="item-grid"><!-- built by borrow.js --></div>
+    </section>
+
+    <!-- Quick Borrow -->
+    <section class="qb-section" id="quick-borrow" aria-label="Quick Borrow">
+      <div class="qb-section__head">
+        <div>
+          <h2 class="qb-section__title">Quick Borrow</h2>
+          <p class="qb-section__hint">Need something urgently? Tell us what, where and when — we rank the best available matches.</p>
+        </div>
+      </div>
+      <div class="qb-shell">
+        <div class="qb-form">
+          <div class="qb-field">
+            <label for="qb-item">Required item</label>
+            <input type="text" id="qb-item" placeholder="e.g. power bank, raincoat, HDMI cable">
+          </div>
+          <div class="qb-field">
+            <label for="qb-location">Current campus location</label>
+            <select id="qb-location"></select>
+          </div>
+          <div class="qb-field">
+            <label for="qb-time">Needed time</label>
+            <input type="datetime-local" id="qb-time">
+          </div>
+          <button type="button" class="btn-hero btn-hero--primary" id="qb-find">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            Find matches
+          </button>
+        </div>
+        <div class="qb-results" id="qb-results" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- Post a Request entry point -->
+    <section class="qb-section" aria-label="Post a request">
+      <div class="request-banner">
+        <div>
+          <h3>Can't find what you need?</h3>
+          <p>Post a request describing the item, your location and when you need it — nearby owners will be able to
+            respond with offers. The full request workflow is coming in the next phase.</p>
+        </div>
+        <button type="button" class="btn-hero btn-hero--ghost" id="cta-post-request">Post a Request — soon</button>
+      </div>
+    </section>
+
+    <p class="qb-footnote">
+      SAPE PUNYA · Module 2 Smart Borrowing demo. Borrowing and lending are always free —
+      no deposits, no fees, no point deductions. Owners approve every request and set the maximum duration.
+      Sample catalogue entries are mock data with original generated placeholder images (SVG).
+    </p>
+
+    <!-- ================= Wishlist view ================= -->
+    <section class="qb-view" id="view-wishlist" hidden aria-label="Wishlist">
+      <div class="qb-section__head">
+        <div>
+          <h2 class="qb-section__title">Wishlist</h2>
+          <p class="qb-section__hint">Items you've saved. Saving never reserves an item — anyone can still borrow it.</p>
+        </div>
+        <p class="result-line"><strong id="wishlist-count">0</strong> saved</p>
+      </div>
+      <div class="item-grid" id="wishlist-grid"></div>
+    </section>
+
+    <!-- ================= Lend an Item view ================= -->
+    <section class="qb-view" id="view-lend" hidden aria-label="Lend an Item">
+      <div class="qb-section__head">
+        <div>
+          <h2 class="qb-section__title">Lend an Item</h2>
+          <p class="qb-section__hint">List something you're willing to share with other students. It's free — always.</p>
+        </div>
+      </div>
+
+      <form class="qb-shell lend-form" id="lend-form" novalidate>
+        <p class="lend-points-note">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+          Earn 10 points for every successfully completed lending transaction.
+        </p>
+
+        <fieldset class="lend-fieldset">
+          <legend>Photos</legend>
+          <div class="photo-upload">
+            <div class="photo-slots" id="photo-slots"><!-- previews built by JS --></div>
+            <button type="button" class="btn-imgsearch" id="photo-add-btn">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg>
+              Add photos
+            </button>
+            <input type="file" id="photo-input" accept="image/png,image/jpeg,image/webp" multiple hidden>
+            <p class="lend-field-msg" id="photo-msg">Up to 4 photos · JPG, PNG or WebP · max 4&nbsp;MB each · resized automatically</p>
+          </div>
+        </fieldset>
+
+        <fieldset class="lend-fieldset">
+          <legend>Item details</legend>
+          <div class="lend-grid">
+            <div class="qb-field lend-span2">
+              <label for="lend-name">Item name *</label>
+              <input type="text" id="lend-name" maxlength="80" placeholder="e.g. Casio fx-570EX Calculator">
+            </div>
+            <div class="qb-field">
+              <label for="lend-category">Main category *</label>
+              <select id="lend-category" required></select>
+            </div>
+            <div class="qb-field">
+              <label for="lend-sub">Subcategory *</label>
+              <select id="lend-sub" required></select>
+            </div>
+            <div class="qb-field">
+              <label for="lend-brand">Brand</label>
+              <input type="text" id="lend-brand" maxlength="40" placeholder="e.g. Casio">
+            </div>
+            <div class="qb-field">
+              <label for="lend-model">Model</label>
+              <input type="text" id="lend-model" maxlength="60" placeholder="e.g. fx-570EX ClassWiz">
+            </div>
+            <div class="qb-field lend-span2">
+              <label for="lend-specs">Specifications / size</label>
+              <input type="text" id="lend-specs" maxlength="120" placeholder="e.g. size M, 20000mAh, 2 metres…">
+            </div>
+            <div class="qb-field lend-span2">
+              <label for="lend-desc">Description *</label>
+              <textarea id="lend-desc" rows="3" maxlength="400" placeholder="What is it, what condition, anything the borrower should know…"></textarea>
+            </div>
+            <div class="qb-field">
+              <label for="lend-condition">Condition *</label>
+              <select id="lend-condition" required>
+                <option value="New">New</option>
+                <option value="Good" selected>Good</option>
+                <option value="Fair">Fair</option>
+              </select>
+            </div>
+            <div class="qb-field">
+              <label for="lend-qty">Available quantity *</label>
+              <input type="number" id="lend-qty" min="1" max="20" step="1" value="1">
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="lend-fieldset">
+          <legend>Availability</legend>
+          <div class="lend-grid">
+            <div class="qb-field">
+              <label for="lend-location">Collection location *</label>
+              <select id="lend-location" required></select>
+            </div>
+            <div class="qb-field">
+              <label for="lend-maxnum">Max borrowing duration *</label>
+              <div class="lend-duration">
+                <input type="number" id="lend-maxnum" min="1" max="365" step="1" value="3">
+                <select id="lend-maxunit" aria-label="Duration unit">
+                  <option value="hours">Hours</option>
+                  <option value="days" selected>Days</option>
+                </select>
+              </div>
+            </div>
+            <div class="qb-field">
+              <label for="lend-available">Available from *</label>
+              <input type="datetime-local" id="lend-available">
+            </div>
+            <div class="qb-field lend-toggle-field">
+              <label class="lend-toggle">
+                <input type="checkbox" id="lend-status" checked>
+                <span class="lend-toggle__track" aria-hidden="true"></span>
+                <span>Listed as available</span>
+              </label>
+            </div>
+            <div class="qb-field lend-span2">
+              <label for="lend-rules">Lending rules</label>
+              <textarea id="lend-rules" rows="2" maxlength="300" placeholder="e.g. Please return charged. Message me before collection."></textarea>
+            </div>
+          </div>
+        </fieldset>
+
+        <div class="lend-actions">
+          <button type="button" class="btn-filter btn-filter--clear" id="lend-cancel">Cancel</button>
+          <button type="submit" class="btn-hero btn-hero--primary" id="lend-publish">Publish listing</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ================= My Activity view ================= -->
+    <section class="qb-view" id="view-activity" hidden aria-label="My Activity">
+      <div class="qb-section__head">
+        <div>
+          <h2 class="qb-section__title">My Activity</h2>
+          <p class="qb-section__hint">Your listings and, later, your borrowing transactions.</p>
+        </div>
+        <button type="button" class="btn-filter btn-filter--done" id="open-lend-btn">+ Lend an Item</button>
+      </div>
+
+      <div id="my-listings-wrap">
+        <h3 class="qb-subhead">My Listings</h3>
+        <div class="item-grid" id="my-listings-grid"></div>
+      </div>
+
+      <div class="qb-shell upcoming-note">
+        <h3>Borrowing activity — coming soon</h3>
+        <p>Your requests, approvals, handovers, returns and lending history will appear here once the
+          transaction workflow lands in the next phase. Nothing has been borrowed or lent yet, so there is
+          no history to show.</p>
+      </div>
+    </section>
+
+    <!-- ================= Requests view ================= -->
+    <section class="qb-view" id="view-requests" hidden aria-label="Requests">
+      <div class="qb-section__head">
+        <div>
+          <h2 class="qb-section__title">Community Requests</h2>
+          <p class="qb-section__hint">Students looking for items they couldn't find. Offer yours if you can help.</p>
+        </div>
+        <button type="button" class="btn-hero btn-hero--primary" id="open-request-form-btn">Post a Request</button>
+      </div>
+
+      <div class="qb-shell" id="request-form-shell" hidden>
+        <h3 class="qb-subhead" id="request-form-title">Post a Request</h3>
+        <form id="request-form" novalidate>
+          <div class="lend-grid">
+            <div class="qb-field lend-span2">
+              <label for="req-item">Required item *</label>
+              <input type="text" id="req-item" maxlength="80" placeholder="e.g. HDMI cable for tomorrow's presentation">
+            </div>
+            <div class="qb-field">
+              <label for="req-category">Main category *</label>
+              <select id="req-category" required></select>
+            </div>
+            <div class="qb-field">
+              <label for="req-sub">Subcategory *</label>
+              <select id="req-sub" required></select>
+            </div>
+            <div class="qb-field">
+              <label for="req-brand">Preferred brand / model</label>
+              <input type="text" id="req-brand" maxlength="60" placeholder="Optional — e.g. Ugreen, 2m">
+            </div>
+            <div class="qb-field">
+              <label for="req-urgency">Urgency *</label>
+              <select id="req-urgency" required>
+                <option value="Normal" selected>Normal</option>
+                <option value="Urgent">Urgent</option>
+                <option value="Emergency">Emergency</option>
+              </select>
+            </div>
+            <div class="qb-field lend-span2">
+              <label for="req-desc">Specifications / description *</label>
+              <textarea id="req-desc" rows="2" maxlength="400" placeholder="Exactly what you need and any constraints…"></textarea>
+            </div>
+            <div class="qb-field">
+              <label for="req-needed">Needed date &amp; time *</label>
+              <input type="datetime-local" id="req-needed" required>
+            </div>
+            <div class="qb-field">
+              <label for="req-duration">Expected borrowing duration *</label>
+              <div class="lend-duration">
+                <input type="number" id="req-duration" min="1" max="365" step="1" value="1">
+                <select id="req-duration-unit" aria-label="Duration unit">
+                  <option value="hours">Hours</option>
+                  <option value="days" selected>Days</option>
+                </select>
+              </div>
+            </div>
+            <div class="qb-field">
+              <label for="req-return">Expected return (auto-calculated)</label>
+              <input type="datetime-local" id="req-return" readonly>
+            </div>
+            <div class="qb-field">
+              <label for="req-location">Preferred collection location *</label>
+              <select id="req-location" required></select>
+            </div>
+            <div class="qb-field lend-span2">
+              <label for="req-message">Additional message</label>
+              <textarea id="req-message" rows="2" maxlength="300" placeholder="Anything else the lender should know…"></textarea>
+            </div>
+            <div class="qb-field lend-span2">
+              <label>Reference image (optional)</label>
+              <div class="photo-upload">
+                <div class="photo-slots" id="req-photo-slots"></div>
+                <button type="button" class="btn-imgsearch" id="req-photo-btn">Add reference image</button>
+                <input type="file" id="req-photo-input" accept="image/png,image/jpeg,image/webp" hidden>
+              </div>
+            </div>
+          </div>
+          <p class="lend-field-msg" id="request-form-error" role="alert" hidden></p>
+          <div class="lend-actions">
+            <button type="button" class="btn-filter btn-filter--clear" id="req-cancel">Cancel</button>
+            <button type="submit" class="btn-hero btn-hero--primary" id="req-publish">Publish request</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="req-filters">
+        <div class="search-shell__field req-search">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="search" id="req-search-input" placeholder="Search requests" aria-label="Search requests by keyword">
+        </div>
+        <select id="req-filter-category" aria-label="Filter requests by category"></select>
+        <select id="req-filter-location" aria-label="Filter requests by location"></select>
+        <label class="req-my-toggle">
+          <input type="checkbox" id="req-filter-mine">
+          <span class="fsub__box" aria-hidden="true"></span>
+          My requests only
+        </label>
+      </div>
+
+      <div class="req-grid" id="req-grid"></div>
+    </section>
+
+    <!-- Item details modal -->
+    <div class="qb-modal-backdrop" id="item-modal" hidden>
+      <div class="qb-modal" role="dialog" aria-modal="true" aria-labelledby="item-modal-title">
+        <button type="button" class="qb-modal__close" id="item-modal-close" aria-label="Close details">×</button>
+        <h3 id="item-modal-title" style="position:absolute;left:-9999px;">Item details</h3>
+        <div id="item-modal-body"></div>
+        <div style="display:flex;justify-content:flex-end;margin-top:16px;">
+          <button type="button" class="btn-filter btn-filter--clear" id="item-modal-cancel">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Request details modal -->
+    <div class="qb-modal-backdrop" id="request-modal" hidden>
+      <div class="qb-modal" role="dialog" aria-modal="true" aria-labelledby="request-modal-title">
+        <button type="button" class="qb-modal__close" id="request-modal-close" aria-label="Close details">×</button>
+        <h3 id="request-modal-title" style="position:absolute;left:-9999px;">Request details</h3>
+        <div id="request-modal-body"></div>
+        <div style="display:flex;justify-content:flex-end;margin-top:16px;">
+          <button type="button" class="btn-filter btn-filter--clear" id="request-modal-cancel">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Confirm dialog (delete listing / cancel request) -->
+    <div class="qb-modal-backdrop" id="confirm-modal" hidden>
+      <div class="qb-modal qb-modal--sm" role="alertdialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+        <h3 id="confirm-modal-title">Are you sure?</h3>
+        <p class="confirm-text" id="confirm-modal-text"></p>
+        <div class="lend-actions" style="justify-content:flex-end;margin-top:18px;">
+          <button type="button" class="btn-filter btn-filter--clear" id="confirm-cancel">Keep it</button>
+          <button type="button" class="btn-filter btn-filter--done" id="confirm-ok">Yes, continue</button>
+        </div>
+      </div>
     </div>
   </main>
 
-  <script src="js/main.js"></script>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="js/main.js?v=8"></script>
+  <script src="js/borrow-data.js"></script>
+  <script src="js/borrow.js"></script>
+  <script>
+    // Page-level wiring: hero CTAs + filter collapse (kept inline to leave
+    // borrow.js purely data/UI logic).
+    document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("cta-browse")?.addEventListener("click", () => {
+        document.getElementById("browse")?.scrollIntoView({ behavior: "smooth" });
+      });
+      document.getElementById("cta-quick-borrow")?.addEventListener("click", () => {
+        document.getElementById("quick-borrow")?.scrollIntoView({ behavior: "smooth" });
+        document.getElementById("qb-item")?.focus({ preventScroll: true });
+      });
+      document.getElementById("cta-post-request")?.addEventListener("click", () => {
+        document.getElementById("toast")?.classList.add("is-visible");
+        const t = document.getElementById("toast");
+        if (t) {
+          t.textContent = "“Post a Request” is coming in a later phase of Module 2.";
+          t.classList.add("is-visible");
+          setTimeout(() => t.classList.remove("is-visible"), 2600);
+        }
+      });
+      const ft = document.getElementById("filter-toggle");
+      const fg = document.getElementById("filter-grid");
+      ft?.addEventListener("click", () => {
+        const collapsed = fg.classList.toggle("is-collapsed");
+        ft.setAttribute("aria-expanded", String(!collapsed));
+      });
+    });
+  </script>
 </body>
 </html>

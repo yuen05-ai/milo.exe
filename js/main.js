@@ -23,7 +23,7 @@
 const NAV_LINKS = [
   { label: "Home", file: "index.html" },
   { label: "Lost & Found", file: "lost-found.html" },
-  { label: "Quick Borrow", file: "quick-borrow.html" },
+  { label: "Smart Borrowing", file: "quick-borrow.html" },
   { label: "Rewards", file: "rewards.html" },
 ];
 
