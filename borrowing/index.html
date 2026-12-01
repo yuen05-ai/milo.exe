@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Borrowing · SAPE PUNYA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ===== Top bar ===== -->
+  <header class="topbar">
+    <a class="brand" href="#">
+      <span class="brand__mark" aria-hidden="true">SP</span>
+      <span class="brand__text">SAPE&nbsp;PUNYA</span>
+    </a>
+
+    <button class="btn btn--primary topbar__lend" id="lendBtn" type="button">
+      <span class="btn__icon" aria-hidden="true">+</span> Lend an Item
+    </button>
+
+    <button class="iconbtn topbar__menu" id="menuBtn" type="button" aria-label="Open navigation" aria-expanded="false">
+      <span aria-hidden="true"></span>
+    </button>
+
+    <nav class="nav" id="mainNav" aria-label="Borrowing navigation">
+      <a href="#" class="nav__link nav__link--active">Borrow</a>
+      <a href="#" class="nav__link" data-placeholder="My Borrowing page is not built yet.">My Borrowing</a>
+      <a href="#" class="nav__link" data-placeholder="My Lending page is not built yet.">My Lending</a>
+      <a href="#" class="nav__link" data-placeholder="Post a Request page is not built yet.">Post a Request</a>
+      <button class="btn btn--primary nav__lend" id="lendBtnMobile" type="button">
+        <span class="btn__icon" aria-hidden="true">+</span> Lend an Item
+      </button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ===== Hero / controls ===== -->
+    <section class="hero">
+      <div class="hero__copy">
+        <h1>Borrow what you need,<br>from students nearby.</h1>
+        <p>Everything on SAPE PUNYA is free to borrow. Pick your campus, find what you need, and message the lender — no fees, no deposits.</p>
+      </div>
+
+      <div class="controls">
+        <div class="field field--location">
+          <label class="field__label" for="campusSelect">Campus</label>
+          <select id="campusSelect" class="select">
+            <option value="all">All campuses</option>
+            <option value="KL">KL Campus</option>
+            <option value="CJ">Cyberjaya Campus</option>
+            <option value="MLC">Melaka Campus</option>
+          </select>
+        </div>
+
+        <div class="field field--search">
+          <label class="visually-hidden" for="searchInput">Search items</label>
+          <input id="searchInput" class="input" type="search" placeholder="Search umbrellas, chargers, textbooks…">
+        </div>
+
+        <div class="field field--avail">
+          <label class="field__label" for="availSelect">Availability</label>
+          <select id="availSelect" class="select">
+            <option value="all">All items</option>
+            <option value="available">Available now</option>
+            <option value="borrowed">Currently borrowed</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Category chips -->
+      <div class="chips" id="categoryChips" role="group" aria-label="Item categories">
+        <!-- Populated by script.js from CATEGORY data -->
+      </div>
+    </section>
+
+    <!-- ===== Quick Borrow / Emergency ===== -->
+    <section class="quick" aria-labelledby="quickTitle">
+      <div class="quick__head">
+        <h2 id="quickTitle">Quick borrow</h2>
+        <p>Essentials you can grab right now — no wait, no approval needed.</p>
+      </div>
+      <div class="quick__grid" id="quickGrid">
+        <!-- Populated by script.js from QUICK_BORROW data -->
+      </div>
+    </section>
+
+    <!-- ===== Available items near you ===== -->
+    <section class="listing" aria-labelledby="listingTitle">
+      <div class="listing__head">
+        <div>
+          <h2 id="listingTitle">Available near you</h2>
+          <p class="listing__meta" id="resultMeta">Showing all items</p>
+        </div>
+        <button class="btn btn--ghost" id="postRequestBtn" type="button">
+          Post a Request
+        </button>
+      </div>
+
+      <div class="grid" id="itemGrid">
+        <!-- Populated by script.js from ITEMS data -->
+      </div>
+
+      <div class="empty" id="emptyState" hidden>
+        <p class="empty__title">No items match your search.</p>
+        <p class="empty__hint">Try a different keyword, category, or campus — or post a request so lenders can find you.</p>
+        <button class="btn btn--ghost" id="emptyPostBtn" type="button">Post a Request</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>SAPE PUNYA — campus mutual aid, built by students for students.</p>
+    <p class="footer__module">Smart Borrowing · Module 2 prototype</p>
+  </footer>
+
+  <!-- ===== Placeholder action toast ===== -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="data.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
