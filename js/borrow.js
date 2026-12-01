@@ -58,6 +58,7 @@ const BorrowModule = {
     this.bindRequestFilters();
     this.bindRequestModal();
     this.bindHeroCTAs();
+    this.bindActivityTabs();
     this.renderGrid();
     this.renderWishlist();
     this.renderMyListings();
@@ -87,9 +88,10 @@ const BorrowModule = {
     if (!wrap) return;
     const views = [
       { key: "browse", label: "Browse", mode: "scroll", target: "#browse" },
-      { key: "requests", label: "Post a Request", mode: "view" },
+      { key: "requests", label: "Community Requests", mode: "view" },
       { key: "activity", label: "My Activity", mode: "view" },
       { key: "wishlist", label: "Wishlist", mode: "view" },
+      { key: "messages", label: "Messages", mode: "view" },
       { key: "lend", label: "Lend an Item", mode: "view" },
     ];
     wrap.innerHTML = views.map((v) =>
@@ -102,10 +104,9 @@ const BorrowModule = {
       btn.addEventListener("click", () => {
         this.hideViews();
         this.showView(btn.dataset.view);
-        document.getElementById("browse").scrollIntoView({ behavior: "smooth" });
-        if (btn.dataset.view === "requests" && this.editingRequestId === null) {
-          // don't auto-open the form; users see Community Requests first
-        }
+        document.getElementById("view-" + btn.dataset.view)?.scrollIntoView({ behavior: "smooth", block: "start" });
+        if (btn.dataset.view === "activity") BorrowTx.renderActivityPanels();
+        if (btn.dataset.view === "messages") BorrowTx.renderConversationList();
       });
     });
     wrap.querySelectorAll("[data-goto]").forEach((btn) => {
@@ -370,8 +371,9 @@ const BorrowModule = {
   },
 
   ownerInfo(item) {
-    if (item.own) return { name: item.ownerName, rating: item.ownerRating, trips: item.ownerTrips };
-    return this.ownerOf(item.owner);
+    // resolved against the stable demo-user list so identities stay consistent
+    const u = BorrowStore.ownerOfItem(item);
+    return { name: u.name, rating: u.rating, trips: u.trips, id: u.id };
   },
 
   itemImage(item) {
@@ -383,7 +385,8 @@ const BorrowModule = {
     const owner = this.ownerInfo(item);
     const wished = BorrowWishlist.has(item.id);
     const img = this.itemImage(item);
-    const own = item.own || BorrowStore.isOwnListing(item.id);
+    const me = BorrowStore.currentUser();
+    const own = owner.id === me.id;
     const avail = this.isAvailable(item);
     return `
       <article class="item-card" data-id="${item.id}" ${own ? 'data-own="1"' : ""}>
@@ -416,7 +419,7 @@ const BorrowModule = {
           <div class="item-card__foot">
             <span class="item-card__owner">by ${owner.name}${own ? " (you)" : ""}</span>
             <button type="button" class="btn-borrow" data-borrow="${item.id}" ${avail && !own ? "" : "disabled"}>
-              ${own ? "Details" : avail ? "Borrow" : "Unavailable"}
+              ${own ? "Your listing" : avail ? "Borrow" : "Unavailable"}
             </button>
           </div>
         </div>
@@ -466,9 +469,9 @@ const BorrowModule = {
         e.stopPropagation();
         const item = BorrowStore.findItem(btn.dataset.delete);
         this.confirm("Delete this listing?", `“${item ? item.name : "This listing"}” will be removed from Browse, search and Quick Borrow. This cannot be undone.`, () => {
-          BorrowStore.deleteListing(btn.dataset.delete);
-          this.refreshCatalogue();
-          this.toast("Listing deleted.");
+          const res = BorrowStore.deleteListing(btn.dataset.delete);
+          if (res && res.blocked) this.toast(res.reason);
+          else { this.refreshCatalogue(); this.toast("Listing deleted."); }
         });
       });
     });
@@ -595,8 +598,9 @@ const BorrowModule = {
     const modal = document.getElementById("item-modal");
     const body = document.getElementById("item-modal-body");
     const img = this.itemImage(item);
-    const own = item.own || BorrowStore.isOwnListing(item.id);
+    const own = owner.id === BorrowStore.currentUser().id;
     const avail = this.isAvailable(item);
+    const isUserListing = BorrowStore.isOwnListing(item.id);
 
     const photosHTML = own && item.photos && item.photos.length
       ? `<div class="detail__thumbs">${item.photos.map((p, i) =>
@@ -624,12 +628,15 @@ const BorrowModule = {
           ${item.rules ? `<p class="detail__rules">Lending rules: ${item.rules}</p>`
             : `<p class="detail__rules">Lending rules: free of charge, no deposit. The owner picks one request and both sides confirm collection, handover and return.</p>`}
           <div class="detail__actions">
-            ${own
+            ${own && isUserListing
               ? `<button type="button" class="btn-primary btn-borrow-lg" data-manage-edit="${item.id}">Edit listing</button>
                  <button type="button" class="btn-filter btn-filter--clear" data-manage-delete="${item.id}">Delete</button>`
-              : `<button type="button" class="btn-primary btn-borrow-lg" id="detail-request" ${avail ? "" : "disabled"}>
-                   ${avail ? "Request to borrow" : "Currently unavailable"}
-                 </button>`}
+              : own
+                ? `<span class="detail__phase">This is a sample catalogue item shown under your demo account context. Switch demo users to manage listings.</span>`
+                : `<button type="button" class="btn-primary btn-borrow-lg" id="detail-request" ${avail ? "" : "disabled"}>
+                     ${avail ? "Request to borrow" : "Currently unavailable"}
+                   </button>
+                   <button type="button" class="btn-filter btn-filter--clear" data-msg-owner="${item.id}">Message owner</button>`}
             <button type="button" class="wish-btn wish-btn--lg ${BorrowWishlist.has(item.id) ? "is-on" : ""}"
               data-wish-modal="${item.id}" aria-pressed="${BorrowWishlist.has(item.id)}" aria-label="Toggle wishlist">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="${BorrowWishlist.has(item.id) ? "currentColor" : "none"}"
@@ -639,16 +646,23 @@ const BorrowModule = {
             </button>
           </div>
           <p class="detail__phase">${own
-            ? "Manage this listing from My Activity. Others see it in Browse and Quick Borrow while it's available."
-            : own ? "" : "Borrowing requests open in the next phase — browse and wishlist freely for now."}
-            ${!own && item.own === undefined && BorrowStore.isOwnListing(item.id) ? "" : ""}</p>
+            ? (isUserListing ? "Manage this listing from My Activity. Others see it in Browse and Quick Borrow while it's available." : "")
+            : "Borrowing is free. The owner must approve before any handover."}</p>
         </div>
       </div>`;
 
     modal.hidden = false;
 
     body.querySelector("#detail-request")?.addEventListener("click", () => {
-      this.toast("Owner approval flow arrives in the next phase. Nothing was sent yet.");
+      this.closeDetails();
+      BorrowTx.openBorrowForm(item.id);
+    });
+    body.querySelector("[data-msg-owner]")?.addEventListener("click", () => {
+      const me = BorrowStore.currentUser();
+      this.closeDetails();
+      BorrowTx.showMessages();
+      const conv = BorrowStore.getOrCreateConversation(item.id, me.id, owner.id, null, null);
+      BorrowTx.openConversation(conv.id);
     });
     body.querySelector("[data-wish-modal]")?.addEventListener("click", (e) => {
       const btn = e.currentTarget;
@@ -948,7 +962,7 @@ const BorrowModule = {
       return;
     }
 
-    const user = BORROW_CURRENT_USER;
+    const user = BorrowStore.currentUser();
     const status = document.getElementById("lend-status").checked ? "available" : "unavailable";
 
     if (this.editingListingId) {
@@ -999,8 +1013,8 @@ const BorrowModule = {
   renderMyListings() {
     const grid = document.getElementById("my-listings-grid");
     if (!grid) return;
-    const data = BorrowStore.load();
-    const mine = data.listings;
+    const me = BorrowStore.currentUser();
+    const mine = BorrowStore.load().listings.filter((l) => l.ownerId === me.id);
 
     if (!mine.length) {
       grid.innerHTML = `<div class="grid-empty" style="grid-column:1/-1;">
@@ -1061,7 +1075,7 @@ const BorrowModule = {
   },
 
   scoreItem(item, query) {
-    if (item.own || BorrowStore.isOwnListing(item.id)) return null; // never match own listings
+    if (BorrowStore.ownerOfItem(item).id === BorrowStore.currentUser().id) return null; // never match own items
     if (!this.isAvailable(item)) return null; // quick borrow only surfaces usable items
     let score = 0;
     const reasons = [];
@@ -1149,13 +1163,24 @@ const BorrowModule = {
               <ul class="qb-card__reasons">
                 ${m.reasons.map((r) => `<li>${r}</li>`).join("")}
               </ul>
-              <button type="button" class="btn-borrow" data-borrow="${item.id}">View &amp; request</button>
+              <button type="button" class="btn-borrow" data-qb-request="${item.id}">View &amp; request</button>
             </div>
           </article>`).join("")}
       </div>`;
 
-    results.querySelectorAll("[data-borrow]").forEach((btn) => {
-      btn.addEventListener("click", () => this.openDetails(btn.dataset.borrow, true));
+    results.querySelectorAll("[data-qb-request]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const item = BorrowStore.findItem(btn.dataset.qbRequest);
+        if (!item) return;
+        // prefill: preserve the user's location + needed time; urgency from Quick Borrow context
+        const preset = {
+          date: query.time ? query.time.slice(0, 10) : BorrowTx.todayISO(),
+          time: query.time ? query.time.slice(11, 16) || "10:00" : "10:00",
+          location: query.location || item.location,
+          urgency: query.time ? "Urgent" : "Normal",
+        };
+        BorrowTx.openBorrowForm(item.id, preset);
+      });
     });
     results.scrollIntoView({ behavior: "smooth", block: "nearest" });
   },
@@ -1277,7 +1302,7 @@ const BorrowModule = {
       return;
     }
 
-    const user = BORROW_CURRENT_USER;
+    const user = BorrowStore.currentUser();
     const duration = `${durNum} ${durUnit}`;
     const returnAt = new Date(Date.parse(neededAt) + (durUnit === "hours" ? durNum * 3600e3 : durNum * 86400e3)).toISOString();
 
@@ -1327,10 +1352,11 @@ const BorrowModule = {
     const grid = document.getElementById("req-grid");
     if (!grid) return;
     const data = BorrowStore.load();
+    const me = BorrowStore.currentUser();
     const kw = this.reqKeyword.trim().toLowerCase();
 
     const visible = data.requests.filter((r) => {
-      if (this.reqMineOnly && !r.own) return false;
+      if (this.reqMineOnly && r.requesterId !== me.id) return false;
       if (this.reqCategory && r.category !== this.reqCategory) return false;
       if (this.reqLocation && r.location !== this.reqLocation) return false;
       if (kw) {
@@ -1343,14 +1369,20 @@ const BorrowModule = {
     const urgencyBadge = (u) =>
       `<span class="req-urgency req-urgency--${u.toLowerCase()}">${u}</span>`;
 
-    grid.innerHTML = visible.length ? visible.map((r) => `
+    grid.innerHTML = visible.length ? visible.map((r) => {
+      const mine = r.requesterId === me.id;
+      const offers = BorrowStore.offersForRequest(r.id);
+      const offerNote = mine && offers.length
+        ? `<p class="req-card__offers">💡 ${offers.filter((o) => o.status === "sent").length} offer(s) received — see details.</p>`
+        : "";
+      return `
       <article class="req-card" data-req="${r.id}">
         ${r.photo ? `<img class="req-card__photo" src="${r.photo}" alt="Reference image for ${r.item}">` : ""}
         <div class="req-card__head">
           <h3>${r.item}</h3>
           ${urgencyBadge(r.urgency)}
         </div>
-        <p class="req-card__meta">by ${r.requesterName}${r.own ? " (you)" : ""} · ★ ${r.requesterRating} · ${r.sub}</p>
+        <p class="req-card__meta">by ${r.requesterName}${mine ? " (you)" : ""} · ★ ${r.requesterRating} · ${r.sub}</p>
         <p class="req-card__desc">${r.desc}</p>
         <p class="req-card__meta">
           <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"
@@ -1359,17 +1391,21 @@ const BorrowModule = {
           ${r.location} · needed ${new Date(r.neededAt).toLocaleString([], { weekday: "short", hour: "2-digit", minute: "2-digit" })}
           · ${r.duration}
         </p>
+        ${offerNote}
         <div class="req-card__foot">
           <span class="req-status req-status--${r.status}">${r.status === "open" ? "Open" : r.status}</span>
           <div>
-            ${r.own
+            ${mine
               ? `<button type="button" class="btn-filter btn-filter--clear" data-req-edit="${r.id}">Edit</button>
                  <button type="button" class="btn-filter btn-filter--clear" data-req-cancel="${r.id}">Cancel</button>`
-              : `<button type="button" class="btn-borrow" data-req-offer="${r.id}">Offer an Item</button>`}
+              : (r.status === "open"
+                  ? `<button type="button" class="btn-borrow" data-req-offer="${r.id}">Offer an Item</button>`
+                  : "")}
             <button type="button" class="btn-filter btn-filter--clear" data-req-details="${r.id}">Details</button>
           </div>
         </div>
-      </article>`).join("")
+      </article>`;
+    }).join("")
       : `<div class="grid-empty" style="grid-column:1/-1;">
           <p class="grid-empty__title">No requests${this.reqMineOnly ? " from you " : " "}match.</p>
           <p class="grid-empty__text">Be the first — post what you need and nearby owners can offer help.</p>
@@ -1392,7 +1428,7 @@ const BorrowModule = {
         });
       }));
     grid.querySelectorAll("[data-req-offer]").forEach((btn) =>
-      btn.addEventListener("click", () => this.openRequestDetails(btn.dataset.reqOffer)));
+      btn.addEventListener("click", () => BorrowTx.openOfferForm(btn.dataset.reqOffer)));
   },
 
   bindRequestModal() {
@@ -1409,8 +1445,35 @@ const BorrowModule = {
   openRequestDetails(reqId) {
     const r = BorrowStore.load().requests.find((x) => x.id === reqId);
     if (!r) { this.toast("This request is no longer available."); this.renderRequests(); return; }
+    const me = BorrowStore.currentUser();
     const modal = document.getElementById("request-modal");
     const body = document.getElementById("request-modal-body");
+    const mine = r.requesterId === me.id;
+    const offers = BorrowStore.offersForRequest(r.id);
+
+    const offersHTML = mine && offers.length ? `
+      <h4 class="qb-subhead">Offers received</h4>
+      <ul class="offer-list">
+        ${offers.map((o) => {
+          const item = BorrowStore.findItem(o.itemId);
+          const lender = BorrowStore.userById(o.lenderId) || { name: "—", rating: "—" };
+          return `<li class="offer-row">
+            ${item ? `<img src="${this.itemImage(item)}" alt="">` : ""}
+            <div class="offer-row__info">
+              <strong>${item ? item.name : "(deleted listing)"}</strong>
+              <p>by ${lender.name} · ★ ${lender.rating} · ${item ? item.location : ""}</p>
+              ${o.message ? `<p class="offer-row__msg">“${o.message}”</p>` : ""}
+            </div>
+            ${o.status === "sent" && r.status === "open"
+              ? `<div>
+                   <button type="button" class="btn-filter btn-filter--done" data-offer-accept="${o.id}">Accept</button>
+                   <button type="button" class="btn-filter btn-filter--clear" data-offer-decline="${o.id}">Decline</button>
+                 </div>`
+              : `<span class="req-status req-status--${o.status === "accepted" ? "open" : "cancelled"}">${o.status}</span>`}
+          </li>`;
+        }).join("")}
+      </ul>` : "";
+
     body.innerHTML = `
       <div class="detail">
         ${r.photo ? `<img class="detail__img" src="${r.photo}" alt="Reference image">` : ""}
@@ -1421,22 +1484,24 @@ const BorrowModule = {
           <p class="detail__desc">${r.desc}</p>
           ${r.message ? `<p class="detail__rules">Message: ${r.message}</p>` : ""}
           <dl class="detail__specs">
-            <div><dt>Requester</dt><dd>${r.requesterName}${r.own ? " (you)" : ""} · ★ ${r.requesterRating}</dd></div>
+            <div><dt>Requester</dt><dd>${r.requesterName}${mine ? " (you)" : ""} · ★ ${r.requesterRating}</dd></div>
             <div><dt>Location</dt><dd>${r.location}</dd></div>
             <div><dt>Needed</dt><dd>${new Date(r.neededAt).toLocaleString()}</dd></div>
             <div><dt>Duration</dt><dd>${r.duration}</dd></div>
             <div><dt>Expected return</dt><dd>${new Date(r.returnAt).toLocaleString()}</dd></div>
             <div><dt>Status</dt><dd>${r.status === "open" ? "Open" : r.status}</dd></div>
           </dl>
-          ${r.own
+          ${offersHTML}
+          ${mine
             ? `<div class="detail__actions">
                  <button type="button" class="btn-primary btn-borrow-lg" data-modal-edit-req="${r.id}">Edit request</button>
                </div>`
-            : `<div class="detail__actions">
-                 <button type="button" class="btn-primary btn-borrow-lg" id="offer-item-btn">Offer an Item</button>
-               </div>
-               <p class="detail__phase">Offering your item becomes available in the next phase, when the
-               request-to-transaction workflow lands. No offer has been sent.</p>`}
+            : (r.status === "open"
+                ? `<div class="detail__actions">
+                     <button type="button" class="btn-primary btn-borrow-lg" id="offer-item-btn">Offer an Item</button>
+                   </div>
+                   <p class="detail__phase">The requester reviews offers and picks one. Owner approval rules still apply.</p>`
+                : `<p class="detail__phase">This request is ${r.status} — new offers are closed.</p>`)}
         </div>
       </div>`;
     modal.hidden = false;
@@ -1447,8 +1512,19 @@ const BorrowModule = {
       if (r2) this.openRequestForm(r2);
     });
     body.querySelector("#offer-item-btn")?.addEventListener("click", () => {
-      this.toast("Offering items opens in the next phase — nothing was sent.");
+      modal.hidden = true;
+      BorrowTx.openOfferForm(reqId);
     });
+    body.querySelectorAll("[data-offer-accept]").forEach((b) =>
+      b.addEventListener("click", () => {
+        modal.hidden = true;
+        BorrowTx.acceptOffer(b.dataset.offerAccept);
+      }));
+    body.querySelectorAll("[data-offer-decline]").forEach((b) =>
+      b.addEventListener("click", () => {
+        BorrowTx.declineOffer(b.dataset.offerDecline);
+        this.openRequestDetails(reqId);
+      }));
   },
 
   /* ================= confirm dialog ================= */
@@ -1476,6 +1552,56 @@ const BorrowModule = {
     this._onConfirm = onOk;
     modal.hidden = false;
     document.getElementById("confirm-ok").focus();
+  },
+
+  /* ================= Activity tabs (My Borrowing / My Lending / My Listings) ================= */
+
+  bindActivityTabs() {
+    document.querySelectorAll(".act-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".act-tab").forEach((t) => {
+          const on = t === tab;
+          t.classList.toggle("is-active", on);
+          t.setAttribute("aria-selected", String(on));
+        });
+        const target = tab.dataset.acttab;
+        document.querySelectorAll(".act-panel").forEach((p) => {
+          p.hidden = p.dataset.panel !== target;
+        });
+        document.querySelectorAll("#txn-filters").forEach((f) => {
+          f.hidden = target === "listings";
+        });
+        if (target === "listings") this.renderMyListings();
+        else BorrowTx.renderActivityPanels();
+      });
+    });
+  },
+
+  /* ================= identity switch hook ================= */
+
+  onUserSwitched() {
+    this.keyword = "";
+    const si = document.getElementById("search-input");
+    if (si) si.value = "";
+    this.selectedSubs.clear();
+    this.selectedCats.clear();
+    this.locationFilter = "";
+    this.availability = "all";
+    this.brandFilter = "";
+    this.conditionFilter = "";
+    const reset = [["filter-location", ""], ["filter-availability", "all"], ["filter-brand", ""], ["filter-condition", ""]];
+    reset.forEach(([id, v]) => { const el = document.getElementById(id); if (el) el.value = v; });
+    this.renderSubPanel();
+    this.closeRequestForm();
+    BorrowTx.activeConvId = null;
+    const chat = document.getElementById("chat-panel");
+    if (chat) {
+      chat.classList.remove("is-open");
+      chat.innerHTML = `<div class="chat-empty">
+        <p class="grid-empty__title">Select a conversation</p>
+        <p class="grid-empty__text">Your messages about items and borrowing requests will appear here.</p></div>`;
+    }
+    this.toast(`Now viewing as ${BorrowStore.currentUser().name} (demo switch).`);
   },
 
   /* ================= toast ================= */

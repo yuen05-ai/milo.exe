@@ -314,26 +314,46 @@ const BORROW_ITEMS = [
   },
 ];
 
-/* ---------- Demo user (stable ID; real accounts come with the backend) ---------- */
+/* ---------- Demo users (stable IDs; real accounts come with the backend) ----------
+ * BORROW_USERS powers the Demo User Switcher. BORROW_CURRENT_USER is the default
+ * identity for sessions created before the switcher existed (schema ≤ 2). */
 
-const BORROW_CURRENT_USER = {
-  id: "usr-demo-self",
-  name: "Kai Wen",
-  displayId: "KaiWen_UUM",
-  rating: 4.8,
-  trips: 7,
-};
+const BORROW_USERS = [
+  { id: "usr-demo-self", name: "Kai Wen", displayId: "KaiWen_UUM", rating: 4.8, trips: 7 },
+  { id: "usr-aisyah", name: "Nur Aisyah", displayId: "Aisyah2399", rating: 4.9, trips: 23 },
+  { id: "usr-weijian", name: "Lim Wei Jian", displayId: "Weijian07", rating: 4.7, trips: 15 },
+  { id: "usr-danish", name: "Danish Hakim", displayId: "Danish.03", rating: 4.8, trips: 31 },
+  { id: "usr-meiling", name: "Choo Mei Ling", displayId: "MeiLing_2", rating: 5.0, trips: 12 },
+  { id: "usr-arvind", name: "Arvind Sivakumar", displayId: "Arvind_S", rating: 4.6, trips: 9 },
+  { id: "usr-siti", name: "Siti Nurhaliza", displayId: "SitiNur_88", rating: 4.8, trips: 20 },
+];
 
-/* ---------- Persistence: listings + requests + wishlist (milo_borrow_v1) ----------
+const BORROW_CURRENT_USER = BORROW_USERS[0];
+
+/* Map a mock item owner display id (BORROW_OWNERS[].id) to a stable user id. */
+function borrowOwnerIdToUser(ownerId) {
+  return BORROW_USERS.find((u) => u.displayId === ownerId) || null;
+}
+
+/* ---------- Persistence: milo_borrow_v1 ----------
  * Storage shape:
  *   v1 (Phase V2.1): { wishlist: [] }
  *   v2 (Phase V2.2): { schema: 2, wishlist: [], listings: [], requests: [] }
- * Migration is additive: a v1 blob keeps its wishlist and gains empty arrays.
+ *   v3 (Phase V2.3): adds
+ *     activeUserId          — current demo identity
+ *     userWishlists         — { [userId]: [itemId] } (legacy `wishlist` migrates to usr-demo-self)
+ *     txns                  — borrowing requests (borrow→owner workflow)
+ *     reservations          — accepted, date-scoped inventory holds
+ *     conversations         — { id, itemId, txnId?, requestId?, participants:[uid,uid], updatedAt }
+ *     messages              — { id, convId, senderId|null(system), text, date, readBy:[] }
+ *     offers                — responses to community requests
+ *     notifications         — { id, userId, type, text, ref, date, read }
+ * Migration is additive and idempotent: existing collections are preserved.
  */
 
 const BorrowStore = {
   KEY: "milo_borrow_v1",
-  SCHEMA: 2,
+  SCHEMA: 3,
   _cache: null,
 
   load() {
@@ -343,12 +363,25 @@ const BorrowStore = {
       const raw = localStorage.getItem(this.KEY);
       if (raw) data = JSON.parse(raw) || {};
     } catch (e) {
-      data = {}; // corrupted blob — rebuild, wishlist may be lost but rewards untouched
+      data = {}; // corrupted blob — rebuild, rewards key untouched
     }
-    // additive migration (schema 1 → 2): preserve wishlist, add new collections
+    // additive migration (schema 1/2 → 3): preserve everything
     if (!Array.isArray(data.wishlist)) data.wishlist = [];
     if (!Array.isArray(data.listings)) data.listings = [];
     if (!Array.isArray(data.requests)) data.requests = [];
+    if (!Array.isArray(data.txns)) data.txns = [];
+    if (!Array.isArray(data.reservations)) data.reservations = [];
+    if (!Array.isArray(data.conversations)) data.conversations = [];
+    if (!Array.isArray(data.messages)) data.messages = [];
+    if (!Array.isArray(data.offers)) data.offers = [];
+    if (!Array.isArray(data.notifications)) data.notifications = [];
+    if (!data.userWishlists || typeof data.userWishlists !== "object") {
+      // migrate legacy shared wishlist to the original demo user
+      data.userWishlists = { [BORROW_USERS[0].id]: data.wishlist };
+    }
+    if (!data.activeUserId || !BORROW_USERS.some((u) => u.id === data.activeUserId)) {
+      data.activeUserId = BORROW_USERS[0].id;
+    }
     data.schema = this.SCHEMA;
     this._cache = data;
     this.save();
@@ -369,16 +402,51 @@ const BorrowStore = {
     }
   },
 
-  /* ---------- wishlist ---------- */
-  wishlistHas(itemId) { return this.load().wishlist.includes(itemId); },
+  /* ---------- identity ---------- */
+  currentUser() {
+    const data = this.load();
+    return BORROW_USERS.find((u) => u.id === data.activeUserId) || BORROW_USERS[0];
+  },
+
+  switchUser(userId) {
+    const data = this.load();
+    if (BORROW_USERS.some((u) => u.id === userId)) {
+      data.activeUserId = userId;
+      this.save();
+    }
+    return this.currentUser();
+  },
+
+  userById(userId) {
+    return BORROW_USERS.find((u) => u.id === userId) || null;
+  },
+
+  /* Resolve the stable owner user for any catalogue item (mock or user-published). */
+  ownerOfItem(item) {
+    if (item.own) return this.userById(item.ownerId) || this.currentUser();
+    const mapped = borrowOwnerIdToUser(item.owner);
+    return mapped || { id: "usr-unknown-" + item.id, name: item.owner, displayId: item.owner, rating: item.rating || "—" };
+  },
+
+  /* ---------- wishlist (per demo user) ---------- */
+  wishlistFor(userId) {
+    const data = this.load();
+    if (!Array.isArray(data.userWishlists[userId])) data.userWishlists[userId] = [];
+    return data.userWishlists[userId];
+  },
+
+  wishlistHas(itemId) {
+    return this.wishlistFor(this.currentUser().id).includes(itemId);
+  },
 
   wishlistToggle(itemId) {
     const data = this.load();
-    const i = data.wishlist.indexOf(itemId);
-    if (i >= 0) data.wishlist.splice(i, 1);
-    else data.wishlist.push(itemId);
+    const list = this.wishlistFor(this.currentUser().id);
+    const i = list.indexOf(itemId);
+    if (i >= 0) list.splice(i, 1);
+    else list.push(itemId);
     this.save();
-    return data.wishlist.includes(itemId);
+    return list.includes(itemId);
   },
 
   /* ---------- listings ---------- */
@@ -407,16 +475,26 @@ const BorrowStore = {
     return l;
   },
 
+  activeReservationsForItem(itemId) {
+    return this.load().reservations.filter((r) => r.itemId === itemId && r.status === "active");
+  },
+
   deleteListing(itemId) {
     const data = this.load();
+    // prevent deletion while active accepted reservations exist
+    if (this.activeReservationsForItem(itemId).length) {
+      return { blocked: true, reason: "This listing has active accepted reservations. Cancel them in My Lending before deleting." };
+    }
     const i = data.listings.findIndex((x) => x.id === itemId);
-    if (i < 0) return false;
+    if (i < 0) return { blocked: false };
     data.listings.splice(i, 1);
-    // graceful cleanup: drop from wishlist too (heart state stays consistent)
-    const w = data.wishlist.indexOf(itemId);
-    if (w >= 0) data.wishlist.splice(w, 1);
+    // graceful cleanup: drop from every user's wishlist
+    Object.keys(data.userWishlists).forEach((uid) => {
+      const w = data.userWishlists[uid].indexOf(itemId);
+      if (w >= 0) data.userWishlists[uid].splice(w, 1);
+    });
     this.save();
-    return true;
+    return { blocked: false };
   },
 
   isOwnListing(itemId) {
@@ -424,7 +502,7 @@ const BorrowStore = {
     return data.listings.some((x) => x.id === itemId);
   },
 
-  /* ---------- requests ---------- */
+  /* ---------- community requests (from Phase V2.2) ---------- */
   addRequest(req) {
     const data = this.load();
     data.requests.unshift(req);
@@ -441,14 +519,201 @@ const BorrowStore = {
     return r;
   },
 
+  /* ---------- borrowing transactions (Phase V2.3) ---------- */
+  addTxn(txn) {
+    const data = this.load();
+    data.txns.unshift(txn);
+    this.save();
+    return txn;
+  },
+
+  findTxn(txnId) {
+    return this.load().txns.find((t) => t.id === txnId) || null;
+  },
+
+  updateTxn(txnId, patch) {
+    const data = this.load();
+    const t = data.txns.find((x) => x.id === txnId);
+    if (!t) return null;
+    Object.assign(t, patch);
+    this.save();
+    return t;
+  },
+
+  /* duplicate active request guard: same borrower + item + overlapping period */
+  hasActiveDuplicate(itemId, borrowerId, startIso, endIso) {
+    return this.load().txns.some((t) =>
+      t.itemId === itemId && t.borrowerId === borrowerId &&
+      ["pending", "accepted", "ready"].includes(t.status) &&
+      Date.parse(t.startAt) < Date.parse(endIso) &&
+      Date.parse(startIso) < Date.parse(t.endAt));
+  },
+
+  /* Overlap of [start,end) against active reservations of an item.
+   * Returns the reserved quantity overlapping that window. */
+  reservedQtyInWindow(itemId, startIso, endIso, ignoreTxnId) {
+    return this.load().reservations
+      .filter((r) => r.itemId === itemId && r.status === "active" && r.txnId !== ignoreTxnId)
+      .filter((r) => Date.parse(r.startAt) < Date.parse(endIso) && Date.parse(startIso) < Date.parse(r.endAt))
+      .reduce((s, r) => s + r.qty, 0);
+  },
+
+  /* ---------- reservations ---------- */
+  addReservation(res) {
+    const data = this.load();
+    data.reservations.unshift(res);
+    this.save();
+    return res;
+  },
+
+  releaseReservation(txnId) {
+    const data = this.load();
+    const r = data.reservations.find((x) => x.txnId === txnId);
+    if (!r) return false;
+    r.status = "released";
+    this.save();
+    return true;
+  },
+
+  /* ---------- conversations & messages ---------- */
+  findConversation(itemId, userA, userB, txnId) {
+    return this.load().conversations.find((c) =>
+      c.itemId === itemId &&
+      c.participants.includes(userA) && c.participants.includes(userB) &&
+      (txnId ? c.txnId === txnId : !c.txnId)) || null;
+  },
+
+  getOrCreateConversation(itemId, userA, userB, txnId, requestId) {
+    const data = this.load();
+    let c = this.findConversation(itemId, userA, userB, txnId);
+    if (!c) {
+      c = {
+        id: this.newId("conv"),
+        itemId,
+        txnId: txnId || null,
+        requestId: requestId || null,
+        participants: [userA, userB],
+        updatedAt: new Date().toISOString(),
+      };
+      data.conversations.unshift(c);
+      this.save();
+    }
+    return c;
+  },
+
+  addMessage(convId, senderId, text) {
+    const data = this.load();
+    const msg = {
+      id: this.newId("msg"),
+      convId,
+      senderId, // null = system message
+      text: String(text), // rendered as text, never HTML
+      date: new Date().toISOString(),
+      readBy: senderId ? [senderId] : [],
+    };
+    data.messages.push(msg);
+    const c = data.conversations.find((x) => x.id === convId);
+    if (c) c.updatedAt = msg.date;
+    this.save();
+    return msg;
+  },
+
+  messagesFor(convId) {
+    return this.load().messages.filter((m) => m.convId === convId);
+  },
+
+  updateConversationMeta(convId, patch) {
+    const data = this.load();
+    const c = data.conversations.find((x) => x.id === convId);
+    if (!c) return null;
+    Object.assign(c, patch);
+    this.save();
+    return c;
+  },
+
+  markConversationRead(convId, userId) {
+    const data = this.load();
+    let changed = false;
+    data.messages.forEach((m) => {
+      if (m.convId === convId && !m.readBy.includes(userId)) {
+        m.readBy.push(userId);
+        changed = true;
+      }
+    });
+    if (changed) this.save();
+  },
+
+  unreadCountFor(userId) {
+    const data = this.load();
+    const myConvs = data.conversations.filter((c) => c.participants.includes(userId)).map((c) => c.id);
+    return data.messages.filter((m) =>
+      myConvs.includes(m.convId) && m.senderId !== userId && !m.readBy.includes(userId)).length;
+  },
+
+  /* ---------- offers (community requests) ---------- */
+  addOffer(offer) {
+    const data = this.load();
+    data.offers.unshift(offer);
+    this.save();
+    return offer;
+  },
+
+  offersForRequest(requestId) {
+    return this.load().offers.filter((o) => o.requestId === requestId);
+  },
+
+  updateOffer(offerId, patch) {
+    const data = this.load();
+    const o = data.offers.find((x) => x.id === offerId);
+    if (!o) return null;
+    Object.assign(o, patch);
+    this.save();
+    return o;
+  },
+
+  /* ---------- notifications ---------- */
+  notify(userId, type, text, ref) {
+    const data = this.load();
+    data.notifications.unshift({
+      id: this.newId("ntf"),
+      userId, type, text: String(text), ref: ref || null,
+      date: new Date().toISOString(),
+      read: false,
+    });
+    this.save();
+  },
+
+  notificationsFor(userId) {
+    return this.load().notifications.filter((n) => n.userId === userId);
+  },
+
+  unreadNotifications(userId) {
+    return this.notificationsFor(userId).filter((n) => !n.read).length;
+  },
+
+  markNotificationRead(id) {
+    const data = this.load();
+    const n = data.notifications.find((x) => x.id === id);
+    if (n) { n.read = true; this.save(); }
+  },
+
+  markAllNotificationsRead(userId) {
+    const data = this.load();
+    let changed = false;
+    data.notifications.forEach((n) => {
+      if (n.userId === userId && !n.read) { n.read = true; changed = true; }
+    });
+    if (changed) this.save();
+  },
+
   /* ---------- ids ---------- */
   newId(prefix) {
     return prefix + "-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7);
   },
 };
 
-/* Back-compat shim: Phase V2.1 code called BorrowWishlist.has/toggle.
- * Kept so heart sync works everywhere without rewriting every call site. */
+/* Back-compat shim: earlier phases called BorrowWishlist.has/toggle.
+ * Now resolves against the current demo user's list. */
 const BorrowWishlist = {
   has: (id) => BorrowStore.wishlistHas(id),
   toggle: (id) => BorrowStore.wishlistToggle(id),
@@ -481,7 +746,7 @@ function borrowPlaceholderImage(item) {
   <rect width="480" height="320" fill="url(#g)"/>
   <circle cx="420" cy="40" r="90" fill="#ffffff" opacity="0.18"/>
   <circle cx="40" cy="290" r="70" fill="#ffffff" opacity="0.12"/>
-  <text x="240" y="185" font-size="84" text-anchor="middle" opacity="0.92">${item.emoji}</text>
+  <text x="240" y="185" font-size="84" text-anchor="middle" opacity="0.92">${item.emoji || "📦"}</text>
 </svg>`;
   return "data:image/svg+xml," + encodeURIComponent(svg);
 }
