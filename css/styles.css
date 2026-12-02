@@ -1227,3 +1227,82 @@ body {
   padding: 10px 14px;
   margin: 0 0 20px;
 }
+
+/* ---------- My Pet ---------- */
+.pet-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+  padding: 0 22px;
+}
+
+.pet-choice {
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  cursor: pointer;
+  padding: 10px 6px 8px;
+  font: inherit;
+  color: inherit;
+  transition: border-color 0.15s, transform 0.15s;
+}
+
+.pet-choice:hover { transform: translateY(-2px); border-color: var(--brand); }
+
+.pet-choice.is-selected {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+}
+
+.pet-choice__art { display: block; width: 100%; }
+.pet-choice__art svg { width: 100%; height: auto; display: block; }
+.pet-choice__label {
+  display: block;
+  text-align: center;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-top: 4px;
+}
+
+.pet-preview {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  padding: 16px 22px 6px;
+  flex-wrap: wrap;
+}
+
+.pet-preview--adopted { padding-bottom: 12px; }
+
+.pet-art { width: 200px; flex: 0 0 auto; }
+.pet-art svg { width: 100%; height: auto; display: block; }
+.pet-art--preview { width: 170px; }
+
+.pet-preview__side { flex: 1 1 220px; min-width: 200px; }
+
+.pet-name {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.pet-species { margin: 2px 0 10px; font-size: 0.85rem; color: var(--ink-soft); }
+
+.pet-reaction {
+  margin: 0;
+  font-size: 0.95rem;
+  background: var(--gold-soft);
+  border-radius: 12px;
+  padding: 10px 12px;
+  min-height: 2.4em;
+}
+
+.pet-action__pts { color: var(--success); font-weight: 700; font-size: 0.85rem; }
+.pet-action--done { opacity: 0.6; }
+.pet-action__btn[disabled] { opacity: 0.55; cursor: default; }
+
+@media (max-width: 560px) {
+  .pet-preview { flex-direction: column; align-items: flex-start; }
+  .pet-art, .pet-art--preview { width: min(70vw, 200px); margin: 0 auto; }
+  .pet-preview__side { width: 100%; }
+}
