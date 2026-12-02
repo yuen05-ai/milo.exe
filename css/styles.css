@@ -1317,18 +1317,23 @@ body {
   .pet-art--preview { width: min(80vw, 260px); }
 }
 
-/* ---------- Uploaded cat & dog photo pets ---------- */
-/* The uploaded 1280x787 image holds both pets: cat on the left half,
-   dog on the right half. Background cropping shows each half without
-   stretching, on a transparent-effect white card matching the art style. */
+
+/* ---------- Pet photos (cropped from the uploaded sheet) ---------- */
+/* Each pet's picture comes from its own cropped image (images/pet-<species>.png).
+   The sheet's black background reads as a dark card behind each pet, so the
+   photos sit on a fixed dark card in both themes. */
 .pet-photo {
   width: 100%;
   aspect-ratio: 220 / 200;
   border-radius: var(--radius);
-  background-image: url("../images/cat-dog.jpeg");
+  background-color: #000000;
   background-repeat: no-repeat;
-  background-size: 200% 100%;
+  background-size: contain;
+  background-position: center;
   border: 2px solid var(--line);
 }
-.pet-photo--kitten { background-position: 0% 50%; }
-.pet-photo--puppy { background-position: 100% 50%; }
+.pet-photo--goldfish { background-image: url("../images/pet-goldfish.png"); }
+.pet-photo--kitten   { background-image: url("../images/pet-kitten.png"); }
+.pet-photo--puppy    { background-image: url("../images/pet-puppy.png"); }
+.pet-photo--bunny    { background-image: url("../images/pet-bunny.png"); }
+.pet-photo--fox      { background-image: url("../images/pet-fox.png"); }

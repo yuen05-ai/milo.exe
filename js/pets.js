@@ -16,97 +16,15 @@
 
 const PET_ART = {
   goldfish: `
-    <svg viewBox="0 0 220 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Goldfish pet">
-      <g stroke="#a2795a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none">
-        <!-- bubbles -->
-        <circle cx="182" cy="34" r="9" fill="#cfe9f7"/>
-        <circle cx="196" cy="58" r="6" fill="#cfe9f7"/>
-        <circle cx="172" cy="16" r="4" fill="#cfe9f7"/>
-        <!-- flowing fan tail (two layered fins) -->
-        <path d="M58 100 Q14 66 24 100 Q14 134 58 100 Z" fill="#ffb4a2"/>
-        <path d="M60 100 Q30 80 34 100 Q30 120 60 100 Z" fill="#ffc9b8"/>
-        <!-- full round body -->
-        <ellipse cx="112" cy="102" rx="54" ry="42" fill="#ffd166"/>
-        <!-- dorsal fin -->
-        <path d="M98 62 Q116 34 140 58 Q124 62 116 66 Z" fill="#ffb4a2"/>
-        <!-- pectoral fin -->
-        <path d="M116 122 Q132 142 114 146 Q106 134 108 126 Z" fill="#ffb4a2"/>
-        <!-- belly highlight -->
-        <path d="M74 122 Q112 148 148 118" stroke-width="2.5" opacity="0.45"/>
-        <!-- blush -->
-        <circle cx="84" cy="112" r="9" fill="#f8a5a5" opacity="0.85" stroke="none"/>
-        <!-- small dot eye -->
-        <circle cx="78" cy="90" r="5.5" fill="#3a2f2a" stroke="none"/>
-        <!-- smile -->
-        <path d="M70 102 Q78 110 88 104"/>
-      </g>
-    </svg>`,
+    <div class="pet-photo pet-photo--goldfish" role="img" aria-label="Goldfish pet"></div>`,
   puppy: `
     <div class="pet-photo pet-photo--puppy" role="img" aria-label="Puppy pet"></div>`,
   kitten: `
     <div class="pet-photo pet-photo--kitten" role="img" aria-label="Kitten pet"></div>`,
   bunny: `
-    <svg viewBox="0 0 220 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bunny pet">
-      <g stroke="#a2795a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none">
-        <!-- tiny carrot beside it -->
-        <path d="M176 152 L188 178 L166 174 Z" fill="#f79c6a"/>
-        <path d="M178 150 Q176 136 184 132 Q192 138 186 148" fill="#9ccf8f"/>
-        <!-- tall ears with pink inner -->
-        <path d="M74 58 Q60 12 80 12 Q94 18 88 60 Z" fill="#fdf1ec"/>
-        <path d="M116 58 Q132 16 114 18 Q100 24 104 62 Z" fill="#fdf1ec"/>
-        <path d="M77 50 Q69 22 80 22 Q88 28 84 50 Z" fill="#f8c9d4" stroke="none"/>
-        <path d="M111 52 Q121 28 112 28 Q106 34 108 52 Z" fill="#f8c9d4" stroke="none"/>
-        <!-- head -->
-        <ellipse cx="96" cy="86" rx="40" ry="34" fill="#fdf1ec"/>
-        <!-- sitting body -->
-        <path d="M74 112 Q66 156 92 164 L122 164 Q146 156 138 112 Z" fill="#fdf1ec"/>
-        <!-- round feet -->
-        <ellipse cx="90" cy="164" rx="15" ry="8" fill="#ffffff"/>
-        <ellipse cx="122" cy="164" rx="15" ry="8" fill="#ffffff"/>
-        <!-- blush -->
-        <circle cx="70" cy="92" r="8" fill="#f8a5a5" opacity="0.85" stroke="none"/>
-        <circle cx="122" cy="92" r="8" fill="#f8a5a5" opacity="0.85" stroke="none"/>
-        <!-- small dot eyes -->
-        <circle cx="84" cy="80" r="5.5" fill="#3a2f2a" stroke="none"/>
-        <circle cx="108" cy="80" r="5.5" fill="#3a2f2a" stroke="none"/>
-        <!-- tiny pink nose + y-mouth -->
-        <path d="M94 90 L98 90" stroke-width="5" stroke="#f09090"/>
-        <path d="M96 92 Q92 98 88 96 M96 92 Q100 98 104 96" stroke-width="2.5"/>
-      </g>
-    </svg>`,
+    <div class="pet-photo pet-photo--bunny" role="img" aria-label="Bunny pet"></div>`,
   fox: `
-    <svg viewBox="0 0 220 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Fox pet">
-      <g stroke="#a2795a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none">
-        <!-- big fluffy tail curled around the side -->
-        <path d="M142 150 Q190 150 186 106 Q182 78 152 88 Q138 94 144 110 Q150 122 138 124" fill="#f4a988"/>
-        <path d="M182 106 Q180 84 156 90" stroke-width="2.5" opacity="0.5"/>
-        <!-- sitting body -->
-        <path d="M76 108 Q66 158 92 166 L130 166 Q154 158 144 108 Z" fill="#f6b28b"/>
-        <!-- cream chest -->
-        <ellipse cx="110" cy="138" rx="18" ry="20" fill="#fdf1ec"/>
-        <!-- front paws -->
-        <ellipse cx="90" cy="166" rx="14" ry="8" fill="#fdf1ec"/>
-        <ellipse cx="124" cy="166" rx="14" ry="8" fill="#fdf1ec"/>
-        <!-- head -->
-        <ellipse cx="102" cy="74" rx="42" ry="36" fill="#f6b28b"/>
-        <!-- pointed ears with dark tips -->
-        <path d="M68 52 L60 20 L90 40 Z" fill="#f4a988"/>
-        <path d="M136 52 L144 20 L114 40 Z" fill="#f4a988"/>
-        <path d="M70 44 L66 30 L80 38 Z" fill="#8a5a3c" stroke="none"/>
-        <path d="M134 44 L138 30 L124 38 Z" fill="#8a5a3c" stroke="none"/>
-        <!-- cream muzzle -->
-        <path d="M82 88 Q102 108 122 88 Q102 100 82 88 Z" fill="#fdf1ec"/>
-        <!-- blush -->
-        <circle cx="72" cy="82" r="8" fill="#f8a5a5" opacity="0.85" stroke="none"/>
-        <circle cx="132" cy="82" r="8" fill="#f8a5a5" opacity="0.85" stroke="none"/>
-        <!-- small dot eyes -->
-        <circle cx="86" cy="66" r="5.5" fill="#3a2f2a" stroke="none"/>
-        <circle cx="118" cy="66" r="5.5" fill="#3a2f2a" stroke="none"/>
-        <!-- nose + smile -->
-        <ellipse cx="102" cy="82" rx="6" ry="4" fill="#6b4a35" stroke="none"/>
-        <path d="M92 92 Q102 100 112 92"/>
-      </g>
-    </svg>`,
+    <div class="pet-photo pet-photo--fox" role="img" aria-label="Fox pet"></div>`,
 };
 
 /* Species-specific reaction copy for each daily action. */
