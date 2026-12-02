@@ -353,7 +353,7 @@ function borrowOwnerIdToUser(ownerId) {
 
 const BorrowStore = {
   KEY: "milo_borrow_v1",
-  SCHEMA: 4,
+  SCHEMA: 5,
   _cache: null,
 
   load() {
@@ -399,6 +399,37 @@ const BorrowStore = {
       if (t.returnedOnTime === undefined) t.returnedOnTime = null;
       if (!Array.isArray(t.remindersSent)) t.remindersSent = [];
     });
+    // v5 (Phase V2.5): lending rewards (Module 2 demo ledger — the shared
+    // Rewards ledger is NOT per-user, see brief §5 Case B), reviews, reports,
+    // reward celebration seen-state. Additive + idempotent; no backfilling.
+    if (!Array.isArray(data.rewards)) data.rewards = [];
+    if (!Array.isArray(data.reviews)) data.reviews = [];
+    if (!Array.isArray(data.reports)) data.reports = [];
+    if (typeof data.rewardCelebrationSeen !== "object" || !data.rewardCelebrationSeen) {
+      data.rewardCelebrationSeen = {}; // { [txnId]: true }
+    }
+    data.txns.forEach((t) => {
+      // reward metadata defaults (existing eligibility preserved)
+      if (t.rewardGranted === undefined) t.rewardGranted = false;
+      if (t.rewardEventRef === undefined) t.rewardEventRef = null;
+      if (t.rewardIntegrationStatus === undefined) t.rewardIntegrationStatus = null;
+      if (t.reviewSubmitted === undefined || t.reviewSubmitted === null) {
+        t.reviewSubmitted = { owner: false, borrower: false };
+      }
+    });
+    // one-shot: mark pre-V2.5 completed transactions as excluded from reward
+    // backfilling. Runs exactly once so rewards earned through the normal
+    // post-V2.5 flow are never affected. Explicit approval is required to
+    // grant historical rewards.
+    if (!data.v5HistoryBackfillMarked) {
+      data.txns.forEach((t) => {
+        if (t.status === "returned" && !t.rewardGranted &&
+            !data.rewards.some((r) => r.txnId === t.id)) {
+          t.rewardBackfillExcluded = true;
+        }
+      });
+      data.v5HistoryBackfillMarked = true;
+    }
     data.schema = this.SCHEMA;
     this._cache = data;
     this.save();
@@ -603,18 +634,31 @@ const BorrowStore = {
 
   /* Overlap of [start,end) against active reservations of an item.
    * Returns the reserved quantity overlapping that window.
-   * Physical holds (fulfilled=true, e.g. overdue/borrowed items) extend their
-   * effective end indefinitely until returned — an item that has not been
-   * physically returned must not become borrowable just because its scheduled
-   * window expired. */
+   * Physical holds (fulfilled=true): the borrowed quantity stays unavailable
+   * for the ORIGINAL window and — if the transaction is OVERDUE — for all
+   * future windows until returned. A not-yet-overdue borrowed item still
+   * allows legitimate post-deadline bookings (conditional on timely return).
+   * Existing future reservations that clash with an overdue hold are flagged
+   * by BorrowLife, not silently cancelled. */
   reservedQtyInWindow(itemId, startIso, endIso, ignoreTxnId) {
-    return this.load().reservations
+    const nowMs = Date.now();
+    let overdueHoldQty = 0; // holds from overdue txns: block everything
+    let scheduledQty = 0;   // normal + borrowed-not-overdue holds: window overlap only
+    this.load().reservations
       .filter((r) => r.itemId === itemId && r.status === "active" && r.txnId !== ignoreTxnId)
-      .filter((r) => {
-        if (r.fulfilled) return true; // physical hold: blocks all future windows
-        return Date.parse(r.startAt) < Date.parse(endIso) && Date.parse(startIso) < Date.parse(r.endAt);
-      })
-      .reduce((s, r) => s + r.qty, 0);
+      .forEach((r) => {
+        const overlaps = Date.parse(r.startAt) < Date.parse(endIso) && Date.parse(startIso) < Date.parse(r.endAt);
+        if (r.fulfilled) {
+          const txn = this.findTxn ? this.findTxn(r.txnId) : null;
+          const overdue = txn ? (["borrowed", "return_pending"].includes(txn.status) && nowMs > Date.parse(txn.endAt)) : false;
+          if (overdue) overdueHoldQty += r.qty;
+          else if (overlaps) scheduledQty += r.qty;
+        } else if (overlaps) {
+          scheduledQty += r.qty;
+        }
+      });
+    // overdue hold dominates: held qty applies to any requested window
+    return overdueHoldQty > 0 ? Math.max(overdueHoldQty, scheduledQty) : scheduledQty;
   },
 
   /* ---------- reservations ---------- */
@@ -768,6 +812,68 @@ const BorrowStore = {
   /* ---------- ids ---------- */
   newId(prefix) {
     return prefix + "-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7);
+  },
+
+  /* ---------- Module 2 demo lending rewards (schema v5) ----------
+   * The teammate's Rewards System (milo_rewards_v2) is a shared single
+   * balance without user identity — lending rewards are recorded HERE,
+   * per user, and are clearly labelled demo points (not redeemable). */
+  addReward(reward) {
+    const data = this.load();
+    data.rewards.unshift(reward);
+    this.save();
+    return reward;
+  },
+
+  rewardsFor(userId) {
+    return this.load().rewards.filter((r) => r.recipientId === userId);
+  },
+
+  hasRewardForTxn(txnId) {
+    return this.load().rewards.some((r) => r.txnId === txnId);
+  },
+
+  markCelebrationSeen(txnId) {
+    const data = this.load();
+    data.rewardCelebrationSeen[txnId] = true;
+    this.save();
+  },
+
+  celebrationSeen(txnId) {
+    return !!this.load().rewardCelebrationSeen[txnId];
+  },
+
+  /* ---------- reviews (schema v5) ---------- */
+  addReview(review) {
+    const data = this.load();
+    data.reviews.unshift(review);
+    this.save();
+    return review;
+  },
+
+  hasReviewForTxn(txnId, reviewerId) {
+    return this.load().reviews.some((r) => r.txnId === txnId && r.reviewerId === reviewerId);
+  },
+
+  reviewsForUser(userId) {
+    // reviews received by userId (recipient)
+    return this.load().reviews.filter((r) => r.recipientId === userId);
+  },
+
+  /* ---------- reports (schema v5) ---------- */
+  addReport(report) {
+    const data = this.load();
+    data.reports.unshift(report);
+    this.save();
+    return report;
+  },
+
+  reportsByUser(userId) {
+    return this.load().reports.filter((r) => r.reporterId === userId);
+  },
+
+  findReport(reportId) {
+    return this.load().reports.find((r) => r.id === reportId) || null;
   },
 };
 

@@ -21,6 +21,7 @@
     <nav class="modnav" aria-label="Smart Borrowing sections">
       <div class="modnav__inner" id="borrow-nav"><!-- built by borrow.js --></div>
       <div class="modnav__side">
+        <button type="button" class="modnav__link modnav__link--gold" id="nav-rewards-history">★ Lending Rewards</button>
         <div class="notif-bell" id="notif-bell"></div>
         <div class="notif-panel" id="notif-panel" hidden></div>
         <div class="uswitch" id="user-switcher"></div>
@@ -390,7 +391,22 @@
       </div>
       <div class="act-panel" id="act-panel-listings" data-panel="listings" hidden>
         <div class="item-grid" id="my-listings-grid"></div>
+        <h3 class="qb-subhead" style="margin-top:26px;">My Reports</h3>
+        <p class="detail__phase" style="margin-top:0;">Private issue reports you submitted. Reports are
+        local demonstration records — no administrator is notified.</p>
+        <div id="my-reports-body"></div>
       </div>
+    </section>
+
+    <!-- ================= Lending Rewards history view ================= -->
+    <section class="qb-view" id="view-rewards-history" hidden aria-label="Lending Rewards">
+      <div class="qb-section__head">
+        <div>
+          <h2 class="qb-section__title">Lending Rewards</h2>
+          <p class="qb-section__hint">+10 points for every successfully completed lending transaction.</p>
+        </div>
+      </div>
+      <div id="rewards-history-body"></div>
     </section>
 
     <!-- ================= Messages view ================= -->
@@ -616,15 +632,61 @@
         <div id="completion-modal-body"></div>
       </div>
     </div>
+
+    <!-- Reward celebration modal -->
+    <div class="qb-modal-backdrop" id="reward-modal" hidden>
+      <div class="qb-modal qb-modal--sm" role="dialog" aria-modal="true" aria-labelledby="reward-title">
+        <button type="button" class="qb-modal__close" id="reward-modal-close" aria-label="Close dialog">×</button>
+        <h3 id="reward-title" style="position:absolute;left:-9999px;">Lending reward</h3>
+        <div id="reward-modal-body"></div>
+      </div>
+    </div>
+
+    <!-- Rating modal -->
+    <div class="qb-modal-backdrop" id="rating-modal" hidden>
+      <div class="qb-modal qb-modal--sm" role="dialog" aria-modal="true" aria-labelledby="rating-title">
+        <button type="button" class="qb-modal__close" id="rating-modal-close" aria-label="Close dialog">×</button>
+        <h3 id="rating-title" style="position:absolute;left:-9999px;">Submit review</h3>
+        <div id="rating-modal-body"></div>
+      </div>
+    </div>
+
+    <!-- Review summary modal -->
+    <div class="qb-modal-backdrop" id="review-summary-modal" hidden>
+      <div class="qb-modal qb-modal--sm" role="dialog" aria-modal="true" aria-labelledby="rsum-title">
+        <button type="button" class="qb-modal__close" id="rsum-modal-close" aria-label="Close dialog">×</button>
+        <h3 id="rsum-title" style="position:absolute;left:-9999px;">Review summary</h3>
+        <div id="review-summary-modal-body"></div>
+      </div>
+    </div>
+
+    <!-- Report issue modal -->
+    <div class="qb-modal-backdrop" id="report-modal" hidden>
+      <div class="qb-modal qb-modal--sm" role="dialog" aria-modal="true" aria-labelledby="report-title">
+        <button type="button" class="qb-modal__close" id="report-modal-close" aria-label="Close dialog">×</button>
+        <h3 id="report-title" style="position:absolute;left:-9999px;">Report issue</h3>
+        <div id="report-modal-body"></div>
+      </div>
+    </div>
+
+    <!-- Report details modal -->
+    <div class="qb-modal-backdrop" id="report-details-modal" hidden>
+      <div class="qb-modal qb-modal--sm" role="dialog" aria-modal="true" aria-labelledby="report-details-title">
+        <button type="button" class="qb-modal__close" id="report-details-close" aria-label="Close dialog">×</button>
+        <h3 id="report-details-title" style="position:absolute;left:-9999px;">Report details</h3>
+        <div id="report-details-modal-body"></div>
+      </div>
+    </div>
   </main>
 
   <div class="toast" id="toast" role="status"></div>
 
   <script src="js/main.js?v=8"></script>
-  <script src="js/borrow-data.js?v=4"></script>
+  <script src="js/borrow-data.js?v=5"></script>
   <script src="js/borrow.js?v=4"></script>
   <script src="js/borrow-tx.js?v=2"></script>
-  <script src="js/borrow-lifecycle.js?v=1"></script>
+  <script src="js/borrow-lifecycle.js?v=2"></script>
+  <script src="js/borrow-rewards.js?v=1"></script>
   <script>
     // Page-level wiring: hero CTAs + filter collapse (kept inline to leave
     // borrow.js purely data/UI logic).
@@ -648,9 +710,27 @@
       document.getElementById("return-arrange-close")?.addEventListener("click", () => {
         document.getElementById("return-arrange-modal").hidden = true;
       });
+      document.getElementById("reward-modal-close")?.addEventListener("click", () => {
+        document.getElementById("reward-modal").hidden = true;
+      });
+      document.getElementById("rating-modal-close")?.addEventListener("click", () => {
+        document.getElementById("rating-modal").hidden = true;
+      });
+      document.getElementById("rsum-modal-close")?.addEventListener("click", () => {
+        document.getElementById("review-summary-modal").hidden = true;
+      });
+      document.getElementById("report-modal-close")?.addEventListener("click", () => {
+        document.getElementById("report-modal").hidden = true;
+      });
+      document.getElementById("report-details-close")?.addEventListener("click", () => {
+        document.getElementById("report-details-modal").hidden = true;
+      });
+      document.getElementById("nav-rewards-history")?.addEventListener("click", () => {
+        if (typeof BorrowRewards !== "undefined") BorrowRewards.showRewardsView();
+      });
       document.addEventListener("keydown", (e) => {
         if (e.key !== "Escape") return;
-        ["borrow-form-modal", "collection-modal", "offer-modal", "extension-modal", "extension-review-modal", "return-arrange-modal", "completion-modal"].forEach((id) => {
+        ["borrow-form-modal", "collection-modal", "offer-modal", "extension-modal", "extension-review-modal", "return-arrange-modal", "completion-modal", "reward-modal", "rating-modal", "review-summary-modal", "report-modal", "report-details-modal"].forEach((id) => {
           const m = document.getElementById(id);
           if (m && !m.hidden) m.hidden = true;
         });

@@ -1425,3 +1425,91 @@
 .act-history-note { font-size: 0.8rem; color: var(--qb-slate); margin: 4px 0 0; }
 
 
+
+/* ============ Phase V2.5: rewards, ratings, reports ============ */
+
+.modnav__link--gold {
+  color: #8a5b00;
+  background: var(--gold-soft, #fff4dd);
+  border: 1px solid #f2ddab;
+}
+
+.reward-celebrate { text-align: center; padding: 10px 4px; }
+.reward-celebrate__coin {
+  width: 74px; height: 74px; margin: 0 auto 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #ffe9b8, var(--gold, #f5a623));
+  color: #fff; display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 8px 24px rgba(245, 166, 35, 0.45);
+  animation: reward-pop 0.45s ease;
+}
+@keyframes reward-pop {
+  0% { transform: scale(0.4); opacity: 0; }
+  60% { transform: scale(1.12); opacity: 1; }
+  100% { transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) { .reward-celebrate__coin { animation: none; } }
+.reward-celebrate h3 { font-family: var(--qb-font-display); margin: 0 0 6px; }
+.reward-celebrate__points {
+  font-family: var(--qb-font-display);
+  font-size: 2rem; font-weight: 800; margin: 0 0 8px;
+  background: linear-gradient(135deg, var(--gold, #f5a623), #e08c00);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.reward-celebrate__msg { font-style: italic; color: var(--qb-ink-soft); }
+.reward-celebrate__item { font-weight: 700; color: var(--qb-deep); }
+.reward-celebrate .detail__actions { margin-top: 14px; }
+
+.reward-chip {
+  font-size: 0.68rem; font-weight: 800;
+  background: var(--gold-soft, #fff4dd); color: #8a5b00;
+  padding: 3px 9px; border-radius: 999px; white-space: nowrap;
+}
+
+.rewards-summary { margin-bottom: 16px; }
+.rewards-total { margin: 4px 0; font-size: 0.95rem; color: var(--qb-ink); }
+.rewards-table { margin-top: 8px; }
+
+.rating-modal__user { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.rating-modal__user p { margin: 2px 0 0; font-size: 0.8rem; color: var(--qb-slate); }
+.rating-modal__prompt { font-size: 0.9rem; color: var(--qb-ink-soft); margin: 0 0 10px; }
+.star-input { display: flex; gap: 4px; margin-bottom: 6px; }
+.star-btn {
+  border: none; background: transparent; color: var(--qb-slate);
+  cursor: pointer; padding: 4px; border-radius: 8px;
+  transition: color 0.12s ease, transform 0.12s ease;
+}
+.star-btn:hover { transform: scale(1.12); }
+.star-btn.is-on { color: var(--gold, #f5a623); }
+.star-btn:focus-visible { outline: 2px solid var(--qb-deep); outline-offset: 2px; }
+.rating-modal__desc { margin: 0 0 10px; font-weight: 700; color: var(--qb-deep); min-height: 1.2em; }
+.tag-picker { display: flex; gap: 6px; flex-wrap: wrap; }
+.tag-option {
+  border: 1px solid var(--qb-mist); background: rgba(255,255,255,.8);
+  color: var(--qb-ink-soft); font-family: var(--qb-font-body);
+  font-size: 0.76rem; font-weight: 600; border-radius: 999px;
+  padding: 5px 12px; cursor: pointer; transition: all 0.12s ease;
+}
+.tag-option.is-selected {
+  background: var(--qb-deep); color: #fff; border-color: var(--qb-deep);
+}
+.review-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.review-row { background: rgba(188,217,235,.25); border: 1px solid rgba(173,211,234,.7); border-radius: 12px; padding: 10px 12px; }
+.review-row p { margin: 4px 0 2px; font-size: 0.84rem; color: var(--qb-ink-soft); }
+.review-tags { display: flex; gap: 4px; flex-wrap: wrap; }
+.review-tags .tag-option { cursor: default; }
+.tl-date { display: block; font-size: 0.68rem; color: var(--qb-slate); }
+
+.dist-box { display: grid; gap: 6px; margin: 12px 0 16px; }
+.dist-row { display: flex; align-items: center; gap: 10px; font-size: 0.8rem; color: var(--qb-ink-soft); }
+.dist-bar { flex: 1; height: 8px; background: rgba(188,217,235,.6); border-radius: 999px; overflow: hidden; }
+.dist-bar__fill { height: 100%; background: linear-gradient(90deg, var(--gold, #f5a623), #e08c00); border-radius: 999px; }
+
+.report-evidence {
+  width: 100%;
+  max-width: 320px;
+  border-radius: 12px;
+  border: 1px solid rgba(173, 211, 234, 0.7);
+  margin: 8px 0;
+  display: block;
+}
