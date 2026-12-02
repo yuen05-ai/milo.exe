@@ -382,143 +382,6 @@ function renderAuth() {
   });
 }
 
-/* ---------- My Pet ---------- */
-
-function petCardHtml() {
-  const me = Account.current();
-  if (!me) return `<section class="card"><div class="card__head"><h2 class="card__title">🐾 My Pet</h2></div>
-    <p class="tx-empty">Sign in to adopt a pet companion.</p></section>`;
-
-  const pet = PetStore.load(me.email);
-  if (!pet) {
-    // First visit: species picker + preview + name + Adopt
-    return `
-    <section class="card" id="pet-card">
-      <div class="card__head"><h2 class="card__title">🐾 My Pet</h2>
-        <span class="card__hint">Choose a companion, give it a name, then adopt!</span></div>
-      <div class="pet-picker" id="pet-picker">
-        ${Object.keys(PET_ART).map((s) => `
-          <button class="pet-choice" data-species="${s}" aria-label="Preview ${s}">
-            <span class="pet-choice__art">${PET_ART[s]}</span>
-            <span class="pet-choice__label">${s[0].toUpperCase() + s.slice(1)}</span>
-          </button>`).join("")}
-      </div>
-      <div class="pet-preview">
-        <div class="pet-art pet-art--preview" id="pet-preview-art">${PET_ART.goldfish}</div>
-        <div class="pet-preview__side">
-          <input class="auth-input" id="pet-name-input" maxlength="24"
-            placeholder="Pet name — English or Chinese, e.g. Mochi / 麻糬">
-          <p class="auth-hint">English and Chinese names are both supported.</p>
-          <button class="btn-primary btn-small" id="pet-adopt-btn" disabled>Adopt</button>
-          <div id="pet-adopt-msg" class="auth-result"></div>
-        </div>
-      </div>
-    </section>`;
-  }
-
-  // Adopted: illustration + name + rename + daily actions
-  const actionRows = PetStore.ACTIONS.map((a) => {
-    const done = PetStore.claimedToday(me.email, a.id);
-    return `
-      <li class="tx pet-action ${done ? "pet-action--done" : ""}">
-        <span class="tx__icon">${a.icon}</span>
-        <div class="tx__meta">
-          <p class="tx__desc">${a.label} <span class="pet-action__pts">+${a.points} pt${a.points > 1 ? "s" : ""}</span></p>
-          <p class="tx__date">${done ? "✅ Done for today (Malaysia time)" : "Available today"}</p>
-        </div>
-        <button class="btn-primary btn-small pet-action__btn" data-pet-action="${a.id}" ${done ? "disabled" : ""}>
-          ${done ? "Done" : "Do"}</button>
-      </li>`;
-  }).join("");
-
-  return `
-  <section class="card" id="pet-card">
-    <div class="card__head"><h2 class="card__title">🐾 My Pet</h2>
-      <button class="btn-secondary btn-small" id="pet-rename-btn">Rename</button></div>
-    <div class="pet-preview pet-preview--adopted">
-      <div class="pet-art" id="pet-art">${PET_ART[pet.species] || ""}</div>
-      <div class="pet-preview__side">
-        <p class="pet-name" id="pet-name">${esc(pet.name)}</p>
-        <p class="pet-species">${pet.species[0].toUpperCase() + pet.species.slice(1)}</p>
-        <p class="pet-reaction" id="pet-reaction">Your ${esc(pet.species)} is waiting for you…</p>
-      </div>
-    </div>
-    <ul class="tx-list" id="pet-actions">${actionRows}</ul>
-    <p class="auth-hint">Each action can be claimed once per day (Malaysia time). Points go to your Rewards balance.</p>
-  </section>`;
-}
-
-function renderPet() {
-  const host = document.getElementById("pet-section");
-  if (!host) return;
-  host.innerHTML = petCardHtml();
-
-  const me = Account.current();
-  if (!me) return;
-  const pet = PetStore.load(me.email);
-
-  if (!pet) {
-    // picker wiring: preview + enable adopt
-    let chosen = "goldfish";
-    host.querySelectorAll("[data-species]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        chosen = btn.dataset.species;
-        host.querySelectorAll(".pet-choice").forEach((b) => b.classList.toggle("is-selected", b === btn));
-        document.getElementById("pet-preview-art").innerHTML = PET_ART[chosen];
-      });
-    });
-    const nameInput = document.getElementById("pet-name-input");
-    const adoptBtn = document.getElementById("pet-adopt-btn");
-    nameInput.addEventListener("input", () => { adoptBtn.disabled = !nameInput.value.trim(); });
-    adoptBtn.addEventListener("click", () => {
-      const name = nameInput.value.trim();
-      const msg = document.getElementById("pet-adopt-msg");
-      if (!name) { msg.textContent = "Please give your pet a name — it cannot be blank."; return; }
-      PetStore.adopt(me.email, chosen, name);
-      showToast(`${name} adopted! 🎉`);
-      renderPet();
-    });
-    return;
-  }
-
-  // adopted wiring: rename + actions
-  document.getElementById("pet-rename-btn").addEventListener("click", () => {
-    const modal = document.getElementById("edit-modal");
-    const body = document.getElementById("edit-body");
-    body.innerHTML = `
-      <p class="appearance-row"><span class="appearance-label">Pet name (cannot be blank)</span></p>
-      <input class="auth-input" id="pet-rename-input" maxlength="24" value="${esc(pet.name)}">
-      <p class="auth-hint">English and Chinese names are both supported.</p>`;
-    modal.hidden = false;
-    const input = document.getElementById("pet-rename-input");
-    input.focus();
-    document.getElementById("edit-save").onclick = () => {
-      const trimmed = input.value.trim();
-      if (!trimmed) { showToast("Pet name cannot be blank."); return; }
-      PetStore.rename(me.email, trimmed);
-      modal.hidden = true;
-      showToast("Pet renamed to " + trimmed + " ✓");
-      renderPet();
-    };
-  });
-
-  host.querySelectorAll("[data-pet-action]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const res = PetStore.doAction(me.email, btn.dataset.petAction);
-      if (!res.ok && res.reason === "already") { showToast("Already done today — come back tomorrow!"); renderPet(); return; }
-      if (res.ok) {
-        const reactionEl = document.getElementById("pet-reaction");
-        if (reactionEl) reactionEl.textContent = res.reaction;
-        showToast(res.reaction);
-        renderPet();
-        // renderPet rebuilds the section; surface the reaction again after rebuild
-        const r2 = document.getElementById("pet-reaction");
-        if (r2) r2.textContent = res.reaction;
-      }
-    });
-  });
-}
-
 /* ---------- Owner / public profile views ---------- */
 
 // Public profiles show ONLY this subset (privacy rules from the spec).
@@ -947,7 +810,6 @@ function showProfileTab(name) {
 function renderAll() {
   try {
     renderAuth();
-    renderPet();
     renderOverview();
     renderActivity();
     renderReviews();
@@ -970,6 +832,10 @@ window.addEventListener("error", (e) => {
 });
 
 document.addEventListener("DOMContentLoaded", () => {
+  // On my-pet.html this file only provides the Account/ProfileStore stores;
+  // pets.js owns that page's boot (header, theme, rendering).
+  if (document.getElementById("pet-page")) return;
+
   initTheme();
   buildHeader();
   initProfileTabs();

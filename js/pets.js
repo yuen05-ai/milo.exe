@@ -1,13 +1,14 @@
-/* milo.exe — My Pet feature (sape punya) · Module 4 profile extension
+/* milo.exe — My Pet feature (sape punya) · dedicated page (my-pet.html)
  *
- * Five original pet illustrations drawn as inline SVG (transparent background,
- * rounded shapes, soft hand-drawn outlines, dot eyes, rosy cheeks, pastel).
- * Each pet has its own pose + expression and its own species reaction text.
+ * Five original full-body pet illustrations drawn as inline SVG (transparent
+ * background, round cheeks, small dot eyes, soft blush, warm pastel colors,
+ * thin warm-brown outlines that stay visible in dark mode). Consistent
+ * 220x200 viewBox, whole pet visible without stretching or cropping.
  *
  * PET store (localStorage key "sape_punya_pet"), per student email:
  *   { email, species, name, adoptedAt, claims: { feed: "YYYY-MM-DD", clean: "...", play: "..." } }
- * Claim dates are Malaysia-time days (YYYY-MM-DD), so refreshing the page or
- * renaming never resets a daily claim — only the calendar day does.
+ * Claim dates are Malaysia-time days (YYYY-MM-DD), so refreshing the page,
+ * navigating away, or renaming never resets a daily claim.
  *
  * Points go through the shared Module 3 ledger (Store.addTransaction) so the
  * balance and Points History stay single-source-of-truth.
@@ -16,142 +17,157 @@
 const PET_ART = {
   goldfish: `
     <svg viewBox="0 0 220 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Goldfish pet">
-      <g stroke="#7a5a3a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <g stroke="#a2795a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none">
         <!-- bubbles -->
-        <circle cx="178" cy="38" r="9" fill="#cfe9f7" opacity="0.9"/>
-        <circle cx="192" cy="60" r="6" fill="#cfe9f7" opacity="0.9"/>
-        <circle cx="168" cy="20" r="4" fill="#cfe9f7" opacity="0.9"/>
-        <!-- tail -->
-        <path d="M52 100 Q22 74 30 100 Q22 126 52 100 Z" fill="#ffb4a2"/>
-        <!-- body -->
-        <ellipse cx="108" cy="100" rx="58" ry="44" fill="#ffd166"/>
-        <!-- top fin -->
-        <path d="M96 58 Q112 34 132 56 Q118 60 112 62 Z" fill="#ffb4a2"/>
-        <!-- side fin -->
-        <path d="M120 122 Q134 140 118 144 Q110 134 112 126 Z" fill="#ffb4a2"/>
-        <!-- cheek -->
-        <circle cx="82" cy="112" r="9" fill="#f8a5a5" opacity="0.85" stroke="none"/>
-        <!-- dot eye -->
-        <circle cx="76" cy="92" r="6" fill="#3a2f2a" stroke="none"/>
+        <circle cx="182" cy="34" r="9" fill="#cfe9f7"/>
+        <circle cx="196" cy="58" r="6" fill="#cfe9f7"/>
+        <circle cx="172" cy="16" r="4" fill="#cfe9f7"/>
+        <!-- flowing fan tail (two layered fins) -->
+        <path d="M58 100 Q14 66 24 100 Q14 134 58 100 Z" fill="#ffb4a2"/>
+        <path d="M60 100 Q30 80 34 100 Q30 120 60 100 Z" fill="#ffc9b8"/>
+        <!-- full round body -->
+        <ellipse cx="112" cy="102" rx="54" ry="42" fill="#ffd166"/>
+        <!-- dorsal fin -->
+        <path d="M98 62 Q116 34 140 58 Q124 62 116 66 Z" fill="#ffb4a2"/>
+        <!-- pectoral fin -->
+        <path d="M116 122 Q132 142 114 146 Q106 134 108 126 Z" fill="#ffb4a2"/>
+        <!-- belly highlight -->
+        <path d="M74 122 Q112 148 148 118" stroke-width="2.5" opacity="0.45"/>
+        <!-- blush -->
+        <circle cx="84" cy="112" r="9" fill="#f8a5a5" opacity="0.85" stroke="none"/>
+        <!-- small dot eye -->
+        <circle cx="78" cy="90" r="5.5" fill="#3a2f2a" stroke="none"/>
         <!-- smile -->
-        <path d="M68 104 Q76 112 86 106"/>
-        <!-- belly -->
-        <path d="M70 122 Q108 150 148 120" stroke-width="3" opacity="0.5"/>
+        <path d="M70 102 Q78 110 88 104"/>
       </g>
     </svg>`,
   puppy: `
     <svg viewBox="0 0 220 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Puppy pet">
-      <g stroke="#8a6242" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none">
-        <!-- ball it is chasing -->
-        <circle cx="186" cy="140" r="16" fill="#9ad0f0"/>
-        <path d="M172 136 Q186 128 200 136" stroke-width="3"/>
-        <!-- ears -->
-        <path d="M58 62 Q40 30 66 34 Q74 52 72 66 Z" fill="#a87552"/>
-        <path d="M118 62 Q136 30 110 34 Q102 52 104 66 Z" fill="#a87552"/>
+      <g stroke="#a2795a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <!-- wagging tail -->
+        <path d="M158 132 Q186 122 180 100"/>
+        <!-- sitting body -->
+        <path d="M74 108 Q64 160 92 168 L134 168 Q160 160 148 108 Z" fill="#f2d3ab"/>
+        <!-- honey chest patch -->
+        <ellipse cx="112" cy="140" rx="20" ry="22" fill="#fbe9d3"/>
+        <!-- oversized front paws -->
+        <ellipse cx="88" cy="170" rx="18" ry="10" fill="#fbe9d3"/>
+        <ellipse cx="136" cy="170" rx="18" ry="10" fill="#fbe9d3"/>
+        <!-- hind paw -->
+        <ellipse cx="154" cy="160" rx="14" ry="9" fill="#f2d3ab"/>
         <!-- head -->
-        <ellipse cx="88" cy="92" rx="46" ry="42" fill="#f2d3ab"/>
+        <ellipse cx="104" cy="76" rx="44" ry="38" fill="#f2d3ab"/>
+        <!-- floppy ears -->
+        <path d="M66 56 Q44 34 48 74 Q50 94 66 88 Z" fill="#c98d5f"/>
+        <path d="M142 56 Q164 34 160 74 Q158 94 142 88 Z" fill="#c98d5f"/>
         <!-- muzzle -->
-        <ellipse cx="88" cy="106" rx="22" ry="15" fill="#fbe9d3"/>
+        <ellipse cx="104" cy="90" rx="20" ry="13" fill="#fbe9d3"/>
         <!-- nose -->
-        <ellipse cx="88" cy="100" rx="7" ry="5" fill="#6b4a35" stroke="none"/>
-        <!-- front paws mid-run -->
-        <path d="M62 158 Q56 172 70 172" />
-        <path d="M112 158 Q120 172 106 172"/>
-        <!-- body hint -->
-        <path d="M60 128 Q44 148 62 158 M114 128 Q130 148 114 158"/>
-        <!-- cheeks -->
-        <circle cx="56" cy="102" r="8" fill="#f8a5a5" opacity="0.85" stroke="none"/>
-        <circle cx="120" cy="102" r="8" fill="#f8a5a5" opacity="0.85" stroke="none"/>
-        <!-- dot eyes (one squished happy eye) -->
-        <circle cx="72" cy="82" r="6" fill="#3a2f2a" stroke="none"/>
-        <path d="M100 82 Q106 76 112 82"/>
-        <!-- happy open smile -->
-        <path d="M78 108 Q88 118 98 108"/>
-        <!-- tongue -->
-        <path d="M84 114 Q88 124 92 114" fill="#f89898" stroke-width="3"/>
+        <ellipse cx="104" cy="84" rx="6.5" ry="4.5" fill="#6b4a35" stroke="none"/>
+        <!-- blush -->
+        <circle cx="72" cy="84" r="8" fill="#f8a5a5" opacity="0.85" stroke="none"/>
+        <circle cx="136" cy="84" r="8" fill="#f8a5a5" opacity="0.85" stroke="none"/>
+        <!-- small dot eyes -->
+        <circle cx="88" cy="66" r="5.5" fill="#3a2f2a" stroke="none"/>
+        <circle cx="120" cy="66" r="5.5" fill="#3a2f2a" stroke="none"/>
+        <!-- happy smile + tongue -->
+        <path d="M94 90 Q104 98 114 90"/>
+        <path d="M100 96 Q104 106 108 96" fill="#f89898" stroke-width="3"/>
       </g>
     </svg>`,
   kitten: `
     <svg viewBox="0 0 220 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Kitten pet">
-      <g stroke="#6e5a50" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none">
-        <!-- toy mouse it pounces on -->
-        <ellipse cx="180" cy="156" rx="14" ry="9" fill="#c9b8ae"/>
-        <circle cx="192" cy="152" r="3" fill="#6e5a50" stroke="none"/>
-        <path d="M180 148 Q186 138 192 146" stroke-width="3"/>
-        <!-- ears -->
-        <path d="M62 56 L52 26 L82 44 Z" fill="#f4c7c7"/>
-        <path d="M114 56 L124 26 L94 44 Z" fill="#f4c7c7"/>
-        <!-- head + crouched body (pounce pose) -->
-        <ellipse cx="88" cy="92" rx="44" ry="40" fill="#fbe3e0"/>
-        <ellipse cx="104" cy="146" rx="40" ry="24" fill="#fbe3e0"/>
-        <!-- tail curled up -->
-        <path d="M140 148 Q176 138 168 108 Q164 96 152 102"/>
-        <!-- front paws stretched (pounce) -->
-        <path d="M70 158 Q58 166 66 172 M90 160 Q84 168 92 172"/>
-        <!-- cheeks -->
-        <circle cx="58" cy="100" r="8" fill="#f8a5a5" opacity="0.85" stroke="none"/>
-        <circle cx="118" cy="100" r="8" fill="#f8a5a5" opacity="0.85" stroke="none"/>
-        <!-- dot eyes -->
-        <circle cx="72" cy="86" r="6" fill="#3a2f2a" stroke="none"/>
-        <circle cx="104" cy="86" r="6" fill="#3a2f2a" stroke="none"/>
-        <!-- whiskers + w-shaped kitty mouth -->
-        <path d="M62 104 L46 102 M62 110 L48 112" stroke-width="3"/>
-        <path d="M114 104 L130 102 M114 110 L128 112" stroke-width="3"/>
-        <path d="M80 106 Q86 112 88 106 Q90 112 96 106"/>
+      <g stroke="#a2795a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <!-- curled tail wrapping the front -->
+        <path d="M146 148 Q184 140 176 108 Q170 92 152 98 Q142 102 146 114"/>
+        <!-- sitting body -->
+        <path d="M76 112 Q68 160 94 168 L130 168 Q156 160 144 112 Z" fill="#fdf1ec"/>
+        <!-- pale orange stripes on body -->
+        <path d="M92 124 Q96 142 92 156 M108 126 Q112 144 108 158 M124 124 Q128 140 124 154" stroke="#f5c49a" stroke-width="5"/>
+        <!-- front paws -->
+        <ellipse cx="92" cy="168" rx="14" ry="8" fill="#ffffff"/>
+        <ellipse cx="124" cy="168" rx="14" ry="8" fill="#ffffff"/>
+        <!-- head -->
+        <ellipse cx="100" cy="76" rx="42" ry="36" fill="#fdf1ec"/>
+        <!-- head stripes -->
+        <path d="M92 44 Q94 54 92 62 M106 42 Q108 52 106 62" stroke="#f5c49a" stroke-width="5"/>
+        <!-- ears with pink inner -->
+        <path d="M66 54 L58 24 L86 42 Z" fill="#fdf1ec"/>
+        <path d="M134 54 L142 24 L114 42 Z" fill="#fdf1ec"/>
+        <path d="M68 48 L63 33 L78 42 Z" fill="#f8c9c9" stroke="none"/>
+        <path d="M132 48 L137 33 L122 42 Z" fill="#f8c9c9" stroke="none"/>
+        <!-- blush -->
+        <circle cx="72" cy="84" r="8" fill="#f8a5a5" opacity="0.85" stroke="none"/>
+        <circle cx="128" cy="84" r="8" fill="#f8a5a5" opacity="0.85" stroke="none"/>
+        <!-- small dot eyes -->
+        <circle cx="86" cy="70" r="5.5" fill="#3a2f2a" stroke="none"/>
+        <circle cx="114" cy="70" r="5.5" fill="#3a2f2a" stroke="none"/>
+        <!-- whiskers + w-mouth -->
+        <path d="M64 88 L50 86 M64 94 L52 96" stroke-width="2.5"/>
+        <path d="M136 88 L150 86 M136 94 L148 96" stroke-width="2.5"/>
+        <path d="M92 90 Q98 96 100 90 Q102 96 108 90"/>
       </g>
     </svg>`,
   bunny: `
     <svg viewBox="0 0 220 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bunny pet">
-      <g stroke="#8a7a6e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none">
-        <!-- carrot it found -->
-        <path d="M176 148 L190 176 L166 172 Z" fill="#f79c6a"/>
-        <path d="M178 146 Q176 132 184 128 Q192 134 186 144" fill="#9ccf8f"/>
-        <!-- long ears, one flopped -->
-        <path d="M70 58 Q58 14 76 14 Q90 18 84 60 Z" fill="#fdf1ec"/>
-        <path d="M106 58 Q122 20 106 22 Q92 26 96 62 Z" fill="#fdf1ec"/>
+      <g stroke="#a2795a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <!-- tiny carrot beside it -->
+        <path d="M176 152 L188 178 L166 174 Z" fill="#f79c6a"/>
+        <path d="M178 150 Q176 136 184 132 Q192 138 186 148" fill="#9ccf8f"/>
+        <!-- tall ears with pink inner -->
+        <path d="M74 58 Q60 12 80 12 Q94 18 88 60 Z" fill="#fdf1ec"/>
+        <path d="M116 58 Q132 16 114 18 Q100 24 104 62 Z" fill="#fdf1ec"/>
+        <path d="M77 50 Q69 22 80 22 Q88 28 84 50 Z" fill="#f8c9d4" stroke="none"/>
+        <path d="M111 52 Q121 28 112 28 Q106 34 108 52 Z" fill="#f8c9d4" stroke="none"/>
         <!-- head -->
-        <ellipse cx="88" cy="96" rx="42" ry="38" fill="#fdf1ec"/>
-        <!-- paws holding carrot up -->
-        <path d="M70 152 Q66 162 78 160 M106 152 Q112 162 100 160"/>
-        <!-- cheeks -->
-        <circle cx="58" cy="106" r="8" fill="#f8a5a5" opacity="0.85" stroke="none"/>
-        <circle cx="118" cy="106" r="8" fill="#f8a5a5" opacity="0.85" stroke="none"/>
-        <!-- dot eyes -->
-        <circle cx="74" cy="90" r="6" fill="#3a2f2a" stroke="none"/>
-        <circle cx="102" cy="90" r="6" fill="#3a2f2a" stroke="none"/>
-        <!-- tiny nose + y-shape mouth -->
-        <path d="M86 102 L90 102" stroke-width="5" stroke="#f09090"/>
-        <path d="M88 104 Q84 110 80 108 M88 104 Q92 110 96 108" stroke-width="3"/>
-        <!-- hop motion lines -->
-        <path d="M40 170 Q46 164 52 170 M164 120 Q170 114 176 120" stroke-width="3" opacity="0.6"/>
+        <ellipse cx="96" cy="86" rx="40" ry="34" fill="#fdf1ec"/>
+        <!-- sitting body -->
+        <path d="M74 112 Q66 156 92 164 L122 164 Q146 156 138 112 Z" fill="#fdf1ec"/>
+        <!-- round feet -->
+        <ellipse cx="90" cy="164" rx="15" ry="8" fill="#ffffff"/>
+        <ellipse cx="122" cy="164" rx="15" ry="8" fill="#ffffff"/>
+        <!-- blush -->
+        <circle cx="70" cy="92" r="8" fill="#f8a5a5" opacity="0.85" stroke="none"/>
+        <circle cx="122" cy="92" r="8" fill="#f8a5a5" opacity="0.85" stroke="none"/>
+        <!-- small dot eyes -->
+        <circle cx="84" cy="80" r="5.5" fill="#3a2f2a" stroke="none"/>
+        <circle cx="108" cy="80" r="5.5" fill="#3a2f2a" stroke="none"/>
+        <!-- tiny pink nose + y-mouth -->
+        <path d="M94 90 L98 90" stroke-width="5" stroke="#f09090"/>
+        <path d="M96 92 Q92 98 88 96 M96 92 Q100 98 104 96" stroke-width="2.5"/>
       </g>
     </svg>`,
   fox: `
     <svg viewBox="0 0 220 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Fox pet">
-      <g stroke="#a05c3c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none">
-        <!-- treasure sparkle it is digging for -->
-        <path d="M186 132 l4 8 8 4 -8 4 -4 8 -4 -8 -8 -4 8 -4 Z" fill="#ffe08a" stroke-width="3"/>
-        <!-- pointed ears with dark tips -->
-        <path d="M60 54 L54 22 L86 42 Z" fill="#f4a988"/>
-        <path d="M116 54 L122 22 L92 42 Z" fill="#f4a988"/>
+      <g stroke="#a2795a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <!-- big fluffy tail curled around the side -->
+        <path d="M142 150 Q190 150 186 106 Q182 78 152 88 Q138 94 144 110 Q150 122 138 124" fill="#f4a988"/>
+        <path d="M182 106 Q180 84 156 90" stroke-width="2.5" opacity="0.5"/>
+        <!-- sitting body -->
+        <path d="M76 108 Q66 158 92 166 L130 166 Q154 158 144 108 Z" fill="#f6b28b"/>
+        <!-- cream chest -->
+        <ellipse cx="110" cy="138" rx="18" ry="20" fill="#fdf1ec"/>
+        <!-- front paws -->
+        <ellipse cx="90" cy="166" rx="14" ry="8" fill="#fdf1ec"/>
+        <ellipse cx="124" cy="166" rx="14" ry="8" fill="#fdf1ec"/>
         <!-- head -->
-        <ellipse cx="88" cy="94" rx="44" ry="40" fill="#f6b28b"/>
-        <!-- white muzzle + fox grin -->
-        <path d="M66 108 Q88 132 110 108 Q88 122 66 108 Z" fill="#fdf1ec"/>
-        <!-- digging paw -->
-        <path d="M74 152 Q68 166 84 164"/>
-        <!-- big curled tail -->
-        <path d="M132 140 Q172 148 170 112 Q168 92 146 100" fill="#f4a988"/>
-        <!-- cheeks -->
-        <circle cx="58" cy="104" r="8" fill="#f8a5a5" opacity="0.85" stroke="none"/>
-        <circle cx="118" cy="104" r="8" fill="#f8a5a5" opacity="0.85" stroke="none"/>
-        <!-- dot eyes, excited wide -->
-        <circle cx="70" cy="88" r="6" fill="#3a2f2a" stroke="none"/>
-        <circle cx="106" cy="88" r="6" fill="#3a2f2a" stroke="none"/>
-        <!-- nose -->
-        <ellipse cx="88" cy="102" rx="6" ry="4" fill="#6b4a35" stroke="none"/>
-        <!-- smile -->
-        <path d="M78 112 Q88 120 98 112"/>
+        <ellipse cx="102" cy="74" rx="42" ry="36" fill="#f6b28b"/>
+        <!-- pointed ears with dark tips -->
+        <path d="M68 52 L60 20 L90 40 Z" fill="#f4a988"/>
+        <path d="M136 52 L144 20 L114 40 Z" fill="#f4a988"/>
+        <path d="M70 44 L66 30 L80 38 Z" fill="#8a5a3c" stroke="none"/>
+        <path d="M134 44 L138 30 L124 38 Z" fill="#8a5a3c" stroke="none"/>
+        <!-- cream muzzle -->
+        <path d="M82 88 Q102 108 122 88 Q102 100 82 88 Z" fill="#fdf1ec"/>
+        <!-- blush -->
+        <circle cx="72" cy="82" r="8" fill="#f8a5a5" opacity="0.85" stroke="none"/>
+        <circle cx="132" cy="82" r="8" fill="#f8a5a5" opacity="0.85" stroke="none"/>
+        <!-- small dot eyes -->
+        <circle cx="86" cy="66" r="5.5" fill="#3a2f2a" stroke="none"/>
+        <circle cx="118" cy="66" r="5.5" fill="#3a2f2a" stroke="none"/>
+        <!-- nose + smile -->
+        <ellipse cx="102" cy="82" rx="6" ry="4" fill="#6b4a35" stroke="none"/>
+        <path d="M92 92 Q102 100 112 92"/>
       </g>
     </svg>`,
 };
@@ -234,7 +250,6 @@ const PetStore = {
   },
 
   // Awards the action's points once per KL day per action per profile.
-  // Returns { ok, reaction } or { ok: false, reason: "already" }.
   doAction(email, actionId) {
     const pet = this.load(email);
     if (!pet) return { ok: false, reason: "no-pet" };
@@ -256,3 +271,147 @@ const PetStore = {
     return { ok: true, reaction };
   },
 };
+
+/* ---------- Dedicated My Pet page (my-pet.html) ---------- */
+
+function petSpeciesLabel(s) { return s[0].toUpperCase() + s.slice(1); }
+
+function renderPetPage() {
+  const host = document.getElementById("pet-page");
+  if (!host) return;
+  const me = Account.current();
+
+  if (!me) {
+    host.innerHTML = `<section class="card"><div class="card__head"><h2 class="card__title">🐾 My Pet</h2></div>
+      <p class="tx-empty">Sign in on the Profile page to adopt a pet companion.</p></section>`;
+    return;
+  }
+
+  const pet = PetStore.load(me.email);
+
+  if (!pet) {
+    // Pre-adoption: five selectable cards + larger preview + name + Adopt.
+    // Adopt enables only when a pet is selected AND the trimmed name is non-empty.
+    host.innerHTML = `
+      <section class="card" id="pet-card">
+        <div class="card__head"><h2 class="card__title">🐾 My Pet</h2>
+          <span class="card__hint">Choose a companion, give it a name, then adopt!</span></div>
+        <div class="pet-picker" id="pet-picker">
+          ${Object.keys(PET_ART).map((s) => `
+            <button class="pet-choice" data-species="${s}" aria-label="Select ${s}">
+              <span class="pet-choice__art">${PET_ART[s]}</span>
+              <span class="pet-choice__label">${petSpeciesLabel(s)}</span>
+            </button>`).join("")}
+        </div>
+        <div class="pet-preview">
+          <div class="pet-art pet-art--preview" id="pet-preview-art">${PET_ART.goldfish}</div>
+          <div class="pet-preview__side">
+            <input class="auth-input" id="pet-name-input" maxlength="24"
+              placeholder="Pet name — English or Chinese, e.g. Mochi / 麻糬">
+            <p class="auth-hint">English and Chinese names are both supported.</p>
+            <button class="btn-primary btn-small" id="pet-adopt-btn" disabled>Adopt</button>
+            <div id="pet-adopt-msg" class="auth-result"></div>
+          </div>
+        </div>
+      </section>`;
+
+    let chosen = null; // nothing selected until the student picks a card
+    host.querySelectorAll("[data-species]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        chosen = btn.dataset.species;
+        host.querySelectorAll(".pet-choice").forEach((b) => b.classList.toggle("is-selected", b === btn));
+        document.getElementById("pet-preview-art").innerHTML = PET_ART[chosen];
+        updateAdoptState();
+      });
+    });
+    const nameInput = document.getElementById("pet-name-input");
+    const adoptBtn = document.getElementById("pet-adopt-btn");
+    function updateAdoptState() {
+      adoptBtn.disabled = !chosen || !nameInput.value.trim();
+    }
+    nameInput.addEventListener("input", updateAdoptState);
+    adoptBtn.addEventListener("click", () => {
+      const name = nameInput.value.trim();
+      const msg = document.getElementById("pet-adopt-msg");
+      if (!chosen) { msg.textContent = "Please choose a pet first."; return; }
+      if (!name) { msg.textContent = "Please give your pet a name — it cannot be blank."; return; }
+      PetStore.adopt(me.email, chosen, name);
+      showToast(`${name} adopted! 🎉`);
+      renderPetPage();
+    });
+    return;
+  }
+
+  // Adopted: saved pet + name immediately, Rename + the three daily actions.
+  const actionRows = PetStore.ACTIONS.map((a) => {
+    const done = PetStore.claimedToday(me.email, a.id);
+    return `
+      <li class="tx pet-action ${done ? "pet-action--done" : ""}">
+        <span class="tx__icon">${a.icon}</span>
+        <div class="tx__meta">
+          <p class="tx__desc">${a.label} <span class="pet-action__pts">+${a.points} pt${a.points > 1 ? "s" : ""}</span></p>
+          <p class="tx__date">${done ? "✅ Done for today (Malaysia time)" : "Available today"}</p>
+        </div>
+        <button class="btn-primary btn-small pet-action__btn" data-pet-action="${a.id}" ${done ? "disabled" : ""}>
+          ${done ? "Done" : "Do"}</button>
+      </li>`;
+  }).join("");
+
+  host.innerHTML = `
+    <section class="card" id="pet-card">
+      <div class="card__head"><h2 class="card__title">🐾 My Pet</h2>
+        <button class="btn-secondary btn-small" id="pet-rename-btn">Rename</button></div>
+      <div class="pet-preview pet-preview--adopted">
+        <div class="pet-art" id="pet-art">${PET_ART[pet.species] || ""}</div>
+        <div class="pet-preview__side">
+          <p class="pet-name" id="pet-name">${esc(pet.name)}</p>
+          <p class="pet-species">${petSpeciesLabel(pet.species)}</p>
+          <p class="pet-reaction" id="pet-reaction">Your ${esc(pet.species)} is waiting for you…</p>
+        </div>
+      </div>
+      <ul class="tx-list" id="pet-actions">${actionRows}</ul>
+      <p class="auth-hint">Each action can be claimed once per day (Malaysia time). Points go to your Rewards balance.</p>
+    </section>`;
+
+  document.getElementById("pet-rename-btn").addEventListener("click", () => {
+    const modal = document.getElementById("pet-rename-modal");
+    document.getElementById("pet-rename-body").innerHTML = `
+      <p class="appearance-row"><span class="appearance-label">Pet name (cannot be blank)</span></p>
+      <input class="auth-input" id="pet-rename-input" maxlength="24" value="${esc(pet.name)}">
+      <p class="auth-hint">English and Chinese names are both supported.</p>`;
+    modal.hidden = false;
+    const input = document.getElementById("pet-rename-input");
+    input.focus();
+    document.getElementById("pet-rename-save").onclick = () => {
+      const trimmed = input.value.trim();
+      if (!trimmed) { showToast("Pet name cannot be blank."); return; }
+      PetStore.rename(me.email, trimmed);
+      modal.hidden = true;
+      showToast("Pet renamed to " + trimmed + " ✓");
+      renderPetPage();
+    };
+  });
+
+  host.querySelectorAll("[data-pet-action]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const res = PetStore.doAction(me.email, btn.dataset.petAction);
+      if (!res.ok && res.reason === "already") { showToast("Already done today — come back tomorrow!"); renderPetPage(); return; }
+      if (res.ok) {
+        showToast(res.reaction);
+        renderPetPage();
+        const r2 = document.getElementById("pet-reaction");
+        if (r2) r2.textContent = res.reaction;
+      }
+    });
+  });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  if (!document.getElementById("pet-page")) return; // only on my-pet.html
+  initTheme();
+  buildHeader();
+  renderPetPage();
+  document.getElementById("pet-rename-cancel")?.addEventListener("click", () => {
+    document.getElementById("pet-rename-modal").hidden = true;
+  });
+});

@@ -1306,3 +1306,13 @@ body {
   .pet-art, .pet-art--preview { width: min(70vw, 200px); margin: 0 auto; }
   .pet-preview__side { width: 100%; }
 }
+
+.page__back { margin: 0 0 6px; font-size: 0.9rem; }
+.page__back a { color: var(--brand); text-decoration: none; font-weight: 600; }
+.page__back a:hover { text-decoration: underline; }
+
+/* Larger preview art on the My Pet page */
+.pet-art--preview { width: 260px; }
+@media (max-width: 560px) {
+  .pet-art--preview { width: min(80vw, 260px); }
+}
