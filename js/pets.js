@@ -43,69 +43,79 @@ const PET_ART = {
     </svg>`,
   puppy: `
     <svg viewBox="0 0 220 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Puppy pet">
-      <g stroke="#a2795a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none">
-        <!-- wagging tail -->
-        <path d="M158 132 Q186 122 180 100"/>
-        <!-- sitting body -->
-        <path d="M74 108 Q64 160 92 168 L134 168 Q160 160 148 108 Z" fill="#f2d3ab"/>
-        <!-- honey chest patch -->
-        <ellipse cx="112" cy="140" rx="20" ry="22" fill="#fbe9d3"/>
-        <!-- oversized front paws -->
-        <ellipse cx="88" cy="170" rx="18" ry="10" fill="#fbe9d3"/>
-        <ellipse cx="136" cy="170" rx="18" ry="10" fill="#fbe9d3"/>
-        <!-- hind paw -->
-        <ellipse cx="154" cy="160" rx="14" ry="9" fill="#f2d3ab"/>
-        <!-- head -->
-        <ellipse cx="104" cy="76" rx="44" ry="38" fill="#f2d3ab"/>
-        <!-- floppy ears -->
-        <path d="M66 56 Q44 34 48 74 Q50 94 66 88 Z" fill="#c98d5f"/>
-        <path d="M142 56 Q164 34 160 74 Q158 94 142 88 Z" fill="#c98d5f"/>
-        <!-- muzzle -->
-        <ellipse cx="104" cy="90" rx="20" ry="13" fill="#fbe9d3"/>
-        <!-- nose -->
-        <ellipse cx="104" cy="84" rx="6.5" ry="4.5" fill="#6b4a35" stroke="none"/>
+      <g stroke="#8a6a48" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <!-- fluffy hind leg + curled tail -->
+        <path d="M150 118 Q168 128 166 150 Q164 166 148 168" fill="#f7d9a8"/>
+        <path d="M168 150 Q184 142 182 124 Q180 112 170 114" fill="#f7d9a8"/>
+        <!-- sitting body (pear-shaped) -->
+        <path d="M78 106 Q66 160 96 170 L136 170 Q160 162 152 106 Z" fill="#f7d9a8"/>
+        <!-- chest fluff strokes -->
+        <path d="M96 130 L92 142 M104 132 L100 146 M112 132 L108 146" stroke-width="2.5" opacity="0.6"/>
+        <!-- front legs -->
+        <path d="M88 128 L86 162 M124 128 L126 162"/>
+        <!-- front paws with toe lines -->
+        <ellipse cx="88" cy="168" rx="17" ry="9" fill="#fbe9d3"/>
+        <ellipse cx="128" cy="168" rx="17" ry="9" fill="#fbe9d3"/>
+        <path d="M83 164 L83 171 M93 164 L93 171 M123 164 L123 171 M133 164 L133 171" stroke-width="2.5"/>
+        <!-- big head -->
+        <ellipse cx="106" cy="72" rx="48" ry="40" fill="#f7d9a8"/>
+        <!-- head fluff tuft -->
+        <path d="M96 34 Q104 26 110 33 Q116 26 122 33" stroke-width="3"/>
+        <!-- long floppy ears -->
+        <path d="M62 52 Q36 40 40 92 Q42 110 58 104 Q68 96 66 68 Z" fill="#f0b26a"/>
+        <path d="M150 52 Q176 40 172 92 Q170 110 154 104 Q144 96 146 68 Z" fill="#f0b26a"/>
         <!-- blush -->
-        <circle cx="72" cy="84" r="8" fill="#f8a5a5" opacity="0.85" stroke="none"/>
-        <circle cx="136" cy="84" r="8" fill="#f8a5a5" opacity="0.85" stroke="none"/>
-        <!-- small dot eyes -->
-        <circle cx="88" cy="66" r="5.5" fill="#3a2f2a" stroke="none"/>
-        <circle cx="120" cy="66" r="5.5" fill="#3a2f2a" stroke="none"/>
-        <!-- happy smile + tongue -->
-        <path d="M94 90 Q104 98 114 90"/>
-        <path d="M100 96 Q104 106 108 96" fill="#f89898" stroke-width="3"/>
+        <circle cx="74" cy="86" r="9" fill="#f8b0a0" opacity="0.9" stroke="none"/>
+        <circle cx="138" cy="86" r="9" fill="#f8b0a0" opacity="0.9" stroke="none"/>
+        <!-- small round eyes -->
+        <circle cx="90" cy="66" r="6" fill="#3a2f2a" stroke="none"/>
+        <circle cx="122" cy="66" r="6" fill="#3a2f2a" stroke="none"/>
+        <!-- dark rounded nose -->
+        <path d="M100 80 Q106 76 112 80 Q106 90 100 80 Z" fill="#4a3a30" stroke="none"/>
+        <!-- open smile with pink tongue -->
+        <path d="M96 90 Q106 100 116 90"/>
+        <path d="M100 94 Q106 108 112 94" fill="#f2958f" stroke-width="3"/>
       </g>
     </svg>`,
   kitten: `
     <svg viewBox="0 0 220 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Kitten pet">
-      <g stroke="#a2795a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none">
-        <!-- curled tail wrapping the front -->
-        <path d="M146 148 Q184 140 176 108 Q170 92 152 98 Q142 102 146 114"/>
-        <!-- sitting body -->
-        <path d="M76 112 Q68 160 94 168 L130 168 Q156 160 144 112 Z" fill="#fdf1ec"/>
-        <!-- pale orange stripes on body -->
-        <path d="M92 124 Q96 142 92 156 M108 126 Q112 144 108 158 M124 124 Q128 140 124 154" stroke="#f5c49a" stroke-width="5"/>
-        <!-- front paws -->
-        <ellipse cx="92" cy="168" rx="14" ry="8" fill="#ffffff"/>
-        <ellipse cx="124" cy="168" rx="14" ry="8" fill="#ffffff"/>
-        <!-- head -->
-        <ellipse cx="100" cy="76" rx="42" ry="36" fill="#fdf1ec"/>
-        <!-- head stripes -->
-        <path d="M92 44 Q94 54 92 62 M106 42 Q108 52 106 62" stroke="#f5c49a" stroke-width="5"/>
+      <g stroke="#8a6a48" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <!-- striped ring tail curled beside the body -->
+        <path d="M142 150 Q182 148 178 116 Q174 96 154 100" fill="#fdf1ec"/>
+        <path d="M166 104 Q176 110 176 122" stroke-width="8" stroke="#f5c49a"/>
+        <path d="M172 128 Q176 134 172 142" stroke-width="8" stroke="#f5c49a"/>
+        <!-- sitting body (round back) -->
+        <path d="M76 110 Q66 162 96 170 L134 170 Q160 162 148 110 Z" fill="#fdf1ec"/>
+        <!-- pale orange body stripes -->
+        <path d="M90 126 Q94 144 90 160 M106 128 Q110 148 106 162 M122 126 Q126 142 122 156" stroke="#f5c49a" stroke-width="6"/>
+        <!-- front legs -->
+        <path d="M88 132 L86 162 M126 132 L128 162"/>
+        <!-- front paws with toe lines -->
+        <ellipse cx="88" cy="168" rx="16" ry="9" fill="#ffffff"/>
+        <ellipse cx="128" cy="168" rx="16" ry="9" fill="#ffffff"/>
+        <path d="M83 164 L83 171 M93 164 L93 171 M123 164 L123 171 M133 164 L133 171" stroke-width="2.5"/>
+        <!-- big round head -->
+        <ellipse cx="104" cy="72" rx="46" ry="38" fill="#fdf1ec"/>
+        <!-- pale orange head stripes (three on top) -->
+        <path d="M96 40 Q98 52 96 62 M106 38 Q108 50 106 62 M116 40 Q118 52 116 62" stroke="#f5c49a" stroke-width="5"/>
         <!-- ears with pink inner -->
-        <path d="M66 54 L58 24 L86 42 Z" fill="#fdf1ec"/>
-        <path d="M134 54 L142 24 L114 42 Z" fill="#fdf1ec"/>
-        <path d="M68 48 L63 33 L78 42 Z" fill="#f8c9c9" stroke="none"/>
-        <path d="M132 48 L137 33 L122 42 Z" fill="#f8c9c9" stroke="none"/>
+        <path d="M64 52 L56 20 L88 40 Z" fill="#fdf1ec"/>
+        <path d="M144 52 L152 20 L120 40 Z" fill="#fdf1ec"/>
+        <path d="M68 46 L62 30 L80 40 Z" fill="#f8c9c9" stroke="none"/>
+        <path d="M140 46 L146 30 L128 40 Z" fill="#f8c9c9" stroke="none"/>
         <!-- blush -->
-        <circle cx="72" cy="84" r="8" fill="#f8a5a5" opacity="0.85" stroke="none"/>
-        <circle cx="128" cy="84" r="8" fill="#f8a5a5" opacity="0.85" stroke="none"/>
-        <!-- small dot eyes -->
-        <circle cx="86" cy="70" r="5.5" fill="#3a2f2a" stroke="none"/>
-        <circle cx="114" cy="70" r="5.5" fill="#3a2f2a" stroke="none"/>
-        <!-- whiskers + w-mouth -->
-        <path d="M64 88 L50 86 M64 94 L52 96" stroke-width="2.5"/>
-        <path d="M136 88 L150 86 M136 94 L148 96" stroke-width="2.5"/>
-        <path d="M92 90 Q98 96 100 90 Q102 96 108 90"/>
+        <circle cx="72" cy="84" r="9" fill="#f8b0a0" opacity="0.9" stroke="none"/>
+        <circle cx="136" cy="84" r="9" fill="#f8b0a0" opacity="0.9" stroke="none"/>
+        <!-- small round eyes -->
+        <circle cx="88" cy="68" r="6" fill="#3a2f2a" stroke="none"/>
+        <circle cx="120" cy="68" r="6" fill="#3a2f2a" stroke="none"/>
+        <!-- whiskers -->
+        <path d="M62 86 L46 84 M62 92 L48 94" stroke-width="2.5"/>
+        <path d="M146 86 L162 84 M146 92 L160 94" stroke-width="2.5"/>
+        <!-- tiny pink nose + open smile with tongue -->
+        <path d="M100 82 Q104 79 108 82 Q104 87 100 82 Z" fill="#f09090" stroke="none"/>
+        <path d="M96 88 Q104 96 112 88"/>
+        <path d="M100 91 Q104 102 108 91" fill="#f2958f" stroke-width="3"/>
       </g>
     </svg>`,
   bunny: `
