@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>sape punya</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main class="page">
+    <h1 class="page__title">Profile</h1>
+    <p class="page__subtitle" id="profile-subtitle">Your campus account, activity, reputation and notifications.</p>
+
+    <nav class="rewards-tabs" id="profile-tabs" aria-label="Profile sections">
+      <button class="rewards-tab is-active" data-view="overview">Overview</button>
+      <button class="rewards-tab" data-view="activity">My Activity</button>
+      <button class="rewards-tab" data-view="reviews">Trust &amp; Reviews</button>
+      <button class="rewards-tab" data-view="notifications">Notifications</button>
+      <button class="rewards-tab" data-view="account">Account</button>
+    </nav>
+
+    <!-- Overview (also renders public profile view) -->
+    <section class="view is-active" id="pview-overview"></section>
+
+    <!-- My Activity -->
+    <section class="view" id="pview-activity"></section>
+
+    <!-- Trust & Reviews -->
+    <section class="view" id="pview-reviews"></section>
+
+    <!-- Notifications -->
+    <section class="view" id="pview-notifications">
+      <p class="tx-empty">Notifications are shown on the Overview tab. Open a notification's link to jump to the relevant record.</p>
+      <a class="btn-primary" href="rewards.html">Rewards &amp; full points history →</a>
+    </section>
+
+    <!-- Account & Privacy summary -->
+    <section class="view" id="pview-account">
+      <section class="card">
+        <div class="card__head"><h2 class="card__title">Privacy rules in effect</h2></div>
+        <div class="appearance-box">
+          <p class="appearance-row">✅ Public profiles show: display name, campus area, badges, reputation summary.</p>
+          <p class="appearance-row">🔒 Always private: email, phone number, private address, dorm room number, ownership verification evidence.</p>
+          <p class="appearance-note">Frontend-only demo: privacy is enforced in the UI (public view renders a filtered subset). With a backend, it must also be enforced in the API.</p>
+        </div>
+      </section>
+      <section class="card">
+        <div class="card__head"><h2 class="card__title">Rewards</h2></div>
+        <div class="appearance-box">
+          <p class="appearance-row">Your points balance comes from the same ledger as Rewards &amp; History.</p>
+          <a class="btn-primary" href="rewards.html">Open Rewards &amp; History →</a>
+        </div>
+      </section>
+    </section>
+
+    <!-- Demo auth area -->
+    <section class="card">
+      <div class="card__head"><h2 class="card__title">Account Access</h2></div>
+      <div class="appearance-box" id="auth-area"></div>
+    </section>
+  </main>
+
+  <!-- Edit profile modal -->
+  <div class="modal-backdrop" id="edit-modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="edit-title">
+      <h3 id="edit-title">Edit Profile</h3>
+      <div class="modal__body" id="edit-body"></div>
+      <div class="modal__actions">
+        <button class="btn-secondary" id="edit-cancel">Cancel</button>
+        <button class="btn-primary" id="edit-save">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="js/main.js?v=13"></script>
+  <script src="js/profile.js?v=17"></script>
+</body>
+</html>

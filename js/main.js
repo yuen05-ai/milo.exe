@@ -280,18 +280,30 @@ function buildHeader() {
     <header class="site-header">
       <div class="site-header__inner">
         <a class="brand" href="index.html">
-          <span class="brand__logo">mi<span class="brand__cursor">lo</span></span>
-          milo.exe
+          <span class="brand__logo">sp</span>
+          sape punya
         </a>
         <button class="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">
           <span></span><span></span><span></span>
         </button>
         <nav class="main-nav">${nav}</nav>
-        <a class="points-pill" href="rewards.html" title="View your reward points">
-          <span class="points-pill__coin">★</span>
-          <span class="points-pill__value" data-points-value>0</span>
-          <span>pts</span>
-        </a>
+        <div class="header-right">
+          <button class="theme-toggle" aria-label="Toggle light and dark mode" title="Light / Dark mode">
+            <span class="theme-toggle__icon"></span>
+          </button>
+          <a class="points-pill" href="rewards.html" title="View your reward points">
+            <span class="points-pill__coin">★</span>
+            <span class="points-pill__value" data-points-value>0</span>
+            <span>pts</span>
+          </a>
+          <a class="notif-bell" href="profile.html#notifications" aria-label="Notifications" title="Notifications">
+            <span class="notif-bell__icon">🔔</span>
+            <span class="notif-bell__badge" data-notif-badge hidden></span>
+          </a>
+          <a class="profile-avatar" href="profile.html" aria-label="Open Profile" title="Profile">
+            <span class="profile-avatar__inner">SP</span>
+          </a>
+        </div>
       </div>
     </header>
   `;
@@ -304,8 +316,25 @@ function buildHeader() {
     toggle.setAttribute("aria-expanded", String(open));
   });
 
+  host.querySelector(".theme-toggle").addEventListener("click", () => {
+    setTheme(getTheme() === "dark" ? "light" : "dark");
+  });
+
   renderPoints();
+  renderNotifBadge();
   document.addEventListener("rewards:changed", renderPoints);
+  document.addEventListener("profile:changed", renderNotifBadge);
+}
+
+// Unread notification count in the header. The count comes from profile.js's
+// window.sapeUnreadCount hook when present (profile page owns the store);
+// other pages report 0 since the demo store is per-page-session.
+function renderNotifBadge() {
+  const badge = document.querySelector("[data-notif-badge]");
+  if (!badge) return;
+  const count = typeof window.sapeUnreadCount === "function" ? window.sapeUnreadCount() : 0;
+  badge.hidden = count <= 0;
+  badge.textContent = count > 99 ? "99+" : String(count);
 }
 
 function renderPoints() {
@@ -332,6 +361,48 @@ function showToast(message) {
   showToast._t = setTimeout(() => toast.classList.remove("is-visible"), 2600);
 }
 
+/* ---------- Light / Dark theme ----------
+ * Visual theme name is "milo.exe" (shown under Appearance on the Profile page);
+ * the site brand is "sape punya". Preference persists across pages and refreshes.
+ */
+
+const THEME_KEY = "sape_punya_theme";
+
+function getTheme() {
+  return localStorage.getItem(THEME_KEY) === "dark" ? "dark" : "light";
+}
+
+function setTheme(mode) {
+  localStorage.setItem(THEME_KEY, mode);
+  document.documentElement.setAttribute("data-theme", mode);
+  document.querySelectorAll(".theme-toggle__icon").forEach((el) => {
+    el.textContent = mode === "dark" ? "🌙" : "☀️";
+  });
+  // Profile page options (if present) stay in sync with the header toggle
+  document.querySelectorAll("[data-theme-option]").forEach((btn) => {
+    btn.classList.toggle("is-active", btn.dataset.themeOption === mode);
+  });
+}
+
+function initTheme() {
+  setTheme(getTheme());
+  document.querySelectorAll("[data-theme-option]").forEach((btn) => {
+    btn.addEventListener("click", () => setTheme(btn.dataset.themeOption));
+  });
+}
+
+/* ---------- Demo profile (no account system yet — Module 4) ---------- */
+
+function getProfile() {
+  let name = localStorage.getItem("sape_punya_display_name");
+  if (!name) {
+    name = "Demo Student";
+    localStorage.setItem("sape_punya_display_name", name);
+  }
+  const initials = name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+  return { name, initials, demo: true };
+}
+
 /* ---------- Voucher catalog ---------- */
 
 const VOUCHERS = [
@@ -350,6 +421,8 @@ const VOUCHERS = [
     pickup: null,
     terms: "Regular-sized drinks only. Not valid with other promotions.",
     image: "images/voucher-drink.png?v=2",
+    // glasses are in the upper-middle of the photo — bias crop upward
+    imgStyle: "object-position: 50% 22%;",
   },
   {
     id: "print", name: "Printing Credits ×10", cost: 15, cat: "printing",
@@ -389,7 +462,9 @@ const VOUCHERS = [
     valid: "Valid until 30 Jun 2027", expiry: "2027-06-30", stock: 40,
     pickup: null,
     terms: "Participating outlets only. Show the voucher code before ordering.",
-    image: "images/voucher-fallback.svg",
+    image: "images/voucher-bubbletea.png",
+    // five cups in a row, lower half of a wide photo — keep all cups in frame
+    imgStyle: "object-position: 50% 70%;",
   },
   {
     id: "special-hero", name: "Special: Helpful Helper Badge + 2× Drink", cost: 80, cat: "special",
@@ -715,8 +790,11 @@ function renderStore() {
            ${affordable ? "" : "disabled title='Not enough points'"}>Redeem · ${v.cost} pts</button>`;
     return `
       <article class="voucher-card">
-        <img class="voucher-card__photo" src="${v.image}" alt="${v.name}"
-             onerror="this.onerror=null;this.src='images/voucher-fallback.svg'">
+        <div class="voucher-card__photo-wrap">
+          <img class="voucher-card__photo" src="${v.image}" alt="${v.name}"
+               style="${v.imgStyle || "object-position: 50% 50%;"}"
+               onerror="this.onerror=null;this.src='images/voucher-fallback.svg'">
+        </div>
         <div class="voucher-card__body">
           <div class="voucher-card__top">
             <h3 class="voucher-card__name">${v.name}</h3>
@@ -943,13 +1021,33 @@ function renderBalance() {
   card.querySelector("[data-spent]").textContent = "−" + Store.totalRedeemed(data);
 }
 
+/* ---------- Profile page ---------- */
+
+function renderProfile() {
+  const p = getProfile();
+  const data = Store.load();
+  const balance = Store.balance(data);
+
+  document.querySelectorAll("[data-profile-name]").forEach((el) => (el.textContent = p.name));
+  document.querySelectorAll("[data-profile-initials]").forEach((el) => (el.textContent = p.initials));
+  document.querySelectorAll("[data-profile-balance]").forEach((el) => (el.textContent = balance));
+
+  document.querySelectorAll("[data-theme-option]").forEach((btn) => {
+    btn.classList.toggle("is-active", btn.dataset.themeOption === getTheme());
+  });
+}
+
 /* ---------- Boot ---------- */
 
 document.addEventListener("DOMContentLoaded", () => {
+  initTheme();
   buildHeader();
-  initTabs();
 
-  document.getElementById("checkin-claim-btn")?.addEventListener("click", claimCheckin);
+  if (document.getElementById("profile-page")) renderProfile();
+  if (document.getElementById("rewards-tabs")) {
+    initTabs();
+
+    document.getElementById("checkin-claim-btn")?.addEventListener("click", claimCheckin);
   document.getElementById("copy-link-btn")?.addEventListener("click", () =>
     copyText(document.getElementById("invite-link").value, "Invite link"));
   document.getElementById("copy-code-btn")?.addEventListener("click", () =>
@@ -983,4 +1081,5 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   renderAll();
+  }
 });
