@@ -25,6 +25,7 @@ const NAV_LINKS = [
   { label: "Lost & Found", file: "lost-found.html" },
   { label: "Quick Borrow", file: "quick-borrow.html" },
   { label: "Rewards", file: "rewards.html" },
+  { label: "Profile", file: "profile.html" },
 ];
 
 /* ---------- Points ledger (localStorage, shared across pages) ---------- */

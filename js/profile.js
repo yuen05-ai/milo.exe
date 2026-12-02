@@ -409,6 +409,52 @@ function renderOverview() {
   const rep = ProfileStore.reputation(me.email);
   const isOwner = !publicViewEmail;
 
+  // Public view renders ONLY the privacy-allowed subset: display name, campus
+  // area, badges, reputation summary. Faculty/university/points/email stay
+  // owner-only (a backend must enforce the same filter in its API).
+  if (!isOwner) {
+    wrap.innerHTML = `
+      <section class="card profile-card">
+        <div class="profile-card__identity">
+          <div class="profile-avatar profile-avatar--large"><span class="profile-avatar__inner">${esc(initialsOf(me.name))}</span></div>
+          <div>
+            <h2 class="profile-name">${esc(me.name)}
+              ${me.verified ? '<span class="badge badge--verified">Verified ✓</span>' : ""}</h2>
+            <p class="profile-meta">📍 ${esc(prof.location || "Campus")}</p>
+          </div>
+        </div>
+      </section>
+      <section class="card">
+        <div class="card__head"><h2 class="card__title">Achievement Badges</h2></div>
+        <ul class="tx-list">
+          ${(me.badges || []).length ? me.badges.map((b) => `<li class="tx"><span class="tx__icon">🏅</span><div class="tx__meta"><p class="tx__desc">${esc(b)}</p></div></li>`).join("")
+            : `<li class="tx-empty">No badges yet.</li>`}
+        </ul>
+      </section>
+      <section class="card">
+        <div class="card__head"><h2 class="card__title">Trust &amp; Reputation</h2></div>
+        <div class="rep-box">
+          ${rep.enoughHistory ? `
+            <p class="rep-row"><span>Successful lost-item returns</span><strong>${rep.returns}</strong></p>
+            <p class="rep-row"><span>Completed lending transactions</span><strong>${rep.lends}</strong></p>
+            <p class="rep-row"><span>On-time return rate</span><strong>${rep.onTimeRate === null ? "—" : rep.onTimeRate + "%"}</strong></p>
+            <p class="rep-row"><span>Confirmed overdue / violations</span><strong>${rep.overdue}</strong></p>
+            <p class="rep-row"><span>User rating</span><strong>${rep.avg ? stars(rep.avg) + " " + rep.avg : "—"}</strong></p>`
+          : `<p class="tx-empty">Not enough history — no completed returns or lending yet.</p>`}
+        </div>
+      </section>
+      <section class="card">
+        <div class="card__head"><h2 class="card__title">Actions</h2></div>
+        <div class="appearance-box public-actions">
+          <button class="btn-secondary btn-small" id="public-report-btn">🚩 Report User</button>
+          <button class="btn-danger btn-small" id="public-block-btn">⛔ Block User</button>
+          <span class="privacy-tag">You are viewing a limited public profile</span>
+        </div>
+      </section>`;
+    renderPublicActions(me);
+    return;
+  }
+
   wrap.innerHTML = `
     <section class="card profile-card">
       <div class="profile-card__identity">
@@ -423,7 +469,7 @@ function renderOverview() {
       <div class="profile-points">
         <p class="balance-card__label">Points Balance</p>
         <p class="balance-card__value">${balance} pts</p>
-        ${isOwner ? '<a class="btn-primary profile-rewards-link" href="rewards.html">View Rewards →</a>' : ""}
+        <a class="btn-primary profile-rewards-link" href="rewards.html">View Rewards →</a>
       </div>
     </section>
 
@@ -477,15 +523,7 @@ function renderOverview() {
       </div>
       <ul class="tx-list" id="notif-list"></ul>
     </section>`
-    : `
-    <section class="card">
-      <div class="card__head"><h2 class="card__title">Actions</h2></div>
-      <div class="appearance-box public-actions">
-        <button class="btn-secondary btn-small" id="public-report-btn">🚩 Report User</button>
-        <button class="btn-danger btn-small" id="public-block-btn">⛔ Block User</button>
-        <span class="privacy-tag">You are viewing a limited public profile</span>
-      </div>
-    </section>`}
+  : ""}
   `;
 
   if (isOwner) renderOwnerExtras(me);
