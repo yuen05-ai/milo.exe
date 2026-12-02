@@ -1384,3 +1384,44 @@
 /* community request offers note */
 .req-card__offers { margin: 6px 0 0; font-size: 0.78rem; font-weight: 700; color: var(--qb-deep); }
 
+/* ============ Phase V2.4: countdown, timeline, extensions, completion ============ */
+
+.countdown {
+  display: flex; flex-direction: column; gap: 2px;
+  background: rgba(188, 217, 235, 0.35);
+  border: 1px solid rgba(91, 180, 234, 0.4);
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin: 6px 0;
+  text-align: center;
+}
+.countdown.is-overdue { background: #fdeaea; border-color: #f2c4c4; }
+.cd-label { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--qb-slate); }
+.cd-label--bad { color: var(--danger, #d64545); }
+.cd-value { font-family: var(--qb-font-display); font-size: 1.5rem; font-weight: 800; color: var(--qb-ink); letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
+.cd-value--bad { color: var(--danger, #d64545); }
+.cd-sub { font-size: 0.66rem; color: var(--qb-slate); }
+.txn-life { width: 100%; }
+.ext-pending { color: #8a5b00; font-weight: 700; }
+
+/* timeline */
+.timeline { list-style: none; margin: 0 0 14px; padding: 0 0 0 18px; position: relative; }
+.timeline::before { content: ""; position: absolute; left: 5px; top: 6px; bottom: 6px; width: 2px; background: var(--qb-mist); border-radius: 2px; }
+.tl-item { position: relative; padding: 5px 0 5px 8px; font-size: 0.82rem; color: var(--qb-ink-soft); }
+.tl-dot { position: absolute; left: -18px; top: 11px; width: 10px; height: 10px; border-radius: 50%; background: var(--qb-sky); border: 2px solid #fff; box-shadow: 0 0 0 1px var(--qb-mist); }
+.tl-date { display: block; font-size: 0.68rem; color: var(--qb-slate); }
+
+/* extension rows */
+.ext-list { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 6px; }
+.ext-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: rgba(188,217,235,.25); border: 1px solid rgba(173,211,234,.7); border-radius: 10px; padding: 8px 12px; font-size: 0.8rem; }
+
+/* completion celebration */
+.complete-celebrate { text-align: center; padding: 18px 8px; color: var(--qb-deep); }
+.complete-celebrate h3 { font-family: var(--qb-font-display); margin: 10px 0 6px; }
+.complete-celebrate p { margin: 4px 0; font-size: 0.9rem; color: var(--qb-ink-soft); }
+.complete-celebrate svg { color: var(--success, #2e9e5b); }
+
+/* history tab (My Activity) */
+.act-history-note { font-size: 0.8rem; color: var(--qb-slate); margin: 4px 0 0; }
+
+

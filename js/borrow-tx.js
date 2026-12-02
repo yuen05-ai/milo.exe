@@ -15,14 +15,14 @@ const BorrowTx = {
     PENDING: "pending",
     ACCEPTED: "accepted",
     READY: "ready",
-    REJECTED: "rejected",
-    CANCELLED: "cancelled",
-    // extensible for later phases:
     BORROWED: "borrowed",
     RETURN_PENDING: "return_pending",
     RETURNED: "returned",
-    OVERDUE: "overdue",
-    DISPUTED: "disputed",
+    REJECTED: "rejected",
+    CANCELLED: "cancelled",
+    // Overdue is DERIVED from borrowed/return_pending + elapsed deadline; the
+    // stored status stays "borrowed"/"return_pending" so an overdue item can
+    // still be returned normally.
   },
 
   STATUS_LABEL: {
@@ -33,7 +33,7 @@ const BorrowTx = {
     cancelled: "Cancelled",
     borrowed: "Currently Borrowed",
     return_pending: "Return Pending",
-    returned: "Returned",
+    returned: "Returned / Completed",
     overdue: "Overdue",
     disputed: "Disputed",
   },
@@ -54,7 +54,23 @@ const BorrowTx = {
   VALID_TRANSITIONS: {
     pending: ["accepted", "rejected", "cancelled"],
     accepted: ["ready", "cancelled"],
-    ready: [], // handover belongs to the next phase
+    ready: ["borrowed", "cancelled"],
+    borrowed: ["return_pending", "returned"],
+    return_pending: ["returned"],
+    returned: [], // terminal
+    rejected: [], // terminal
+    cancelled: [], // terminal
+  },
+
+  /* Derived overdue: an active transaction whose deadline has passed and
+   * which hasn't completed the physical return. */
+  isOverdue(t) {
+    if (!["borrowed", "return_pending"].includes(t.status)) return false;
+    return Date.now() > Date.parse(t.endAt);
+  },
+
+  effectiveStatus(t) {
+    return this.isOverdue(t) ? "overdue" : t.status;
   },
 
   canTransition(from, to) {
@@ -447,7 +463,12 @@ const BorrowTx = {
       return false;
     }
 
-    BorrowStore.updateTxn(t.id, { status: this.STATUS.ACCEPTED });
+    BorrowStore.updateTxn(t.id, {
+      status: this.STATUS.ACCEPTED,
+      maxDaysSnapshot: item.maxDays,                    // owner's original limit
+      itemSnapshot: { name: item.name, brand: item.brand, model: item.model, emoji: item.emoji, category: item.category },
+    });
+    BorrowStore.addTxnEvent(t.id, "accepted-" + Date.now(), `Request accepted by owner (inventory revalidated).`);
     BorrowStore.addReservation({
       id: BorrowStore.newId("res"),
       txnId: t.id,
@@ -711,7 +732,9 @@ const BorrowTx = {
               <button type="button" class="btn-filter btn-filter--clear" data-txn-reject="${t.id}">Reject</button>` : ""}
             ${["pending", "accepted"].includes(t.status) ? `<button type="button" class="btn-filter btn-filter--clear" data-txn-cancel="${t.id}">Cancel</button>` : ""}
             ${t.status === this.STATUS.ACCEPTED && !(role === "owner" ? t.ownerConfirmedCollection : t.borrowerConfirmedCollection)
-              ? `<button type="button" class="btn-filter btn-filter--done" data-txn-confirm="${t.id}">Confirm collection</button>` : ""}
+              ? `<button type="button" class="btn-filter btn-filter--done" data-txn-confirm="${t.id}">Confirm collection</button>`
+              : t.status === this.STATUS.ACCEPTED
+                ? `<span class="txn-ready-note">Arrangement confirmed${role === "owner" ? " — waiting for the borrower" : " — waiting for the owner"}</span>` : ""}
             ${t.status === this.STATUS.READY ? `<span class="txn-ready-note">✅ Ready for Collection — not handed over yet</span>` : ""}
           </div>
         </div>

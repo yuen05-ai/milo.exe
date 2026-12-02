@@ -580,14 +580,51 @@
         <div id="offer-modal-body"></div>
       </div>
     </div>
+
+    <!-- Extension request modal -->
+    <div class="qb-modal-backdrop" id="extension-modal" hidden>
+      <div class="qb-modal qb-modal--sm" role="dialog" aria-modal="true" aria-labelledby="extension-modal-title">
+        <button type="button" class="qb-modal__close" id="extension-modal-close" aria-label="Close form">×</button>
+        <h3 id="extension-modal-title" style="position:absolute;left:-9999px;">Request extension</h3>
+        <div id="extension-modal-body"></div>
+      </div>
+    </div>
+
+    <!-- Extension review modal -->
+    <div class="qb-modal-backdrop" id="extension-review-modal" hidden>
+      <div class="qb-modal qb-modal--sm" role="dialog" aria-modal="true" aria-labelledby="extension-review-title">
+        <button type="button" class="qb-modal__close" id="extension-review-close" aria-label="Close dialog">×</button>
+        <h3 id="extension-review-title" style="position:absolute;left:-9999px;">Review extension</h3>
+        <div id="extension-review-modal-body"></div>
+      </div>
+    </div>
+
+    <!-- Return arrangement modal -->
+    <div class="qb-modal-backdrop" id="return-arrange-modal" hidden>
+      <div class="qb-modal qb-modal--sm" role="dialog" aria-modal="true" aria-labelledby="return-arrange-title">
+        <button type="button" class="qb-modal__close" id="return-arrange-close" aria-label="Close dialog">×</button>
+        <h3 id="return-arrange-title" style="position:absolute;left:-9999px;">Arrange return</h3>
+        <div id="return-arrange-modal-body"></div>
+      </div>
+    </div>
+
+    <!-- Completion celebration modal -->
+    <div class="qb-modal-backdrop" id="completion-modal" hidden>
+      <div class="qb-modal qb-modal--sm" role="dialog" aria-modal="true" aria-labelledby="completion-title">
+        <button type="button" class="qb-modal__close" id="completion-modal-close" aria-label="Close dialog">×</button>
+        <h3 id="completion-title" style="position:absolute;left:-9999px;">Transaction completed</h3>
+        <div id="completion-modal-body"></div>
+      </div>
+    </div>
   </main>
 
   <div class="toast" id="toast" role="status"></div>
 
   <script src="js/main.js?v=8"></script>
-  <script src="js/borrow-data.js?v=3"></script>
-  <script src="js/borrow.js?v=3"></script>
-  <script src="js/borrow-tx.js?v=1"></script>
+  <script src="js/borrow-data.js?v=4"></script>
+  <script src="js/borrow.js?v=4"></script>
+  <script src="js/borrow-tx.js?v=2"></script>
+  <script src="js/borrow-lifecycle.js?v=1"></script>
   <script>
     // Page-level wiring: hero CTAs + filter collapse (kept inline to leave
     // borrow.js purely data/UI logic).
@@ -602,9 +639,18 @@
       document.getElementById("offer-modal-close")?.addEventListener("click", () => {
         document.getElementById("offer-modal").hidden = true;
       });
+      document.getElementById("extension-modal-close")?.addEventListener("click", () => {
+        document.getElementById("extension-modal").hidden = true;
+      });
+      document.getElementById("extension-review-close")?.addEventListener("click", () => {
+        document.getElementById("extension-review-modal").hidden = true;
+      });
+      document.getElementById("return-arrange-close")?.addEventListener("click", () => {
+        document.getElementById("return-arrange-modal").hidden = true;
+      });
       document.addEventListener("keydown", (e) => {
         if (e.key !== "Escape") return;
-        ["borrow-form-modal", "collection-modal", "offer-modal"].forEach((id) => {
+        ["borrow-form-modal", "collection-modal", "offer-modal", "extension-modal", "extension-review-modal", "return-arrange-modal", "completion-modal"].forEach((id) => {
           const m = document.getElementById(id);
           if (m && !m.hidden) m.hidden = true;
         });

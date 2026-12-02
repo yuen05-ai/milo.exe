@@ -353,7 +353,7 @@ function borrowOwnerIdToUser(ownerId) {
 
 const BorrowStore = {
   KEY: "milo_borrow_v1",
-  SCHEMA: 3,
+  SCHEMA: 4,
   _cache: null,
 
   load() {
@@ -365,7 +365,7 @@ const BorrowStore = {
     } catch (e) {
       data = {}; // corrupted blob — rebuild, rewards key untouched
     }
-    // additive migration (schema 1/2 → 3): preserve everything
+    // additive migration (schema 1/2/3 → 4): preserve everything
     if (!Array.isArray(data.wishlist)) data.wishlist = [];
     if (!Array.isArray(data.listings)) data.listings = [];
     if (!Array.isArray(data.requests)) data.requests = [];
@@ -382,6 +382,23 @@ const BorrowStore = {
     if (!data.activeUserId || !BORROW_USERS.some((u) => u.id === data.activeUserId)) {
       data.activeUserId = BORROW_USERS[0].id;
     }
+    // v4 (Phase V2.4): lifecycle fields. Existing txns gain safe defaults; no
+    // handover/return confirmations are retroactively created.
+    data.txns.forEach((t) => {
+      if (!Array.isArray(t.events)) t.events = [];
+      if (t.deadlineVersion === undefined) t.deadlineVersion = 1;
+      if (!Array.isArray(t.extensions)) t.extensions = [];
+      if (t.handoverOwnerConfirmed === undefined) t.handoverOwnerConfirmed = false;
+      if (t.handoverBorrowerConfirmed === undefined) t.handoverBorrowerConfirmed = false;
+      if (!t.handoverAt) t.handoverAt = null;
+      if (!t.returnLocation) t.returnLocation = t.collectionLocation || "";
+      if (t.returnAppointAt === undefined) t.returnAppointAt = null;
+      if (t.returnOwnerConfirmed === undefined) t.returnOwnerConfirmed = false;
+      if (t.returnBorrowerConfirmed === undefined) t.returnBorrowerConfirmed = false;
+      if (!t.returnedAt) t.returnedAt = null;
+      if (t.returnedOnTime === undefined) t.returnedOnTime = null;
+      if (!Array.isArray(t.remindersSent)) t.remindersSent = [];
+    });
     data.schema = this.SCHEMA;
     this._cache = data;
     this.save();
@@ -479,6 +496,29 @@ const BorrowStore = {
     return this.load().reservations.filter((r) => r.itemId === itemId && r.status === "active");
   },
 
+  /* Update an active reservation window (used by approved extensions). */
+  updateReservationForTxn(txnId, patch) {
+    const data = this.load();
+    const r = data.reservations.find((x) => x.txnId === txnId && x.status === "active");
+    if (!r) return null;
+    Object.assign(r, patch);
+    this.save();
+    return r;
+  },
+
+  /* Mark an active reservation as fulfilled (physical handover happened).
+   * The hold stays "active" until the return completes — the same record
+   * represents both the scheduled reservation and the physical hold, so
+   * overlap checks never double-count. */
+  markReservationFulfilled(txnId) {
+    const data = this.load();
+    const r = data.reservations.find((x) => x.txnId === txnId && x.status === "active");
+    if (!r) return false;
+    r.fulfilled = true; // physical hold now; still status "active" until return
+    this.save();
+    return true;
+  },
+
   deleteListing(itemId) {
     const data = this.load();
     // prevent deletion while active accepted reservations exist
@@ -540,6 +580,18 @@ const BorrowStore = {
     return t;
   },
 
+  /* Append to a transaction's event history (dedup by event key). */
+  addTxnEvent(txnId, key, text) {
+    const data = this.load();
+    const t = data.txns.find((x) => x.id === txnId);
+    if (!t) return null;
+    if (!Array.isArray(t.events)) t.events = [];
+    if (t.events.some((e) => e.key === key)) return t; // dedup
+    t.events.push({ key, text: String(text), date: new Date().toISOString() });
+    this.save();
+    return t;
+  },
+
   /* duplicate active request guard: same borrower + item + overlapping period */
   hasActiveDuplicate(itemId, borrowerId, startIso, endIso) {
     return this.load().txns.some((t) =>
@@ -550,11 +602,18 @@ const BorrowStore = {
   },
 
   /* Overlap of [start,end) against active reservations of an item.
-   * Returns the reserved quantity overlapping that window. */
+   * Returns the reserved quantity overlapping that window.
+   * Physical holds (fulfilled=true, e.g. overdue/borrowed items) extend their
+   * effective end indefinitely until returned — an item that has not been
+   * physically returned must not become borrowable just because its scheduled
+   * window expired. */
   reservedQtyInWindow(itemId, startIso, endIso, ignoreTxnId) {
     return this.load().reservations
       .filter((r) => r.itemId === itemId && r.status === "active" && r.txnId !== ignoreTxnId)
-      .filter((r) => Date.parse(r.startAt) < Date.parse(endIso) && Date.parse(startIso) < Date.parse(r.endAt))
+      .filter((r) => {
+        if (r.fulfilled) return true; // physical hold: blocks all future windows
+        return Date.parse(r.startAt) < Date.parse(endIso) && Date.parse(startIso) < Date.parse(r.endAt);
+      })
       .reduce((s, r) => s + r.qty, 0);
   },
 
