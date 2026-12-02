@@ -1316,3 +1316,19 @@ body {
 @media (max-width: 560px) {
   .pet-art--preview { width: min(80vw, 260px); }
 }
+
+/* ---------- Uploaded cat & dog photo pets ---------- */
+/* The uploaded 1280x787 image holds both pets: cat on the left half,
+   dog on the right half. Background cropping shows each half without
+   stretching, on a transparent-effect white card matching the art style. */
+.pet-photo {
+  width: 100%;
+  aspect-ratio: 220 / 200;
+  border-radius: var(--radius);
+  background-image: url("../images/cat-dog.jpeg");
+  background-repeat: no-repeat;
+  background-size: 200% 100%;
+  border: 2px solid var(--line);
+}
+.pet-photo--kitten { background-position: 0% 50%; }
+.pet-photo--puppy { background-position: 100% 50%; }
