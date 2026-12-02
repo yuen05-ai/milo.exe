@@ -103,6 +103,12 @@
           <input type="search" id="search-input" placeholder="Search items, brands or models — e.g. “Casio calculator”"
             aria-label="Search borrowing items by keyword">
         </div>
+        <button type="button" class="btn-smart" id="smart-search-btn" title="Interpret a natural language request">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+          Smart Search
+        </button>
         <div class="search-shell__field" style="flex:0 1 240px;">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -121,7 +127,43 @@
         <div class="img-preview" id="img-preview" hidden></div>
         <button type="button" class="img-remove" id="img-remove" hidden aria-label="Remove uploaded image">×</button>
       </div>
-      <p class="search-hint">Tip: “Search by photo” is a labelled demo — real image matching arrives in a later phase.</p>
+      <p class="search-hint" id="image-search-hint">Tip: “Search by photo” is a labelled manual fallback — no AI
+      provider is configured, so it shows keyword guidance instead of real image recognition. Keyword and
+      Smart Search work fully.</p>
+
+      <!-- Understood Requirements panel (Smart Search) -->
+      <div class="ai-panel" id="ai-panel" hidden>
+        <div class="ai-panel__head">
+          <h3>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+            Understood Requirements
+          </h3>
+          <span class="ai-panel__mode" id="ai-mode-label">deterministic matching</span>
+        </div>
+        <p class="ai-panel__orig" id="ai-orig-query"></p>
+        <div class="ai-chips" id="ai-chips"></div>
+        <div class="ai-uncertain" id="ai-uncertain" hidden></div>
+        <div class="ai-panel__actions">
+          <button type="button" class="btn-filter btn-filter--done" id="ai-apply">Apply Search</button>
+          <button type="button" class="btn-filter btn-filter--clear" id="ai-clear">Clear Interpretation</button>
+        </div>
+      </div>
+
+      <!-- Hybrid match results -->
+      <div class="ai-matches" id="ai-matches" hidden>
+        <div class="ai-matches__head">
+          <h4>Best matches for your request</h4>
+          <span class="detail__phase">Match Score is a transparent ranking (category 35 · specs 25 · availability 20 · location 15 · owner rating 5) — not a probability.</span>
+        </div>
+        <div class="qb-grid" id="ai-match-grid"></div>
+        <div class="ai-nomatch" id="ai-nomatch" hidden>
+          <p class="grid-empty__title">No exact match found for your request.</p>
+          <p class="grid-empty__text">Try removing optional preferences, widening the campus location, adjusting the period — or post a request so owners can offer.</p>
+          <button type="button" class="btn-filter btn-filter--done" id="ai-post-request">Post a Request</button>
+        </div>
+      </div>
     </section>
 
     <!-- Browse -->
@@ -687,6 +729,7 @@
   <script src="js/borrow-tx.js?v=2"></script>
   <script src="js/borrow-lifecycle.js?v=2"></script>
   <script src="js/borrow-rewards.js?v=1"></script>
+  <script src="js/borrow-ai.js?v=1"></script>
   <script>
     // Page-level wiring: hero CTAs + filter collapse (kept inline to leave
     // borrow.js purely data/UI logic).
@@ -727,6 +770,120 @@
       });
       document.getElementById("nav-rewards-history")?.addEventListener("click", () => {
         if (typeof BorrowRewards !== "undefined") BorrowRewards.showRewardsView();
+      });
+      // ===== Phase V2.6: Smart Search (deterministic NL + hybrid matching) =====
+      const aiPanel = document.getElementById("ai-panel");
+      const aiChips = document.getElementById("ai-chips");
+      const aiUnc = document.getElementById("ai-uncertain");
+      const aiMode = document.getElementById("ai-mode-label");
+      const aiOrig = document.getElementById("ai-orig-query");
+      const aiMatches = document.getElementById("ai-matches");
+      const aiGrid = document.getElementById("ai-match-grid");
+      let lastCriteria = null;
+
+      const esc = (s) => BorrowTx.escapeHTML(s);
+      document.getElementById("smart-search-btn")?.addEventListener("click", () => {
+        const q = document.getElementById("search-input").value.trim();
+        if (!q) {
+          const t = document.getElementById("toast");
+          t.textContent = "Type what you need first, e.g. “I need a calculator for my exam tomorrow”.";
+          t.classList.add("is-visible");
+          setTimeout(() => t.classList.remove("is-visible"), 2600);
+          return;
+        }
+        const avail = BorrowAI.checkServiceAvailability();
+        const criteria = BorrowAI.interpretQuery(q);
+        lastCriteria = criteria;
+        aiMode.textContent = criteria.matchedVia === "deterministic"
+          ? "deterministic matching (no AI provider configured)"
+          : "AI interpreted";
+        aiOrig.textContent = "Your request: “" + q + "”";
+
+        const chips = [];
+        chips.push(`<span class="ai-chip"><strong>Item keywords:</strong> ${esc(criteria.itemKeywords.join(", ") || "—")}</span>`);
+        chips.push(`<span class="ai-chip"><strong>Subcategory:</strong> ${esc(criteria.subcategories.join(", ") || "—")}</span>`);
+        if (criteria.brand) chips.push(`<span class="ai-chip"><strong>Brand:</strong> ${esc(criteria.brand)}</span>`);
+        chips.push(`<span class="ai-chip"><strong>Location:</strong> ${esc(criteria.location || "Not specified")}</span>`);
+        chips.push(`<span class="ai-chip"><strong>Urgency:</strong> ${esc(criteria.urgency)}</span>`);
+        if (criteria.purpose) chips.push(`<span class="ai-chip"><strong>Purpose:</strong> ${esc(criteria.purpose)}</span>`);
+        if (criteria.timeHint) chips.push(`<span class="ai-chip"><strong>Preferred time:</strong> ${esc(criteria.timeHint)}</span>`);
+        aiChips.innerHTML = chips.join("");
+        if (criteria.uncertain.length) {
+          aiUnc.hidden = false;
+          aiUnc.innerHTML = criteria.uncertain.map((u) => `<p>⚠ ${esc(u)}</p>`).join("");
+        } else { aiUnc.hidden = true; aiUnc.innerHTML = ""; }
+        aiPanel.hidden = false;
+
+        // deterministic hybrid matching over the real catalogue
+        BorrowModule.hideViews?.();
+        const { matches } = BorrowAI.matchItems(criteria);
+        aiMatches.hidden = false;
+        document.getElementById("ai-nomatch").hidden = matches.length > 0;
+        aiGrid.innerHTML = matches.map(({ item, score, reasons }) => `
+          <article class="qb-card">
+            <img src="${BorrowModule.itemImage(item)}" alt="${esc(item.name)}">
+            <div class="qb-card__body">
+              <div class="qb-card__score"><span class="qb-card__score-num">${score}%</span> Match Score</div>
+              <h4>${esc(item.name)}</h4>
+              <p class="qb-card__loc">${esc(item.location)} · by ${esc(BorrowStore.ownerOfItem(item).name)}</p>
+              <ul class="qb-card__reasons">${reasons.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>
+              <button type="button" class="btn-borrow" data-ai-borrow="${item.id}">View &amp; request</button>
+            </div>
+          </article>`).join("");
+        aiGrid.querySelectorAll("[data-ai-borrow]").forEach((b) => {
+          b.addEventListener("click", () => {
+            const item = BorrowStore.findItem(b.dataset.aiBorrow);
+            if (!item) return;
+            BorrowAI.matchPrefill = { criteria: lastCriteria };
+            BorrowTx.openBorrowForm(item.id, {
+              date: BorrowTx.todayISO(),
+              location: lastCriteria.location || item.location,
+              urgency: lastCriteria.urgency,
+            });
+          });
+        });
+        document.getElementById("ai-post-request")?.addEventListener("click", () => {
+          BorrowModule.openRequestForm(null);
+          // prefill AFTER openRequestForm (its form.reset() clears earlier values)
+          if (lastCriteria) {
+            const set = (id, v) => { const el = document.getElementById(id); if (el && v) el.value = v; };
+            set("req-item", lastCriteria.itemKeywords.join(" "));
+            if (lastCriteria.brand) set("req-brand", lastCriteria.brand);
+            if (lastCriteria.location) set("req-location", lastCriteria.location);
+            if (lastCriteria.urgency === "Urgent") set("req-urgency", "Urgent");
+            if (lastCriteria.purpose) {
+              const msg = document.getElementById("req-message");
+              if (msg && !msg.value) msg.value = "Purpose: " + lastCriteria.purpose;
+            }
+            lastCriteria.subcategories.forEach((s) => {
+              const catSel = document.getElementById("req-category");
+              const subSel = document.getElementById("req-sub");
+              const cat = (window.BORROW_CATEGORIES || []).find((c) => c.subs.includes(s));
+              if (cat && catSel) { catSel.value = cat.id; catSel.dispatchEvent(new Event("change")); }
+              if (subSel) subSel.value = s;
+            });
+          }
+        });
+        aiPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      document.getElementById("ai-clear")?.addEventListener("click", () => {
+        aiPanel.hidden = true;
+        aiMatches.hidden = true;
+        document.getElementById("search-input").value = "";
+        BorrowModule.keyword = "";
+        BorrowModule.renderGrid();
+      });
+      document.getElementById("ai-apply")?.addEventListener("click", () => {
+        if (!lastCriteria) return;
+        // use the primary single keyword (multi-word phrases don't substring-match);
+        // subcategory filter does the precise narrowing
+        BorrowModule.keyword = lastCriteria.itemKeywords[0] || "";
+        document.getElementById("search-input").value = BorrowModule.keyword;
+        BorrowModule.selectedSubs = new Set(lastCriteria.subcategories);
+        BorrowModule.locationFilter = lastCriteria.location;
+        BorrowModule.renderGrid();
+        BorrowModule.renderSubPanel();
+        document.getElementById("browse")?.scrollIntoView({ behavior: "smooth" });
       });
       document.addEventListener("keydown", (e) => {
         if (e.key !== "Escape") return;

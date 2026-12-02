@@ -1513,3 +1513,45 @@
   margin: 8px 0;
   display: block;
 }
+
+/* ============ Phase V2.6: Smart Search AI panel ============ */
+.btn-smart {
+  display: inline-flex; align-items: center; gap: 7px;
+  border: 1px solid var(--qb-deep);
+  background: linear-gradient(135deg, rgba(91,180,234,.25), rgba(188,217,235,.45));
+  color: var(--qb-deep);
+  font-family: var(--qb-font-body);
+  font-weight: 700; font-size: 0.85rem;
+  border-radius: 999px; padding: 0 16px; min-height: 46px;
+  cursor: pointer; transition: background 0.15s ease, transform 0.12s ease;
+}
+.btn-smart:hover { background: rgba(255,255,255,.85); transform: translateY(-1px); }
+.ai-panel {
+  margin-top: 14px;
+  background: var(--qb-glass-strong);
+  border: 1px solid var(--qb-glass-border);
+  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  border-radius: var(--qb-radius);
+  box-shadow: var(--qb-shadow);
+  padding: 16px 18px;
+}
+.ai-panel__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.ai-panel__head h3 { font-family: var(--qb-font-display); font-size: 1rem; margin: 0; display: flex; align-items: center; gap: 7px; color: var(--qb-deep); }
+.ai-panel__mode { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--qb-slate); background: rgba(188,217,235,.5); padding: 3px 10px; border-radius: 999px; }
+.ai-panel__orig { margin: 8px 0 10px; font-size: 0.82rem; color: var(--qb-slate); font-style: italic; }
+.ai-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.ai-chip {
+  font-size: 0.78rem; color: var(--qb-ink);
+  background: rgba(255,255,255,.75); border: 1px solid var(--qb-mist);
+  border-radius: 999px; padding: 6px 12px;
+}
+.ai-uncertain { margin-top: 10px; }
+.ai-uncertain p { margin: 3px 0; font-size: 0.78rem; color: #8a5b00; background: var(--gold-soft, #fff4dd); border-radius: 8px; padding: 6px 10px; }
+.ai-panel__actions { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+.ai-matches { margin-top: 14px; }
+.ai-matches__head h4 { font-family: var(--qb-font-display); margin: 0 0 4px; }
+.ai-nomatch {
+  background: rgba(255,255,255,.7); border: 1px dashed var(--qb-mist);
+  border-radius: var(--qb-radius); padding: 24px; text-align: center; margin-top: 10px;
+}
+.ai-nomatch .btn-filter { margin-top: 12px; }
