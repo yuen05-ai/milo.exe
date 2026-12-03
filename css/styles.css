@@ -1,4 +1,4 @@
-/* milo.exe — shared styles */
+﻿/* milo.exe — shared styles */
 
 :root {
   --bg: #f4f7fb;
@@ -1318,15 +1318,427 @@ body {
 }
 
 
+/* ---------- My Pet: animated SVG pet stages ---------- */
+/* Each pet lives in a .pet-stage holding one layered inline SVG (.pet-svg).
+ * Named layers (.p-eyes, .p-tail, .p-ears, …) animate independently.
+ * transform-origin/transform-box let rotations pivot around each part. */
+
+.pet-svg { width: 100%; height: auto; display: block; }
+
+.pet-svg [class^="p-"], .pet-svg [class*=" p-"] {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.pet-stage {
+  width: 100%;
+  border-radius: var(--radius);
+  background: var(--pet-bg, var(--brand-soft));
+  border: 2px solid var(--pet-border, var(--line));
+  overflow: hidden;
+}
+
+.pet-stage svg { display: block; width: 100%; height: auto; }
+
+/* ---------- Idle animations (always running, small and relaxed) ---------- */
+
+/* Whole-pet gentle bob for the furry crew */
+.pet-stage--puppy .p-all,
+.pet-stage--kitten .p-all,
+.pet-stage--fox .p-all { animation: pet-bob 3.6s ease-in-out infinite; }
+
+@keyframes pet-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+/* Goldfish: gentle swim (drift) + tail wiggle + rising bubbles */
+.pet-stage--goldfish .p-swim {
+  animation: fish-swim 5s ease-in-out infinite;
+  transform-origin: 50% 60%;
+}
+
+@keyframes fish-swim {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  30% { transform: translate(-8px, -6px) rotate(-3deg); }
+  60% { transform: translate(6px, 4px) rotate(2deg); }
+  80% { transform: translate(-4px, 2px) rotate(-1deg); }
+}
+
+.pet-stage--goldfish .p-tail {
+  animation: fish-tail 0.9s ease-in-out infinite;
+  transform-origin: 8% 50%;
+}
+
+@keyframes fish-tail {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(10deg) scaleX(0.92); }
+}
+
+.pet-stage--goldfish .p-bub1 { animation: bub-rise 2.8s linear infinite; }
+.pet-stage--goldfish .p-bub2 { animation: bub-rise 3.6s linear infinite 0.9s; }
+.pet-stage--goldfish .p-bub3 { animation: bub-rise 4.4s linear infinite 1.8s; }
+
+@keyframes bub-rise {
+  0% { transform: translateY(0); opacity: 0; }
+  15% { opacity: 1; }
+  100% { transform: translateY(-70px) translateX(6px); opacity: 0; }
+}
+
+/* Blinking (shared): eyelids squash the whole eye vertically */
+@keyframes pet-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.08); }
+}
+
+.pet-stage--puppy .p-eye,
+.pet-stage--kitten .p-eye,
+.pet-stage--bunny .p-eye,
+.pet-stage--fox .p-eye { animation: pet-blink 4.5s ease-in-out infinite; }
+
+.pet-stage--kitten .p-eye { animation: pet-blink 6.5s ease-in-out infinite; }
+
+/* Puppy: head tilt every few seconds + fast tail wag */
+.pet-stage--puppy .p-head {
+  animation: pup-tilt 6s ease-in-out infinite;
+  transform-origin: 50% 90%;
+}
+
+@keyframes pup-tilt {
+  0%, 55%, 100% { transform: rotate(0deg); }
+  65% { transform: rotate(7deg); }
+  80% { transform: rotate(7deg); }
+  90% { transform: rotate(0deg); }
+}
+
+.pet-stage--puppy .p-tail { animation: wag-fast 0.5s ease-in-out infinite; transform-origin: 4% 100%; }
+
+@keyframes wag-fast {
+  0%, 100% { transform: rotate(-9deg); }
+  50% { transform: rotate(13deg); }
+}
+
+/* Kitten: slow ear flicks + slow tail curl */
+.pet-stage--kitten .p-ear--l { animation: ear-flick-l 7s ease-in-out infinite; transform-origin: 70% 90%; }
+.pet-stage--kitten .p-ear--r { animation: ear-flick-r 7s ease-in-out infinite 1.4s; transform-origin: 30% 90%; }
+
+@keyframes ear-flick-l {
+  0%, 80%, 100% { transform: rotate(0deg); }
+  86% { transform: rotate(-14deg); }
+  90% { transform: rotate(4deg); }
+  94% { transform: rotate(0deg); }
+}
+
+@keyframes ear-flick-r {
+  0%, 80%, 100% { transform: rotate(0deg); }
+  86% { transform: rotate(14deg); }
+  90% { transform: rotate(-4deg); }
+  94% { transform: rotate(0deg); }
+}
+
+.pet-stage--kitten .p-tail { animation: tail-curl 7s ease-in-out infinite; transform-origin: 0% 100%; }
+
+@keyframes tail-curl {
+  0%, 100% { transform: rotate(0deg); }
+  45% { transform: rotate(16deg); }
+  70% { transform: rotate(6deg); }
+}
+
+/* Bunny: nose wiggle + ear twitch + tiny hop */
+.pet-stage--bunny .p-nose-g { animation: nose-wiggle 1.1s ease-in-out infinite; transform-origin: 50% 20%; }
+
+@keyframes nose-wiggle {
+  0%, 100% { transform: translateX(0) scaleY(1); }
+  30% { transform: translateX(-1.5px) scaleY(1.1); }
+  60% { transform: translateX(1.5px) scaleY(0.95); }
+}
+
+.pet-stage--bunny .p-ear--l { animation: ear-twitch-l 5.5s ease-in-out infinite; transform-origin: 50% 100%; }
+.pet-stage--bunny .p-ear--r { animation: ear-twitch-r 5.5s ease-in-out infinite 0.6s; transform-origin: 50% 100%; }
+
+@keyframes ear-twitch-l {
+  0%, 70%, 100% { transform: rotate(0deg); }
+  76% { transform: rotate(-9deg); }
+  82% { transform: rotate(3deg); }
+  88% { transform: rotate(0deg); }
+}
+
+@keyframes ear-twitch-r {
+  0%, 70%, 100% { transform: rotate(0deg); }
+  76% { transform: rotate(9deg); }
+  82% { transform: rotate(-3deg); }
+  88% { transform: rotate(0deg); }
+}
+
+.pet-stage--bunny .p-all { animation: bunny-hop 6s ease-in-out infinite; }
+
+@keyframes bunny-hop {
+  0%, 55%, 100% { transform: translateY(0) scaleY(1); }
+  62% { transform: translateY(0) scaleY(0.94); }
+  70% { transform: translateY(-16px) scaleY(1.03); }
+  80% { transform: translateY(0) scaleY(0.97); }
+  86% { transform: translateY(0) scaleY(1); }
+}
+
+/* Fox: ear perk + slow fluffy tail swish */
+.pet-stage--fox .p-ears { animation: fox-perk 8s ease-in-out infinite; transform-origin: 50% 90%; }
+
+@keyframes fox-perk {
+  0%, 60%, 100% { transform: rotate(0deg); }
+  70% { transform: rotate(-4deg) translateY(-3px); }
+  82% { transform: rotate(3deg) translateY(-2px); }
+  92% { transform: rotate(0deg); }
+}
+
+.pet-stage--fox .p-tail { animation: fox-swish 4.5s ease-in-out infinite; transform-origin: 0% 90%; }
+
+@keyframes fox-swish {
+  0%, 100% { transform: rotate(0deg); }
+  40% { transform: rotate(12deg); }
+  70% { transform: rotate(-7deg); }
+}
+
+/* ---------- Action animations (Feed / Clean / Play) ----------
+ * Triggered by .anim-feed / .anim-clean / .anim-play on .pet-stage.
+ * Brief (~1.6s), then the class is removed by JS and idle resumes. */
+
+/* Action props (food bowl, big bubbles, toy) are hidden by default */
+.pet-stage .p-food,
+.pet-stage .p-toy { opacity: 0; transition: opacity 0.2s ease; }
+
+/* FEED: pet leans toward the food, chomp, happy look */
+.pet-stage.anim-feed .p-food { opacity: 1; animation: prop-pop 1.6s ease forwards; }
+
+@keyframes prop-pop {
+  0% { opacity: 0; transform: translateY(14px) scale(0.7); }
+  15%, 80% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(10px) scale(0.8); }
+}
+
+.pet-stage.anim-feed .p-all,
+.pet-stage.anim-feed .p-swim {
+  animation: feed-lean 1.6s ease-in-out forwards;
+}
+
+.pet-stage--goldfish.anim-feed .p-swim { animation: feed-lean-fish 1.6s ease-in-out forwards; }
+
+@keyframes feed-lean {
+  0% { transform: translate(0,0) rotate(0); }
+  25% { transform: translate(-10px, 6px) rotate(-7deg); }
+  40% { transform: translate(-10px, 6px) rotate(-4deg); }
+  55% { transform: translate(-10px, 6px) rotate(-7deg); }
+  80% { transform: translate(0,0) rotate(0); }
+  100% { transform: translate(0,0) rotate(0); }
+}
+
+@keyframes feed-lean-fish {
+  0% { transform: translate(0,0); }
+  25% { transform: translate(-18px, 16px) rotate(-8deg); }
+  45% { transform: translate(-18px, 16px) rotate(-4deg); }
+  65% { transform: translate(-18px, 16px) rotate(-8deg); }
+  100% { transform: translate(0,0); }
+}
+
+/* happy tongue pop for the puppy while eating */
+.pet-stage--puppy.anim-feed .p-tongue { animation: tongue-pop 1.6s ease forwards; }
+
+@keyframes tongue-pop {
+  0%, 100% { opacity: 0; }
+  25%, 70% { opacity: 1; transform: translateY(4px); }
+}
+
+/* happy mouth (open smile) while eating */
+.pet-stage.anim-feed .p-mouth { animation: mouth-chomp 0.6s ease-in-out 2; transform-origin: 50% 20%; }
+
+@keyframes mouth-chomp {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(0.5) translateY(2px); }
+}
+
+/* CLEAN: bubbles rise around the pet, then a happy shake/wiggle */
+.pet-stage.anim-clean .p-food { opacity: 0; }
+
+/* CSS-generated soap bubbles for the furry pets (no bubble layer in their SVG) */
+.pet-stage--puppy.anim-clean::after,
+.pet-stage--kitten.anim-clean::after,
+.pet-stage--bunny.anim-clean::after,
+.pet-stage--fox.anim-clean::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle 9px at 22% 78%, rgba(255,255,255,.9) 60%, rgba(160,215,245,.5) 68%, transparent 72%),
+    radial-gradient(circle 6px at 34% 60%, rgba(255,255,255,.9) 60%, rgba(160,215,245,.5) 68%, transparent 72%),
+    radial-gradient(circle 11px at 72% 72%, rgba(255,255,255,.9) 60%, rgba(160,215,245,.5) 68%, transparent 72%),
+    radial-gradient(circle 7px at 84% 50%, rgba(255,255,255,.9) 60%, rgba(160,215,245,.5) 68%, transparent 72%),
+    radial-gradient(circle 5px at 58% 40%, rgba(255,255,255,.9) 60%, rgba(160,215,245,.5) 68%, transparent 72%);
+  background-repeat: no-repeat;
+  animation: clean-suds 1.6s ease-out forwards;
+}
+
+.pet-stage--puppy, .pet-stage--kitten, .pet-stage--bunny, .pet-stage--fox { position: relative; }
+
+@keyframes clean-suds {
+  0% { opacity: 0; transform: translateY(12px); }
+  20%, 75% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-16px); }
+}
+
+.pet-stage.anim-clean .p-bubbles { opacity: 1; }
+.pet-stage.anim-clean .p-bub1 { animation: clean-bub 1.6s ease-out forwards; }
+.pet-stage.anim-clean .p-bub2 { animation: clean-bub 1.6s ease-out forwards 0.15s; }
+.pet-stage.anim-clean .p-bub3 { animation: clean-bub 1.6s ease-out forwards 0.3s; }
+/* extra big bubbles for non-fish pets (reuse .p-toy circles? no — dedicated) */
+
+.pet-stage--puppy.anim-clean .p-all,
+.pet-stage--kitten.anim-clean .p-all,
+.pet-stage--bunny.anim-clean .p-all,
+.pet-stage--fox.anim-clean .p-all { animation: clean-shake 1.6s ease-in-out forwards; }
+
+.pet-stage--goldfish.anim-clean .p-swim { animation: clean-wiggle-fish 1.6s ease-in-out forwards; }
+@keyframes clean-shake {
+  0% { transform: rotate(0); }
+  20% { transform: rotate(-4deg); }
+  35% { transform: rotate(4deg); }
+  50% { transform: rotate(-4deg); }
+  65% { transform: rotate(3deg); }
+  80% { transform: rotate(-2deg); }
+  100% { transform: rotate(0); }
+}
+
+@keyframes clean-wiggle-fish {
+  0% { transform: rotate(0); }
+  25% { transform: rotate(-6deg) translateY(-6px); }
+  50% { transform: rotate(6deg) translateY(-4px); }
+  75% { transform: rotate(-4deg) translateY(-6px); }
+  100% { transform: rotate(0); }
+}
+
+/* PLAY: toy pops in, pet reacts (hop toward it / lean / pounce) */
+.pet-stage.anim-play .p-toy { opacity: 1; animation: toy-bounce 1.6s ease forwards; }
+
+@keyframes toy-bounce {
+  0% { opacity: 0; transform: translate(-30px, -40px) scale(0.6); }
+  25% { opacity: 1; transform: translate(0, 0) scale(1); }
+  40% { transform: translate(0, -14px); }
+  55% { transform: translate(0, 0); }
+  70% { transform: translate(0, -10px); }
+  100% { opacity: 0; transform: translate(0, 0) scale(0.9); }
+}
+
+.pet-stage--puppy.anim-play .p-all { animation: play-pounce 1.6s ease forwards; }
+.pet-stage--kitten.anim-play .p-all { animation: play-pounce 1.6s ease forwards; }
+
+@keyframes play-pounce {
+  0% { transform: translate(0,0); }
+  30% { transform: translate(12px, -8px) rotate(5deg); }
+  50% { transform: translate(16px, 0) rotate(7deg); }
+  75% { transform: translate(4px, 0) rotate(2deg); }
+  100% { transform: translate(0,0); }
+}
+
+.pet-stage--bunny.anim-play .p-all { animation: play-hop 1.6s ease forwards; }
+
+@keyframes play-hop {
+  0% { transform: translate(0,0); }
+  25% { transform: translate(10px, -18px); }
+  45% { transform: translate(16px, 0); }
+  65% { transform: translate(22px, -14px); }
+  85% { transform: translate(24px, 0); }
+  100% { transform: translate(0,0); }
+}
+
+.pet-stage--goldfish.anim-play .p-swim { animation: play-chase 1.6s ease forwards; }
+
+@keyframes play-chase {
+  0% { transform: translate(0,0) rotate(0); }
+  30% { transform: translate(16px, -10px) rotate(6deg); }
+  55% { transform: translate(24px, 0) rotate(8deg); }
+  80% { transform: translate(4px, 0) rotate(2deg); }
+  100% { transform: translate(0,0) rotate(0); }
+}
+
+.pet-stage--fox.anim-play .p-all { animation: play-spin 1.6s ease forwards; }
+
+@keyframes play-spin {
+  0% { transform: rotate(0); }
+  30% { transform: translate(10px, -6px) rotate(8deg); }
+  60% { transform: translate(14px, 0) rotate(-6deg); }
+  100% { transform: translate(0,0) rotate(0); }
+}
+
+/* reduced motion: keep pets static but fully visible */
+@media (prefers-reduced-motion: reduce) {
+  .pet-svg [class^="p-"], .pet-svg [class*=" p-"] { animation: none !important; }
+}
+
+
+/* ---------- Bunny PNG poses (approved sprite sheet slices) ----------
+   Only the automatic body sway runs: a gentle rock built from rotate +
+   tiny vertical bob (transform-only, GPU-composited). Blink cross-fades
+   in place occasionally. The hop/ear-twitch animations were removed. */
+
+.pet-stage--png {
+  padding-top: 6px;
+  position: relative;
+}
+
+.pet-stage--png .bunny-pose {
+  user-select: none;
+  -webkit-user-drag: none;
+  will-change: transform, opacity;
+}
+
+/* open pose: in-flow, defines the stage height; sway runs here */
+.pet-stage--png .bunny-pose--open {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform-origin: 50% 92%;
+  animation: bunny-sway 3.6s ease-in-out infinite;
+}
+
+/* blink & hop poses: stacked exactly over the open pose */
+.pet-stage--png .bunny-pose--blink,
+.pet-stage--png .bunny-pose--hop {
+  position: absolute;
+  top: 6px;
+  left: 0;
+  width: 100%;
+  height: calc(100% - 6px);
+  object-fit: contain;
+  object-position: bottom center;
+  opacity: 0;
+  transition: opacity 90ms linear;
+}
+
+@keyframes bunny-sway {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  30% { transform: rotate(2.2deg) translateY(-2px); }
+  60% { transform: rotate(-2.2deg) translateY(0); }
+  80% { transform: rotate(1deg) translateY(-1px); }
+}
+
+/* blink: cross-fade in place (identical seated canvas, no shift) */
+.pet-stage--png.is-blinking .bunny-pose--open { opacity: 0; }
+.pet-stage--png.is-blinking .bunny-pose--blink { opacity: 1; }
+
+/* hop pose is never shown by the idle animation now */
+.pet-stage--png.is-hopping .bunny-pose--hop { opacity: 1; }
+.pet-stage--png.is-hopping .bunny-pose--open { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pet-stage--png .bunny-pose--open { animation: none !important; }
+}
+
 /* ---------- Pet photos (cropped from the uploaded sheet) ---------- */
-/* Each pet's picture comes from its own cropped image (images/pet-<species>.png).
-   The sheet's black background reads as a dark card behind each pet, so the
-   photos sit on a fixed dark card in both themes. */
+/* Retained for the small My Pet tile on the Profile dashboard. */
 .pet-photo {
   width: 100%;
   aspect-ratio: 220 / 200;
   border-radius: var(--radius);
-  background-color: #000000;
+  background-color: var(--brand-soft);
   background-repeat: no-repeat;
   background-size: contain;
   background-position: center;
@@ -1337,3 +1749,593 @@ body {
 .pet-photo--puppy    { background-image: url("../images/pet-puppy.png"); }
 .pet-photo--bunny    { background-image: url("../images/pet-bunny.png"); }
 .pet-photo--fox      { background-image: url("../images/pet-fox.png"); }
+
+/* ---------- Keyboard focus (accessible, consistent across pages) ---------- */
+a:focus-visible,
+button:focus-visible,
+.auth-input:focus-visible,
+select.auth-input:focus-visible,
+input.auth-input:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 2px;
+}
+
+/* ---------- Profile: signed-out sign-in card ---------- */
+.profile-auth-section {
+  max-width: 460px;
+  margin: 8px auto 0;
+}
+
+.auth-card {
+  padding: 26px 26px 22px;
+}
+
+.auth-card__title {
+  margin: 0 0 6px;
+  font-size: 1.35rem;
+}
+
+.auth-card .auth-status {
+  margin-bottom: 16px;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.auth-label {
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.auth-form .auth-input { padding: 11px 13px; font-size: 0.95rem; }
+
+.auth-form .btn-primary { margin-top: 6px; }
+
+.auth-result--error { color: var(--danger); font-weight: 600; }
+.auth-result--ok { color: var(--success); font-weight: 600; }
+
+.auth-switch {
+  margin: 16px 0 0;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+.auth-switch a {
+  color: var(--brand);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.auth-switch a:hover { text-decoration: underline; }
+
+/* Demo accounts disclosure */
+.demo-accounts {
+  margin-top: 18px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  font-size: 0.88rem;
+}
+
+.demo-accounts summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.demo-accounts summary:hover { color: var(--brand); }
+
+.demo-accounts__list {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.demo-accounts__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 0.82rem;
+}
+
+/* ---------- Profile: signed-in dashboard ---------- */
+#profile-signed-in[hidden] { display: none; }
+
+/* Signed out: personal tabs are hidden (My Pet stays visible) */
+.profile-tabs[hidden] { display: none; }
+.profile-tabs.is-signed-out .rewards-tab[data-view] { display: none; }
+
+.dashboard-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 22px 24px;
+  margin-bottom: 20px;
+}
+
+.dashboard-header__actions { display: flex; gap: 10px; }
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.summary-grid--narrow { margin-bottom: 20px; }
+
+.summary-tile {
+  display: block;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 16px 18px;
+  text-decoration: none;
+  color: var(--ink);
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.summary-tile:hover { transform: translateY(-2px); border-color: var(--brand); }
+
+.summary-tile__label {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--ink-soft);
+}
+
+.summary-tile__value {
+  margin: 6px 0 4px;
+  font-size: 1.7rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.summary-tile__value span { font-size: 0.9rem; font-weight: 700; }
+
+.summary-tile__value--gold { color: var(--gold); }
+
+.summary-tile__hint {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+
+/* My Pet shortcut tile */
+.summary-tile--pet {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.summary-tile--pet .summary-tile__value { font-size: 1.15rem; }
+
+.summary-tile__petart {
+  width: 74px;
+  flex: none;
+  border-width: 2px;
+  background-color: var(--pet-bg, var(--brand-soft));
+}
+
+.summary-tile__emptyart {
+  font-size: 2rem;
+  width: 74px;
+  height: 74px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--brand-soft);
+  border-radius: var(--radius);
+}
+
+/* Account tab */
+.account-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* Tabs: one row that scrolls horizontally on mobile without page overflow */
+@media (max-width: 640px) {
+  .rewards-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    padding-bottom: 6px;
+    margin-right: -20px;
+    margin-left: -20px;
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .rewards-tab { flex: none; }
+
+  .dashboard-header { padding: 18px; }
+
+  .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  .summary-tile__value { font-size: 1.4rem; }
+}
+
+/* My Pet highlight pill in the profile tab row */
+.rewards-tab--pet { color: var(--brand-deep); font-weight: 700; }
+
+/* ---------- My Pet page ---------- */
+.pet-card__hint {
+  margin: 0;
+  padding: 16px 22px 0;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.pet-choice {
+  background-color: var(--pet-bg, var(--bg));
+  border-color: var(--pet-border, var(--line));
+}
+
+[data-theme="dark"] .pet-choice {
+  background-color: var(--surface);
+  border-color: var(--pet-border, var(--line));
+}
+
+.pet-choice.is-selected {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px var(--brand-soft);
+  background-color: var(--surface);
+}
+
+.pet-choice[aria-checked="true"] .pet-choice__label {
+  color: var(--brand-deep);
+  font-weight: 800;
+}
+
+.pet-choice .pet-photo {
+  background-color: var(--pet-bg, #000);
+  border-width: 0;
+}
+
+[data-theme="dark"] .pet-choice .pet-photo {
+  background-color: #141c28;
+}
+
+/* Adopted pet card art on a soft accent background instead of black */
+.pet-card .pet-photo,
+.pet-card .pet-art .pet-photo {
+  background-color: var(--brand-soft);
+  border-width: 0;
+}
+
+[data-theme="dark"] .pet-card .pet-photo {
+  background-color: #141c28;
+}
+
+.pet-signedout {
+  text-align: center;
+  padding: 32px 28px;
+}
+
+.pet-signedout__art {
+  width: 200px;
+  margin: 0 auto 16px;
+  border-width: 0;
+  background-color: var(--brand-soft);
+}
+
+[data-theme="dark"] .pet-signedout__art { background-color: #141c28; }
+
+.pet-signedout__title { margin: 0 0 8px; font-size: 1.3rem; }
+
+.pet-signedout__text {
+  margin: 0 auto 18px;
+  max-width: 380px;
+  color: var(--ink-soft);
+}
+
+.pet-preview__side { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+
+.pet-preview__side .auth-input { width: 100%; max-width: 320px; }
+/* ---------- Daily Login bento (rewards.html) ---------- */
+/* Approved design: pure white cards, dark navy text, thin light-grey borders,
+   rounded corners, subtle shadows - same look in light and dark themes. */
+
+.daily-login__title { margin: 0 0 16px; font-size: 1.4rem; color: var(--ink); }
+
+.bento-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr 1fr;
+  gap: 18px;
+  align-items: stretch;
+  margin-bottom: 28px;
+}
+
+.bento-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  padding: 20px 20px 18px;
+  color: var(--ink);
+}
+
+.bento-card__art {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 96px;
+  margin-bottom: 12px;
+}
+
+.bento-svg { width: 132px; height: auto; }
+
+.bento-coin { transform-box: fill-box; transform-origin: center; animation: bento-coin-bob 2.6s ease-in-out infinite; }
+
+@keyframes bento-coin-bob {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-4px) rotate(8deg); }
+}
+
+.bento-wheel { transform-box: view-box; }
+
+.bento-star { transform-box: fill-box; transform-origin: center; animation: bento-star-glint 3s ease-in-out infinite; }
+
+@keyframes bento-star-glint {
+  0%, 100% { opacity: 0; transform: scale(0.6) rotate(-12deg); }
+  50% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+.bento-silver { animation: bento-silver-shine 4s ease-in-out infinite; }
+
+@keyframes bento-silver-shine {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.72; }
+}
+
+.bento-card__title { margin: 0 0 4px; font-size: 1.12rem; font-weight: 800; color: var(--ink); }
+
+.bento-card__desc { margin: 0 0 14px; font-size: 0.9rem; color: var(--ink-soft); }
+
+.btn-bento {
+  width: 100%;
+  border: none;
+  border-radius: 999px;
+  padding: 12px 18px;
+  font-weight: 800;
+  font-size: 0.95rem;
+  cursor: pointer;
+  background: #2f6fed;
+  color: #fff;
+  transition: background 0.15s ease, transform 0.12s ease;
+}
+
+.btn-bento:hover:not(:disabled) { background: #1d4fc4; transform: translateY(-1px); }
+
+.btn-bento:disabled { background: var(--brand-soft); color: var(--ink-soft); cursor: not-allowed; }
+
+.btn-bento--reveal { background: #f5a623; }
+
+.btn-bento--reveal:hover:not(:disabled) { background: #e08c00; }
+
+.bento-card__note { margin: 10px 0 0; font-size: 0.8rem; color: var(--ink-soft); min-height: 1.2em; }
+
+@media (max-width: 860px) {
+  .bento-grid { grid-template-columns: 1fr; }
+}
+
+/* Scratch overlay */
+.scratch-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 28, 40, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 300;
+  padding: 20px;
+}
+
+.scratch-overlay[hidden] { display: none; }
+
+.scratch-modal {
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 18px;
+  max-width: 360px;
+  width: 100%;
+  padding: 22px 24px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+
+.scratch-modal h3 { margin: 0 0 6px; }
+
+.scratch-modal__hint { margin: 0 0 14px; font-size: 0.85rem; color: var(--ink-soft); }
+
+.scratch-stage { position: relative; width: 280px; max-width: 100%; margin: 0 auto 6px; }
+
+.scratch-prize {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 280px;
+  height: 160px;
+  background: linear-gradient(135deg, #b9a7ec, #d8ccf6);
+  border-radius: 12px;
+}
+
+.scratch-prize__label { margin: 0; font-size: 0.85rem; color: #4a3d78; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+
+.scratch-prize__value { margin: 4px 0 0; font-size: 2.2rem; font-weight: 800; color: #14243d; }
+
+/* Dark theme: keep the prize panel lavender but readable text */
+[data-theme="dark"] .scratch-prize__value { color: #14243d; }
+
+#scratch-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: none;
+  border-radius: 12px;
+}
+
+/* ---------- Points History search bar ---------- */
+.history-search { margin-bottom: 16px; }
+
+.history-search__input {
+  width: 100%;
+  max-width: 460px;
+  display: block;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 11px 18px;
+  font-size: 0.95rem;
+  color: var(--ink);
+  background: var(--surface);
+}
+
+@media (max-width: 640px) {
+  .history-search__input { max-width: 100%; }
+}
+
+/* ---------- Invite Friends popup (Demo referral) ---------- */
+.invite-entry {
+  margin-top: 18px;
+  text-align: center;
+}
+
+.invite-entry__note {
+  margin: 8px 0 0;
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+}
+
+.invite-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 28, 40, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 300;
+  padding: 20px;
+}
+
+.invite-overlay[hidden] { display: none; }
+
+.invite-modal {
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 20px;
+  max-width: 420px;
+  width: 100%;
+  padding: 22px 24px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+
+.invite-modal__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.invite-modal__gift {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 12px;
+  background: var(--brand-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+}
+
+.invite-modal__head h3 { margin: 0; font-size: 1.2rem; }
+
+.invite-modal__reward {
+  margin: 2px 0 0;
+  font-weight: 800;
+  color: var(--brand-deep);
+}
+
+.invite-modal__close {
+  margin-left: auto;
+  border: none;
+  background: none;
+  font-size: 1.1rem;
+  cursor: pointer;
+  color: var(--ink-soft);
+  padding: 6px;
+  border-radius: 8px;
+}
+
+.invite-modal__close:hover { background: var(--bg); color: var(--ink); }
+
+.invite-modal__code {
+  background: var(--brand-soft);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  text-align: center;
+  padding: 16px 14px;
+  margin: 16px 0 14px;
+}
+
+.invite-modal__code-label {
+  margin: 0;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.invite-modal__code-value {
+  margin: 6px 0;
+  font-size: 1.8rem;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: var(--brand-deep);
+}
+
+.invite-modal__code-hint { margin: 0; font-size: 0.8rem; color: var(--ink-soft); }
+
+.invite-modal__copy { margin-bottom: 10px; }
+
+.invite-modal__wa {
+  background: #25a05a;
+}
+
+.invite-modal__wa:hover:not(:disabled) { background: #1d7f48; transform: translateY(-1px); }
+
+.invite-modal__msg {
+  margin-top: 10px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--success);
+  min-height: 1.2em;
+  text-align: center;
+}
+
+@media (max-width: 480px) {
+  .invite-overlay { padding: 12px; }
+  .invite-modal { padding: 18px 16px; }
+  .invite-modal__code-value { font-size: 1.5rem; }
+}

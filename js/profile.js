@@ -101,7 +101,7 @@ const Account = {
   login(email) {
     const acc = this.find(email);
     if (!acc) return { ok: false, error: "No account found for this email." };
-    if (!acc.verified) return { ok: false, error: "Please verify your email first (check the verification step on the Profile page)." };
+    if (!acc.verified) return { ok: false, error: "Please verify your email first (use Create account, then open the verification email)." };
     localStorage.setItem(this.SESSION, JSON.stringify({ email: acc.email }));
     return { ok: true };
   },
@@ -310,8 +310,9 @@ const NOTIF_ICONS = {
   reminder: "⏰", overdue: "🚨", points: "⭐", achievement: "🏅",
 };
 
-/* ---------- Auth flows (demo) ---------- */
+/* ---------- Auth flows (demo) — one card, sign-in ↔ create account ---------- */
 
+// "Create account" switches to the registration form; one form at a time.
 function renderAuth() {
   const area = document.getElementById("auth-area");
   if (!area) return;
@@ -330,55 +331,180 @@ function renderAuth() {
     return;
   }
 
-  area.innerHTML = `
-    <p class="auth-status">Demo authentication — no password is collected or stored. University email required: <strong>${Account.DOMAINS.join(", ")}</strong></p>
-    <div class="auth-grid">
-      <div class="auth-box">
-        <h3>Register</h3>
-        <input class="auth-input" id="reg-email" placeholder="you@student.uum.edu.my">
-        <input class="auth-input" id="reg-name" placeholder="Full name">
-        <button class="btn-primary btn-small" id="reg-btn">Register</button>
-        <div id="reg-result" class="auth-result"></div>
-      </div>
-      <div class="auth-box">
-        <h3>Login</h3>
-        <input class="auth-input" id="login-email" placeholder="Your university email">
-        <button class="btn-primary btn-small" id="login-btn">Log in</button>
-        <button class="btn-secondary btn-small" id="forgot-btn">Forgot password</button>
-        <div id="login-result" class="auth-result"></div>
-        <p class="auth-hint">Sample verified accounts: aisyah@student.uum.edu.my · weijian@student.uum.edu.my</p>
-      </div>
-    </div>`;
+  const mode = window.__authMode === "register" ? "register" : "signin";
 
-  area.querySelector("#reg-btn").addEventListener("click", () => {
-    const email = area.querySelector("#reg-email").value.trim();
-    const name = area.querySelector("#reg-name").value.trim() || "New Student";
-    const res = Account.register(email, name);
-    const out = area.querySelector("#reg-result");
-    if (!res.ok) { out.textContent = res.error; return; }
-    out.innerHTML = `Account created. A verification email was sent to <strong>${esc(email)}</strong> (simulated). <button class="btn-secondary btn-small" id="verify-btn">Open verification email</button>`;
-    out.querySelector("#verify-btn").addEventListener("click", () => {
-      Account.verify(email);
-      out.innerHTML = "✅ Email verified. You can log in now.";
-      showToast("Email verified ✓");
+  if (mode === "register") {
+    // Carry an invite code: URL ?ref=... or sessionStorage handoff.
+    const refCode = new URLSearchParams(location.search).get("ref")
+      || sessionStorage.getItem("sape_ref_code") || "";
+    area.innerHTML = `
+      <h2 class="auth-card__title">Create your account</h2>
+      <p class="auth-status">Demo authentication — no password is collected or stored.</p>
+      <form class="auth-form" id="reg-form" novalidate>
+        <label class="auth-label" for="reg-email">University email</label>
+        <input class="auth-input" id="reg-email" type="email" autocomplete="email"
+          placeholder="you@student.uum.edu.my" aria-describedby="reg-email-req">
+        <p class="auth-hint" id="reg-email-req">Must end with <strong>@${Account.DOMAINS[0]}</strong> (or @${Account.DOMAINS[1]}).</p>
+        <label class="auth-label" for="reg-name">Full name</label>
+        <input class="auth-input" id="reg-name" autocomplete="name" placeholder="Full name">
+        <label class="auth-label" for="reg-ref">Referral code <span class="privacy-tag">optional</span></label>
+        <input class="auth-input" id="reg-ref" placeholder="e.g. SPX-AB12" value="${esc(refCode)}">
+        <div id="reg-result" class="auth-result" role="alert"></div>
+        <button class="btn-primary" id="reg-btn" type="submit">Create account</button>
+      </form>
+      <p class="auth-switch">Already have an account? <a href="#" id="show-signin">Sign in</a></p>`;
+
+    area.querySelector("#show-signin").addEventListener("click", (e) => {
+      e.preventDefault();
+      window.__authMode = "signin";
+      renderAuth();
+    });
+    area.querySelector("#reg-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      doRegister(area);
+    });
+    return;
+  }
+
+  area.innerHTML = `
+    <h2 class="auth-card__title">Sign in</h2>
+    <p class="auth-status">Demo authentication — no password is collected or stored.</p>
+    <form class="auth-form" id="signin-form" novalidate>
+      <label class="auth-label" for="login-email">University email</label>
+      <input class="auth-input" id="login-email" type="email" autocomplete="email"
+        placeholder="you@student.uum.edu.my" aria-describedby="login-email-req">
+      <p class="auth-hint" id="login-email-req">Use your university email, e.g. <strong>you@${Account.DOMAINS[0]}</strong>.</p>
+      <div id="login-result" class="auth-result" role="alert"></div>
+      <button class="btn-primary" id="login-btn" type="submit">Sign in</button>
+      <button class="btn-secondary btn-small" id="forgot-btn" type="button">Forgot password?</button>
+    </form>
+    <details class="demo-accounts">
+      <summary>Demo accounts</summary>
+      <ul class="demo-accounts__list">
+        ${Account.SAMPLES.map((s) => `
+          <li class="demo-accounts__row">
+            <span><strong>${esc(s.email)}</strong> · ${esc(s.name)}${s.verified ? " ✓" : ""}</span>
+            <button class="btn-secondary btn-small" data-use-account="${esc(s.email)}">Use</button>
+          </li>`).join("")}
+      </ul>
+    </details>
+    <p class="auth-switch">New here? <a href="#" id="show-register">Create account</a></p>`;
+
+  area.querySelector("#show-register").addEventListener("click", (e) => {
+    e.preventDefault();
+    window.__authMode = "register";
+    renderAuth();
+  });
+
+  area.querySelectorAll("[data-use-account]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const input = area.querySelector("#login-email");
+      input.value = btn.dataset.useAccount;
+      input.dispatchEvent(new Event("input"));
+      area.querySelector("#login-btn").focus();
     });
   });
 
-  area.querySelector("#login-btn").addEventListener("click", () => {
-    const email = area.querySelector("#login-email").value.trim();
-    const res = Account.login(email);
-    const out = area.querySelector("#login-result");
-    if (!res.ok) { out.textContent = res.error; return; }
-    showToast("Welcome back!");
-    renderAll();
+  // Inline validation: invalid university email shows a clear message.
+  const emailInput = area.querySelector("#login-email");
+  const out = area.querySelector("#login-result");
+  emailInput.addEventListener("input", () => {
+    const v = emailInput.value.trim();
+    out.classList.remove("auth-result--error", "auth-result--ok");
+    if (!v || Account.domainOk(v)) { out.textContent = ""; return; }
+    out.classList.add("auth-result--error");
+    out.textContent = "Please use a university email ending with @" + Account.DOMAINS[0] + ".";
+  });
+
+  area.querySelector("#signin-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    doSignin(area);
   });
 
   area.querySelector("#forgot-btn").addEventListener("click", () => {
     const email = area.querySelector("#login-email").value.trim();
-    const out = area.querySelector("#login-result");
+    out.classList.remove("auth-result--error");
     out.textContent = Account.requestReset(email)
       ? "Demo: a reset link would be emailed to " + email + " (simulated — no token is stored)."
       : "No account found for this email.";
+  });
+}
+
+function doSignin(area) {
+  const email = area.querySelector("#login-email").value.trim();
+  const out = area.querySelector("#login-result");
+  out.classList.remove("auth-result--error", "auth-result--ok");
+  if (!email) {
+    out.classList.add("auth-result--error");
+    out.textContent = "Please enter your university email.";
+    return;
+  }
+  if (!Account.domainOk(email)) {
+    out.classList.add("auth-result--error");
+    out.textContent = "Please use a university email ending with @" + Account.DOMAINS[0] + ".";
+    return;
+  }
+  const res = Account.login(email);
+  if (!res.ok) {
+    out.classList.add("auth-result--error");
+    out.textContent = res.error;
+    return;
+  }
+  showToast("Welcome back!");
+  window.__authMode = "signin";
+  // Return the visitor to the page that sent them here (e.g. My Pet).
+  const back = sessionStorage.getItem("sape_auth_return");
+  if (back && back !== location.pathname.split("/").pop()) {
+    sessionStorage.removeItem("sape_auth_return");
+    location.href = back;
+    return;
+  }
+  renderAll();
+}
+
+function doRegister(area) {
+  const email = area.querySelector("#reg-email").value.trim();
+  const name = area.querySelector("#reg-name").value.trim() || "New Student";
+  const out = area.querySelector("#reg-result");
+  out.classList.remove("auth-result--error");
+  if (!email) { out.classList.add("auth-result--error"); out.textContent = "Please enter your university email."; return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    out.classList.add("auth-result--error");
+    out.textContent = "That doesn't look like a valid email address.";
+    return;
+  }
+  if (!Account.domainOk(email)) {
+    out.classList.add("auth-result--error");
+    out.textContent = "Please use your university email (@" + Account.DOMAINS.join(", @") + ").";
+    return;
+  }
+  const res = Account.register(email, name);
+  if (!res.ok) { out.classList.add("auth-result--error"); out.textContent = res.error; return; }
+  // remember the referral code (manual entry or ?ref= link) until verification
+  const refCode = (area.querySelector("#reg-ref")?.value || "").trim().toUpperCase();
+  if (refCode) sessionStorage.setItem("sape_ref_code_" + email.toLowerCase(), refCode);
+  if (refCode) sessionStorage.setItem("sape_ref_code", refCode);
+  out.innerHTML = `Account created. A verification email was sent to <strong>${esc(email)}</strong> (simulated). <button class="btn-secondary btn-small" id="verify-btn">Open verification email</button>`;
+  out.querySelector("#verify-btn").addEventListener("click", () => {
+    Account.verify(email);
+    // Referral: once the new account verifies, pay +80 to both (demo).
+    const pending = sessionStorage.getItem("sape_ref_code_" + email.toLowerCase())
+      || sessionStorage.getItem("sape_ref_code") || "";
+    if (pending && typeof payReferralReward === "function") {
+      payReferralReward(email, pending.toUpperCase());
+    }
+    sessionStorage.removeItem("sape_ref_code_" + email.toLowerCase());
+    sessionStorage.removeItem("sape_ref_code");
+    out.innerHTML = "✅ Email verified. You can <a href='#' id='goto-signin'>sign in</a> now."
+      + (pending ? " <p class='auth-result--ok'>🎁 Referral bonus applied — +80 pts (demo).</p>" : "");
+    out.querySelector("#goto-signin").addEventListener("click", (e) => {
+      e.preventDefault();
+      window.__authMode = "signin";
+      renderAuth();
+      const input = document.getElementById("login-email");
+      if (input) input.value = email;
+      showToast("Email verified ✓");
+    });
   });
 }
 
@@ -414,7 +540,7 @@ function renderOverview() {
   // owner-only (a backend must enforce the same filter in its API).
   if (!isOwner) {
     wrap.innerHTML = `
-      <section class="card profile-card">
+      <section class="card dashboard-header">
         <div class="profile-card__identity">
           <div class="profile-avatar profile-avatar--large"><span class="profile-avatar__inner">${esc(initialsOf(me.name))}</span></div>
           <div>
@@ -455,79 +581,93 @@ function renderOverview() {
     return;
   }
 
+  // Signed-in dashboard: compact header + summary tiles + My Pet shortcut.
+  const unread = ProfileStore.unreadCount(me.email);
+  const activity = ProfileStore.activity(me.email);
+  const activityCount =
+    activity.lostItems.length + activity.lending.length + activity.borrowing.length;
+  const pet = typeof PetStore !== "undefined" ? PetStore.load(me.email) : null;
+  const petCard = pet ? `
+    <a class="summary-tile summary-tile--pet" href="my-pet.html">
+      <div class="summary-tile__petart">${typeof PET_ART !== "undefined" && PET_ART[pet.species] ? PET_ART[pet.species] : "🐾"}</div>
+      <div>
+        <p class="summary-tile__label">My Pet</p>
+        <p class="summary-tile__value">${esc(pet.name)}</p>
+        <p class="summary-tile__hint">${esc(petSpeciesLabel(pet.species))} · say hello! 🐾</p>
+      </div>
+    </a>` : `
+    <a class="summary-tile summary-tile--pet summary-tile--empty" href="my-pet.html">
+      <span class="summary-tile__emptyart">🐾</span>
+      <div>
+        <p class="summary-tile__label">My Pet</p>
+        <p class="summary-tile__value">Choose your pet</p>
+        <p class="summary-tile__hint">Adopt a companion and earn daily points</p>
+      </div>
+    </a>`;
+
   wrap.innerHTML = `
-    <section class="card profile-card">
+    <section class="card dashboard-header">
       <div class="profile-card__identity">
         <div class="profile-avatar profile-avatar--large"><span class="profile-avatar__inner">${esc(initialsOf(me.name))}</span></div>
         <div>
           <h2 class="profile-name">${esc(me.name)}
-            ${me.verified ? '<span class="badge badge--verified">Verified ✓</span>' : '<span class="badge badge--unverified">Unverified</span>'}</h2>
-          <p class="profile-meta">🎓 ${esc(prof.university || "Universiti Utara Malaysia")} · ${esc(prof.faculty || "Faculty not set")}</p>
-          <p class="profile-meta">📍 ${esc(prof.location || "Preferred location not set")}</p>
+            ${me.verified ? '<span class="badge badge--verified">Verified ✓</span>' : ""}</h2>
+          <p class="profile-meta">📍 ${esc(prof.location || "Campus area not set")}</p>
         </div>
       </div>
-      <div class="profile-points">
-        <p class="balance-card__label">Points Balance</p>
-        <p class="balance-card__value">${balance} pts</p>
-        <a class="btn-primary profile-rewards-link" href="rewards.html">View Rewards →</a>
+      <div class="dashboard-header__actions">
+        <button class="btn-secondary btn-small" id="edit-profile-btn">Edit profile</button>
       </div>
     </section>
 
-    <div class="checkin-grid">
-      <section class="card">
-        <div class="card__head"><h2 class="card__title">Achievement Badges</h2></div>
-        <ul class="tx-list">
-          ${(me.badges || []).length ? me.badges.map((b) => `<li class="tx"><span class="tx__icon">🏅</span><div class="tx__meta"><p class="tx__desc">${esc(b)}</p></div></li>`).join("")
-            : `<li class="tx-empty">No badges yet — complete achievements to earn them.</li>`}
-        </ul>
-      </section>
-      <section class="card">
-        <div class="card__head"><h2 class="card__title">Trust &amp; Reputation</h2></div>
-        <div class="rep-box">
-          ${rep.enoughHistory ? `
-            <p class="rep-row"><span>Successful lost-item returns</span><strong>${rep.returns}</strong></p>
-            <p class="rep-row"><span>Completed lending transactions</span><strong>${rep.lends}</strong></p>
-            <p class="rep-row"><span>On-time return rate</span><strong>${rep.onTimeRate === null ? "—" : rep.onTimeRate + "%"}</strong></p>
-            <p class="rep-row"><span>Confirmed overdue / violations</span><strong>${rep.overdue}</strong></p>
-            <p class="rep-row"><span>User rating</span><strong>${rep.avg ? stars(rep.avg) + " " + rep.avg : "—"}</strong></p>`
-          : `<p class="tx-empty">Not enough history — no completed returns or lending yet.</p>`}
-        </div>
-      </section>
+    <div class="summary-grid">
+      <a class="summary-tile summary-tile--points" href="rewards.html">
+        <p class="summary-tile__label">Rewards Points</p>
+        <p class="summary-tile__value summary-tile__value--gold">${balance} <span>pts</span></p>
+        <p class="summary-tile__hint">View rewards &amp; history →</p>
+      </a>
+      <a class="summary-tile" href="#" data-goto-tab="activity">
+        <p class="summary-tile__label">My Activity</p>
+        <p class="summary-tile__value">${activityCount}</p>
+        <p class="summary-tile__hint">${activityCount ? "Active items & deadlines →" : "No activity yet — explore campus services →"}</p>
+      </a>
+      <a class="summary-tile" href="#" data-goto-tab="reviews">
+        <p class="summary-tile__label">Trust &amp; Reviews</p>
+        <p class="summary-tile__value">${rep.avg ? "★ " + rep.avg : "—"}</p>
+        <p class="summary-tile__hint">${rep.avg ? rep.reviews.length + " review" + (rep.reviews.length > 1 ? "s" : "") + " →" : "No reviews yet →"}</p>
+      </a>
+      <a class="summary-tile" href="#" data-goto-tab="notifications">
+        <p class="summary-tile__label">Notifications</p>
+        <p class="summary-tile__value">${unread}</p>
+        <p class="summary-tile__hint">${unread ? unread + " unread →" : "All read →"}</p>
+      </a>
+      ${petCard}
     </div>
 
-    ${isOwner ? `
     <section class="card">
-      <div class="card__head">
-        <h2 class="card__title">Personal Activity Timeline</h2>
-        <button class="btn-secondary btn-small" id="edit-profile-btn">Edit Profile</button>
-      </div>
-      <ul class="tx-list" id="timeline"></ul>
+      <div class="card__head"><h2 class="card__title">Recent notifications</h2>
+        <a href="#" data-goto-tab="notifications" class="tx-link">See all</a></div>
+      <ul class="tx-list tx-list--short" id="timeline"></ul>
     </section>
-
-    <section class="card" id="account-privacy">
-      <div class="card__head"><h2 class="card__title">Account &amp; Privacy</h2></div>
-      <div class="appearance-box">
-        <p class="appearance-row"><span class="appearance-label">Email:</span> ${esc(me.email)} <span class="privacy-tag">private</span></p>
-        <p class="appearance-row"><span class="appearance-label">Phone:</span> not collected <span class="privacy-tag">private</span></p>
-        <p class="appearance-row"><span class="appearance-label">Dorm room:</span> not collected <span class="privacy-tag">private</span></p>
-        <p class="appearance-note">Public profiles only show your display name, campus area, badges and reputation summary. Ownership verification evidence is never public.</p>
-        <h3 class="blocked-title">Blocked users</h3>
-        <ul class="blocked-list" id="blocked-list"></ul>
-      </div>
-    </section>
-
-    <section class="card">
-      <div class="card__head"><h2 class="card__title">
-        Notifications <span class="notif-count" id="notif-count"></span></h2>
-        <button class="btn-secondary btn-small" id="mark-all-read">Mark all as read</button>
-      </div>
-      <ul class="tx-list" id="notif-list"></ul>
-    </section>`
-  : ""}
   `;
 
-  if (isOwner) renderOwnerExtras(me);
-  else renderPublicActions(me);
+  // timeline: recent notifications
+  const tl = document.getElementById("timeline");
+  const notifs = ProfileStore.notifications(me.email).slice(0, 5);
+  tl.innerHTML = notifs.map((n) => `
+    <li class="tx tx--earn">
+      <span class="tx__icon">${NOTIF_ICONS[n.type] || "•"}</span>
+      <div class="tx__meta"><p class="tx__desc">${esc(n.text)}</p><p class="tx__date">${new Date(n.date).toLocaleString()}</p></div>
+      ${n.link ? `<a class="tx__amount tx-link" href="${n.link}">Open</a>` : ""}
+    </li>`).join("") || `<li class="tx-empty">No recent activity.</li>`;
+
+  wrap.querySelectorAll("[data-goto-tab]").forEach((a) => {
+    a.addEventListener("click", (e) => {
+      e.preventDefault();
+      showProfileTab(a.dataset.gotoTab);
+    });
+  });
+  document.getElementById("edit-profile-btn").addEventListener("click", () => openEditModal(me, prof));
 }
 
 // Shared notification list markup (used on Overview and Notifications tabs).
@@ -587,66 +727,6 @@ function renderNotifTab() {
   });
 }
 
-function renderOwnerExtras(me) {
-  const prof = ProfileStore.getProfile(me.email);
-  const activity = ProfileStore.activity(me.email);
-
-  // timeline: recent notifications + activity merged, newest first
-  const tl = document.getElementById("timeline");
-  const notifs = ProfileStore.notifications(me.email).slice(0, 5);
-  tl.innerHTML = notifs.map((n) => `
-    <li class="tx tx--earn">
-      <span class="tx__icon">${NOTIF_ICONS[n.type] || "•"}</span>
-      <div class="tx__meta"><p class="tx__desc">${esc(n.text)}</p><p class="tx__date">${new Date(n.date).toLocaleString()}</p></div>
-      ${n.link ? `<a class="tx__amount tx-link" href="${n.link}">Open</a>` : ""}
-    </li>`).join("") || `<li class="tx-empty">No recent activity.</li>`;
-
-  // edit profile
-  document.getElementById("edit-profile-btn").addEventListener("click", () => {
-    openEditModal(me, prof);
-  });
-
-  // blocked list
-  const blocked = ProfileStore.blocked(me.email);
-  const bl = document.getElementById("blocked-list");
-  bl.innerHTML = blocked.length
-    ? blocked.map((e) => `<li class="blocked-row"><span>${esc(e)}</span><button class="btn-secondary btn-small" data-unblock="${esc(e)}">Unblock</button></li>`).join("")
-    : `<li class="tx-empty">No blocked users.</li>`;
-  bl.querySelectorAll("[data-unblock]").forEach((b) => {
-    b.addEventListener("click", () => {
-      ProfileStore.unblock(me.email, b.dataset.unblock);
-      showToast("Unblocked " + b.dataset.unblock);
-      renderAll();
-    });
-  });
-
-  // notifications
-  const list = ProfileStore.notifications(me.email);
-  const unread = ProfileStore.unreadCount(me.email);
-  document.getElementById("notif-count").textContent = unread ? `${unread} unread` : "all read";
-  const nl = document.getElementById("notif-list");
-  nl.innerHTML = notifListHtml(list);
-  wireNotifActions(nl, me);
-  document.getElementById("mark-all-read").addEventListener("click", () => {
-    list.forEach((n) => (n.read = true));
-    ProfileStore.saveNotifications(me.email, list);
-    showToast("All notifications marked as read.");
-    renderAll();
-  });
-}
-
-function renderPublicActions(me) {
-  document.getElementById("public-report-btn").addEventListener("click", () => {
-    ProfileStore.report(Account.current().email, me.email, "Reported from public profile");
-    showToast("User reported (demo — flagged for admin review).");
-  });
-  document.getElementById("public-block-btn").addEventListener("click", () => {
-    ProfileStore.block(Account.current().email, me.email);
-    showToast(me.email + " blocked. New interactions from them will be rejected (demo enforcement).");
-    renderAll();
-  });
-}
-
 /* ---------- My Activity ---------- */
 
 function renderActivity() {
@@ -699,6 +779,24 @@ function renderReviews() {
   const isOwner = !publicViewEmail;
 
   wrap.innerHTML = `
+    ${isOwner ? `
+    <div class="summary-grid summary-grid--narrow">
+      <div class="summary-tile">
+        <p class="summary-tile__label">Successful returns</p>
+        <p class="summary-tile__value">${rep.returns}</p>
+        <p class="summary-tile__hint">Lost items marked Returned</p>
+      </div>
+      <div class="summary-tile">
+        <p class="summary-tile__label">On-time rate</p>
+        <p class="summary-tile__value">${rep.onTimeRate === null ? "—" : rep.onTimeRate + "%"}</p>
+        <p class="summary-tile__hint">Lending &amp; borrowing</p>
+      </div>
+      <div class="summary-tile">
+        <p class="summary-tile__label">Rating</p>
+        <p class="summary-tile__value summary-tile__value--gold">${rep.avg ? rep.avg : "—"}</p>
+        <p class="summary-tile__hint">${rep.reviews.length} review${rep.reviews.length === 1 ? "" : "s"}</p>
+      </div>
+    </div>` : ""}
     <section class="card">
       <div class="card__head"><h2 class="card__title">Ratings &amp; Reviews</h2></div>
       <ul class="tx-list">
@@ -791,9 +889,12 @@ function openEditModal(me, prof) {
 /* ---------- Tabs ---------- */
 
 function initProfileTabs() {
-  document.querySelectorAll(".rewards-tab").forEach((tab) => {
+  document.querySelectorAll("#profile-tabs .rewards-tab[data-view]").forEach((tab) => {
     tab.addEventListener("click", () => showProfileTab(tab.dataset.view));
   });
+  // deep links like profile.html#notifications
+  const hash = (location.hash || "").replace("#", "");
+  if (hash && document.getElementById("pview-" + hash)) showProfileTab(hash);
   // ?user=email opens a limited public profile
   const params = new URLSearchParams(location.search);
   publicViewEmail = params.get("user");
@@ -801,7 +902,8 @@ function initProfileTabs() {
 }
 
 function showProfileTab(name) {
-  document.querySelectorAll(".rewards-tab").forEach((t) => t.classList.toggle("is-active", t.dataset.view === name));
+  document.querySelectorAll("#profile-tabs .rewards-tab[data-view]").forEach((t) =>
+    t.classList.toggle("is-active", t.dataset.view === name));
   document.querySelectorAll(".view").forEach((v) => v.classList.toggle("is-active", v.id === "pview-" + name));
   history.replaceState(null, "", "#" + name);
   renderAll();
@@ -809,11 +911,30 @@ function showProfileTab(name) {
 
 function renderAll() {
   try {
+    const me = Account.current();
+    // Signed out: hide the personal tabs & dashboard, show the auth card.
+    // My Pet stays visible so visitors can preview the feature.
+    const tabsNav = document.getElementById("profile-tabs");
+    tabsNav.hidden = !me;
+    tabsNav.classList.toggle("is-signed-out", !me);
+    document.getElementById("profile-signed-in").hidden = !me;
+    document.getElementById("auth-section").hidden = !!me;
+    document.getElementById("profile-subtitle").textContent = me
+      ? "Your campus account, activity, reputation and notifications."
+      : "Sign in with your university email to access your campus profile.";
+    if (!me) { window.__authMode = "signin"; }
+
     renderAuth();
     renderOverview();
     renderActivity();
     renderReviews();
     renderNotifTab();
+    if (me) {
+      const eb = document.getElementById("account-edit-btn");
+      const lb = document.getElementById("account-logout-btn");
+      if (eb) eb.onclick = () => openEditModal(me, ProfileStore.getProfile(me.email));
+      if (lb) lb.onclick = () => { Account.logout(); showToast("Logged out."); window.__authMode = "signin"; renderAll(); };
+    }
   } catch (ex) {
     const d = document.createElement("div");
     d.id = "js-error";
@@ -845,4 +966,3 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   renderAll();
 });
-

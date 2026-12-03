@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>sape punya</title>
-  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/styles.css?v=40">
 </head>
 <body>
   <div id="site-header"></div>
@@ -18,6 +18,18 @@
     </div>
   </main>
 
-  <script src="js/main.js?v=12"></script>
+  <script>
+    // Invite link landing: ?ref=CODE → stash the code, send the visitor to
+    // registration on the Profile page with the code prefilled.
+    (function () {
+      const ref = new URLSearchParams(location.search).get("ref");
+      if (ref) {
+        sessionStorage.setItem("sape_ref_code", ref.toUpperCase());
+        location.replace("profile.html");
+      }
+    })();
+  </script>
+
+  <script src="js/main.js?v=40"></script>
 </body>
 </html>
