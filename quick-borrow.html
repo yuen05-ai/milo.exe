@@ -871,7 +871,16 @@
         aiMatches.hidden = true;
         document.getElementById("search-input").value = "";
         BorrowModule.keyword = "";
+        lastCriteria = null;
+        // restore the browse grid to its pre-Smart-Search state: revert keyword,
+        // subcategory selection and location that a previous Apply may have set
+        BorrowModule.selectedSubs = new Set();
+        BorrowModule.locationFilter = "";
+        const loc = document.getElementById("filter-location");
+        if (loc) loc.value = "";
+        BorrowModule.renderSubPanel();
         BorrowModule.renderGrid();
+        document.getElementById("browse")?.scrollIntoView({ behavior: "smooth" });
       });
       document.getElementById("ai-apply")?.addEventListener("click", () => {
         if (!lastCriteria) return;
