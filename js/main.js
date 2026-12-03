@@ -21,12 +21,438 @@
  */
 
 const NAV_LINKS = [
-  { label: "Home", file: "index.html" },
-  { label: "Lost & Found", file: "lost-found.html" },
-  { label: "Smart Borrowing", file: "quick-borrow.html" },
-  { label: "Rewards", file: "rewards.html" },
+  { key: "nav_home", file: "index.html" },
+  { key: "nav_lostfound", file: "lost-found.html" },
+  { key: "nav_quickborrow", file: "quick-borrow.html" },
+  { key: "nav_rewards", file: "rewards.html" },
   // "Profile" intentionally not in the nav — the blue avatar icon links there.
 ];
+
+/* ---------- i18n: English / Bahasa Melayu / Mandarin ----------
+ * Language persists in localStorage ("sape_punya_lang"). Elements with a
+ * data-i18n key are translated by applyLanguage(); page JS can call t(key). */
+const I18N = {
+  en: {
+    nav_home: "Home",
+    nav_lostfound: "Lost & Found",
+    nav_quickborrow: "Smart Borrowing",
+    nav_rewards: "Rewards",
+    daily_login_title: "Daily Login",
+    checkin_title: "Daily Check-in",
+    checkin_desc: "Claim 5 points every day.",
+    checkin_btn: "Claim +5 Points",
+    checkin_claimed: "Claimed today",
+    spin_title: "Spin Wheel",
+    spin_desc: "One free spin per day.",
+    spin_btn: "Spin Now",
+    spin_done: "Come back tomorrow",
+    scratch_title: "Scratch Card",
+    scratch_desc: "One free card per day.",
+    scratch_btn: "Scratch Now",
+    scratch_already: "Already scratched",
+    scratch_reveal: "Reveal reward",
+    invite_btn: "👋 Invite Friends — Earn 80 points each",
+    pts: "pts",
+    // rewards page
+    page_title: "Rewards and History",
+    page_subtitle: "Earn points by helping other students, then redeem them for campus rewards.",
+    tab_overview: "Overview",
+    tab_checkin: "Daily Check-in",
+    tab_invite: "Invite Friends",
+    tab_store: "Voucher Store",
+    tab_myrewards: "My Rewards",
+    tab_history: "Points History",
+    balance_label: "Points Balance",
+    total_earned: "Total earned",
+    total_redeemed: "Total redeemed",
+    recent_activity: "Recent Activity",
+    newest_first: "Newest first",
+    points_by_source: "Points by Source",
+    achievement_progress: "Achievement Progress",
+    qa_checkin: "📅 Daily Check-in",
+    qa_redeem: "🎁 Redeem Rewards",
+    claim_today: "Claim Today's Points",
+    this_week: "This Week",
+    past_checkins: "Past Check-ins",
+    week_mon: "Mon", week_tue: "Tue", week_wed: "Wed", week_thu: "Thu",
+    week_fri: "Fri", week_sat: "Sat", week_sun: "Sun",
+    your_invite: "Your Invite Link",
+    code_label: "Code:",
+    copy_link: "Copy link",
+    copy_code: "Copy code",
+    referral_claimable: "Claimable Rewards",
+    referral_pending: "Pending Referrals",
+    referral_history: "Referral History",
+    filter_all: "All",
+    filter_unused: "Unused",
+    filter_pending: "Pending Collection",
+    filter_collected: "Collected",
+    filter_used: "Used",
+    filter_expired: "Expired",
+    history_search_ph: "Search points history — e.g. check-in, spin, voucher, +5…",
+    th_datetime: "Date & Time",
+    th_source: "Reward Source",
+    th_points: "Points",
+    th_balance: "Balance",
+    no_match: "No transactions match",
+    redeem_modal_title: "Confirm Redemption",
+    redeem_cancel: "Cancel",
+    redeem_confirm: "Confirm",
+    your_balance: "Your balance:",
+    after_redemption: "after redemption:",
+    invite_friends_title: "Invite Friends",
+    invite_earn: "Earn 80 points each",
+    invite_code_label: "Your personal referral code",
+    invite_hint: "Share it with classmates — you both get +80 points when they register and verify.",
+    invite_copy: "📋 Copy Code & Link",
+    invite_wa: "💬 Share via WhatsApp",
+    invite_copied: "Invite link and code copied.",
+    invite_close: "Close",
+    src_registration: "Registration bonus",
+    src_checkin: "Daily check-ins",
+    src_streak: "Check-in milestones",
+    src_referral: "Referrals",
+    src_lostfound: "Lost & Found returns",
+    src_lending: "Lending items",
+    src_borrowreturn: "On-time borrowed returns",
+    src_achievement: "Special achievements",
+    src_legacyspin: "Legacy: Lucky Spin",
+    src_legacyscratch: "Legacy: Scratch Card",
+    src_other: "Other",
+    reason_checkin: "Daily check-in",
+    reason_streak: "day check-in streak milestone",
+    reason_redeem: "Redeemed reward",
+    reason_refjoined: "Referral joined: welcome bonus",
+    reason_invite: "Invite Friends: earned points for referring a friend",
+    reason_spin: "Daily Spin Wheel",
+    reason_scratch: "Daily Scratch Card",
+    reason_feed: "Fed {name}",
+    reason_clean: "Cleaned {name}",
+    reason_play: "Played with {name}",
+    ci_already: "Already claimed today.",
+    ci_notyet: "You haven't claimed today's +5 pts.",
+    ci_next: "Next claim available in",
+    ci_myt: "Malaysia time",
+    ci_streak: "Current streak",
+    ci_milestone: "Every 7 consecutive days earns +{pts} pts. Next milestone in {days} day(s).",
+    store_out: "Out of stock",
+    store_redeem: "Redeem",
+    store_need: "Need",
+    lf_eyebrow: "Module 1 · AI Smart Lost & Found · UUM",
+    lf_title: "Lost & Found",
+    lf_subtitle: "Report lost items, post found items, and let the demo AI matcher connect the two.",
+    lf_tab_overview: "Overview",
+    lf_tab_browse: "Browse Items",
+    lf_tab_reportlost: "Report Lost",
+    lf_tab_reportfound: "Report Found",
+    lf_tab_matches: "AI Matches",
+    lf_tab_myreports: "My Reports",
+    lf_tab_claims: "Claim Requests",
+    lf_qa_lost: "🔎 Report Lost Item",
+    lf_qa_found: "📦 Report Found Item",
+    lf_qa_matches: "🤖 View AI Matches",
+    lf_recent_lost: "Recently reported lost items",
+    lf_recent_found: "Recently reported found items",
+    lf_matches_rec: "Recommended AI matches",
+    lf_heatmap: "Campus lost item heatmap",
+    lf_heatmap_note: "Colour intensity = how frequently items are reported lost in that area (demonstration data).",
+    lf_demo_logic: "demo logic",
+    lf_demo_data: "demo data",
+  },
+  bm: {
+    nav_home: "Utama",
+    nav_lostfound: "Hilang & Dijumpai",
+    nav_quickborrow: "Pinjam Pantas",
+    nav_rewards: "Ganjaran",
+    daily_login_title: "Log Masuk Harian",
+    checkin_title: "Daftar Harian",
+    checkin_desc: "Tuntut 5 mata setiap hari.",
+    checkin_btn: "Tuntut +5 Mata",
+    checkin_claimed: "Telah dituntut hari ini",
+    spin_title: "Roda Putaran",
+    spin_desc: "Satu putaran percuma sehari.",
+    spin_btn: "Putar Sekarang",
+    spin_done: "Jumpa esok",
+    scratch_title: "Kad Gosok",
+    scratch_desc: "Satu kad percuma sehari.",
+    scratch_btn: "Gosok Sekarang",
+    scratch_already: "Telah digosok",
+    scratch_reveal: "Buka hadiah",
+    invite_btn: "👋 Jemput Rakan — Dapatkan 80 mata setiap seorang",
+    pts: "mata",
+    page_title: "Ganjaran & Sejarah",
+    page_subtitle: "Dapatkan mata dengan membantu pelajar lain, kemudian tebus untuk ganjaran kampus.",
+    tab_overview: "Ringkasan",
+    tab_checkin: "Daftar Harian",
+    tab_invite: "Jemput Rakan",
+    tab_store: "Kedai Baucar",
+    tab_myrewards: "Ganjaran Saya",
+    tab_history: "Sejarah Mata",
+    balance_label: "Baki Mata",
+    total_earned: "Jumlah diperoleh",
+    total_redeemed: "Jumlah ditebus",
+    recent_activity: "Aktiviti Terkini",
+    newest_first: "Terbaharu dahulu",
+    points_by_source: "Mata mengikut Sumber",
+    achievement_progress: "Kemajuan Pencapaian",
+    qa_checkin: "📅 Daftar Harian",
+    qa_redeem: "🎁 Tebus Ganjaran",
+    claim_today: "Tuntut Mata Hari Ini",
+    this_week: "Minggu Ini",
+    past_checkins: "Daftar Harian Lampau",
+    week_mon: "Isn", week_tue: "Sel", week_wed: "Rab", week_thu: "Kha",
+    week_fri: "Jum", week_sat: "Sab", week_sun: "Ahd",
+    your_invite: "Pautan Jemputan Anda",
+    code_label: "Kod:",
+    copy_link: "Salin pautan",
+    copy_code: "Salin kod",
+    referral_claimable: "Ganjaran Boleh Dituntut",
+    referral_pending: "Rujukan Menunggu",
+    referral_history: "Sejarah Rujukan",
+    filter_all: "Semua",
+    filter_unused: "Belum diguna",
+    filter_pending: "Menunggu Kutipan",
+    filter_collected: "Telah dikutip",
+    filter_used: "Telah diguna",
+    filter_expired: "Tamat tempoh",
+    history_search_ph: "Cari sejarah mata — cth. daftar, putaran, baucar, +5…",
+    th_datetime: "Tarikh & Masa",
+    th_source: "Sumber Ganjaran",
+    th_points: "Mata",
+    th_balance: "Baki",
+    no_match: "Tiada transaksi sepadan",
+    redeem_modal_title: "Sahkan Penebusan",
+    redeem_cancel: "Batal",
+    redeem_confirm: "Sahkan",
+    your_balance: "Baki anda:",
+    after_redemption: "selepas penebusan:",
+    invite_friends_title: "Jemput Rakan",
+    invite_earn: "Dapatkan 80 mata setiap seorang",
+    invite_code_label: "Kod rujukan peribadi anda",
+    invite_hint: "Kongsi dengan rakan sekelas — anda berdua dapat +80 mata apabila mereka mendaftar dan mengesahkan.",
+    invite_copy: "📋 Salin Kod & Pautan",
+    invite_wa: "💬 Kongsi melalui WhatsApp",
+    invite_copied: "Pautan dan kod jemputan disalin.",
+    invite_close: "Tutup",
+    src_registration: "Bonus pendaftaran",
+    src_checkin: "Daftar harian",
+    src_streak: "Pencapaian daftar harian",
+    src_referral: "Rujukan",
+    src_lostfound: "Pulangan barang hilang",
+    src_lending: "Pinjaman barang",
+    src_borrowreturn: "Pulangan pinjaman tepat masa",
+    src_achievement: "Pencapaian khas",
+    src_legacyspin: "Legasi: Roda Bertuah",
+    src_legacyscratch: "Legasi: Kad Gosok",
+    src_other: "Lain-lain",
+    reason_checkin: "Daftar harian",
+    reason_streak: "hari streak daftar harian",
+    reason_redeem: "Tebus ganjaran",
+    reason_refjoined: "Rujukan menyertai: bonus selamat datang",
+    reason_invite: "Jemput Rakan: mata untuk merujuk rakan",
+    reason_spin: "Roda Harian",
+    reason_scratch: "Kad Gosok Harian",
+    reason_feed: "{name} telah diberi makan",
+    reason_clean: "{name} telah dibersihkan",
+    reason_play: "Bermain dengan {name}",
+    ci_already: "Telah dituntut hari ini.",
+    ci_notyet: "Anda belum menuntut +5 mata hari ini.",
+    ci_next: "Tuntutan seterusnya dalam",
+    ci_myt: "waktu Malaysia",
+    ci_streak: "Streak semasa",
+    ci_milestone: "Setiap 7 hari berturut-turut memberi +{pts} mata. Pencapaian seterusnya dalam {days} hari.",
+    store_out: "Kehabisan stok",
+    store_redeem: "Tebus",
+    store_need: "Perlu",
+    lf_eyebrow: "Modul 1 · Hilang & Dijumpai Pintar AI · UUM",
+    lf_title: "Hilang & Dijumpai",
+    lf_subtitle: "Laporkan barang hilang, umumkan barang dijumpai, dan biarkan pemadan AI demo menghubungkan kedua-duanya.",
+    lf_tab_overview: "Ringkasan",
+    lf_tab_browse: "Layari Barang",
+    lf_tab_reportlost: "Lapor Hilang",
+    lf_tab_reportfound: "Lapor Dijumpai",
+    lf_tab_matches: "Padanan AI",
+    lf_tab_myreports: "Laporan Saya",
+    lf_tab_claims: "Permintaan Tuntutan",
+    lf_qa_lost: "🔎 Lapor Barang Hilang",
+    lf_qa_found: "📦 Lapor Barang Dijumpai",
+    lf_qa_matches: "🤖 Lihat Padanan AI",
+    lf_recent_lost: "Barang hilang yang baru dilaporkan",
+    lf_recent_found: "Barang dijumpai yang baru dilaporkan",
+    lf_matches_rec: "Padanan AI disyorkan",
+    lf_heatmap: "Peta haba barang hilang kampus",
+    lf_heatmap_note: "Keamatan warna = kekerapan barang dilaporkan hilang di kawasan tersebut (data demonstrasi).",
+    lf_demo_logic: "logik demo",
+    lf_demo_data: "data demo",
+  },
+  zh: {
+    nav_home: "首页",
+    nav_lostfound: "失物招领",
+    nav_quickborrow: "快速借用",
+    nav_rewards: "奖励",
+    daily_login_title: "每日登录",
+    checkin_title: "每日签到",
+    checkin_desc: "每天领取 5 积分。",
+    checkin_btn: "领取 +5 积分",
+    checkin_claimed: "今日已领取",
+    spin_title: "幸运转盘",
+    spin_desc: "每天一次免费机会。",
+    spin_btn: "立即旋转",
+    spin_done: "明天再来",
+    scratch_title: "刮刮卡",
+    scratch_desc: "每天一张免费刮刮卡。",
+    scratch_btn: "立即刮卡",
+    scratch_already: "已刮开",
+    scratch_reveal: "揭晓奖励",
+    invite_btn: "👋 邀请好友 — 各得 80 积分",
+    pts: "积分",
+    page_title: "奖励与历史",
+    page_subtitle: "帮助同学赚取积分，兑换校园奖励。",
+    tab_overview: "总览",
+    tab_checkin: "每日签到",
+    tab_invite: "邀请好友",
+    tab_store: "兑换商城",
+    tab_myrewards: "我的奖励",
+    tab_history: "积分历史",
+    balance_label: "积分余额",
+    total_earned: "累计获得",
+    total_redeemed: "累计兑换",
+    recent_activity: "最近活动",
+    newest_first: "最新在前",
+    points_by_source: "积分来源",
+    achievement_progress: "成就进度",
+    qa_checkin: "📅 每日签到",
+    qa_redeem: "🎁 兑换奖励",
+    claim_today: "领取今日积分",
+    this_week: "本周",
+    past_checkins: "历史签到",
+    week_mon: "一", week_tue: "二", week_wed: "三", week_thu: "四",
+    week_fri: "五", week_sat: "六", week_sun: "日",
+    your_invite: "你的邀请链接",
+    code_label: "代码：",
+    copy_link: "复制链接",
+    copy_code: "复制代码",
+    referral_claimable: "可领取奖励",
+    referral_pending: "等待中的推荐",
+    referral_history: "推荐历史",
+    filter_all: "全部",
+    filter_unused: "未使用",
+    filter_pending: "待领取",
+    filter_collected: "已领取",
+    filter_used: "已使用",
+    filter_expired: "已过期",
+    history_search_ph: "搜索积分历史 — 例如：签到、转盘、优惠券、+5…",
+    th_datetime: "日期和时间",
+    th_source: "奖励来源",
+    th_points: "积分",
+    th_balance: "余额",
+    no_match: "没有匹配的交易",
+    redeem_modal_title: "确认兑换",
+    redeem_cancel: "取消",
+    redeem_confirm: "确认",
+    your_balance: "你的余额：",
+    after_redemption: "兑换后：",
+    invite_friends_title: "邀请好友",
+    invite_earn: "各得 80 积分",
+    invite_code_label: "你的专属推荐代码",
+    invite_hint: "分享给同学 — 他们注册并验证后，你们各得 +80 积分。",
+    invite_copy: "📋 复制代码和链接",
+    invite_wa: "💬 通过 WhatsApp 分享",
+    invite_copied: "邀请链接和代码已复制。",
+    invite_close: "关闭",
+    src_registration: "注册奖励",
+    src_checkin: "每日签到",
+    src_streak: "连续签到成就",
+    src_referral: "好友推荐",
+    src_lostfound: "失物归还",
+    src_lending: "出借物品",
+    src_borrowreturn: "按时归还借用",
+    src_achievement: "特别成就",
+    src_legacyspin: "旧版：幸运转盘",
+    src_legacyscratch: "旧版：刮刮卡",
+    src_other: "其他",
+    reason_checkin: "每日签到",
+    reason_streak: "天连续签到成就",
+    reason_redeem: "兑换奖励",
+    reason_refjoined: "好友加入：欢迎奖励",
+    reason_invite: "邀请好友：获得推荐积分",
+    reason_spin: "每日幸运转盘",
+    reason_scratch: "每日刮刮卡",
+    reason_feed: "已喂 {name}",
+    reason_clean: "已帮 {name} 清洁",
+    reason_play: "和 {name} 玩耍",
+    ci_already: "今天已领取。",
+    ci_notyet: "你今天还没有领取 +5 积分。",
+    ci_next: "下次可领取时间：",
+    ci_myt: "马来西亚时间",
+    ci_streak: "当前连续天数",
+    ci_milestone: "每连续 7 天可获得 +{pts} 积分。距下一成就还有 {days} 天。",
+    store_out: "已售完",
+    store_redeem: "兑换",
+    store_need: "还差",
+    lf_eyebrow: "模块 1 · AI 智能失物招领 · UUM",
+    lf_title: "失物招领",
+    lf_subtitle: "报告失物、发布拾获物品，让 AI 演示匹配器为两者配对。",
+    lf_tab_overview: "总览",
+    lf_tab_browse: "浏览物品",
+    lf_tab_reportlost: "报告失物",
+    lf_tab_reportfound: "报告拾获",
+    lf_tab_matches: "AI 匹配",
+    lf_tab_myreports: "我的报告",
+    lf_tab_claims: "认领请求",
+    lf_qa_lost: "🔎 报告失物",
+    lf_qa_found: "📦 报告拾获物品",
+    lf_qa_matches: "🤖 查看 AI 匹配",
+    lf_recent_lost: "最近报告的失物",
+    lf_recent_found: "最近报告的拾获物品",
+    lf_matches_rec: "推荐的 AI 匹配",
+    lf_heatmap: "校园失物热力图",
+    lf_heatmap_note: "颜色深浅 = 该区域失物报告的频率（演示数据）。",
+    lf_demo_logic: "演示逻辑",
+    lf_demo_data: "演示数据",
+  },
+};
+
+const LANG_KEY = "sape_punya_lang";
+const LANGS = [
+  { code: "en", label: "EN", name: "English" },
+  { code: "bm", label: "BM", name: "Bahasa Melayu" },
+  { code: "zh", label: "中文", name: "Mandarin" },
+];
+
+function getLang() {
+  const v = localStorage.getItem(LANG_KEY);
+  return I18N[v] ? v : "en";
+}
+
+function t(key) {
+  return I18N[getLang()][key] ?? I18N.en[key] ?? key;
+}
+
+function setLang(lang) {
+  if (!I18N[lang]) return;
+  localStorage.setItem(LANG_KEY, lang);
+  applyLanguage();
+  // re-render dynamic content so generated strings (history suffixes, buttons,
+  // notes) switch immediately too; renderAll is defined later on this page.
+  if (typeof renderAll === "function") renderAll();
+}
+
+function applyLanguage() {
+  const lang = getLang();
+  document.documentElement.lang = { en: "en", bm: "ms", zh: "zh" }[lang] || "en";
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    el.textContent = t(el.dataset.i18n);
+  });
+  document.querySelectorAll("[data-i18n-ph]").forEach((el) => {
+    el.placeholder = t(el.dataset.i18nPh);
+  });
+  document.querySelectorAll("[data-lang-btn]").forEach((b) => {
+    b.classList.toggle("is-active", b.dataset.langBtn === lang);
+    b.setAttribute("aria-pressed", String(b.dataset.langBtn === lang));
+  });
+  document.dispatchEvent(new CustomEvent("lang:changed"));
+}
 
 /* ---------- Points ledger (localStorage, shared across pages) ---------- */
 
@@ -258,7 +684,7 @@ function msUntilNextKlMidnight() {
 }
 
 function fmtCountdown(ms) {
-  if (ms <= 0) return "ready";
+  if (ms <= 0) return "0m";
   const h = Math.floor(ms / 3600e3);
   const m = Math.floor((ms % 3600e3) / 60e3);
   return h > 0 ? `${h}h ${m}m` : `${m}m`;
@@ -274,8 +700,12 @@ function buildHeader() {
 
   const nav = NAV_LINKS.map(
     (l) =>
-      `<a href="${l.file}" class="${l.file === current ? "is-active" : ""}">${l.label}</a>`
+      `<a href="${l.file}" class="${l.file === current ? "is-active" : ""}" data-i18n="${l.key}">${t(l.key)}</a>`
   ).join("");
+
+  const langButtons = LANGS.map((l) =>
+    `<button class="lang-btn ${getLang() === l.code ? "is-active" : ""}" data-lang-btn="${l.code}"
+       aria-pressed="${getLang() === l.code}" title="${l.name}">${l.label}</button>`).join("");
 
   host.innerHTML = `
     <header class="site-header">
@@ -289,13 +719,16 @@ function buildHeader() {
         </button>
         <nav class="main-nav">${nav}</nav>
         <div class="header-right">
+        <div class="lang-switch" role="group" aria-label="Language / Bahasa / 语言">
+          ${langButtons}
+        </div>
         <button class="theme-toggle" aria-label="Toggle light and dark mode" title="Light / Dark mode">
           <span class="theme-toggle__icon">${getTheme() === "dark" ? "🌙" : "☀️"}</span>
         </button>
           <a class="points-pill" href="rewards.html" title="View your reward points">
             <span class="points-pill__coin">★</span>
             <span class="points-pill__value" data-points-value>0</span>
-            <span>pts</span>
+            <span data-i18n="pts">${t("pts")}</span>
           </a>
           <a class="notif-bell" href="profile.html#notifications" aria-label="Notifications" title="Notifications">
             <span class="notif-bell__icon">🔔</span>
@@ -319,6 +752,12 @@ function buildHeader() {
   host.querySelector(".theme-toggle").addEventListener("click", () => {
     setTheme(getTheme() === "dark" ? "light" : "dark");
   });
+
+  host.querySelectorAll("[data-lang-btn]").forEach((b) => {
+    b.addEventListener("click", () => setLang(b.dataset.langBtn));
+  });
+
+  applyLanguage();
 
   renderPoints();
   renderNotifBadge();
@@ -537,17 +976,17 @@ function renderOverview() {
 
   const bySource = Store.earnedBySource(data);
   const labels = {
-    registration: "Registration bonus",
-    checkin: "Daily check-ins",
-    streak: "Check-in milestones",
-    referral: "Referrals",
-    lostfound: "Lost & Found returns",
-    lending: "Lending items",
-    borrowreturn: "On-time borrowed returns",
-    achievement: "Special achievements",
-    "legacy-spin": "Legacy: Lucky Spin",
-    "legacy-scratch": "Legacy: Scratch Card",
-    other: "Other",
+    registration: t("src_registration"),
+    checkin: t("src_checkin"),
+    streak: t("src_streak"),
+    referral: t("src_referral"),
+    lostfound: t("src_lostfound"),
+    lending: t("src_lending"),
+    borrowreturn: t("src_borrowreturn"),
+    achievement: t("src_achievement"),
+    "legacy-spin": t("src_legacyspin"),
+    "legacy-scratch": t("src_legacyscratch"),
+    other: t("src_other"),
   };
   document.getElementById("overview-sources").innerHTML = Object.entries(labels)
     .map(([k, label]) => `
@@ -619,10 +1058,10 @@ function renderCheckin() {
 
   const today = malaysiaToday();
   const claimed = data.checkins.includes(today);
-  status.textContent = claimed ? "✅ Already claimed today." : "You haven't claimed today's +5 pts.";
+  status.textContent = claimed ? "✅ " + t("ci_already") : t("ci_notyet");
   btn.disabled = claimed;
   document.getElementById("checkin-next").textContent =
-    "Next claim available in " + fmtCountdown(msUntilNextKlMidnight()) + " (Malaysia time).";
+    t("ci_next") + " " + fmtCountdown(msUntilNextKlMidnight()) + " (" + t("ci_myt") + ").";
 
   // weekly calendar (Mon–Sun of current KL week)
   const nowKl = new Date(Date.now() + 8 * 3600e3);
@@ -635,7 +1074,7 @@ function renderCheckin() {
       const isToday = d === today;
       return `
         <div class="week-day ${done ? "is-done" : ""} ${isToday ? "is-today" : ""}">
-          <span class="week-day__label">${["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][i]}</span>
+          <span class="week-day__label">${[t("week_mon"), t("week_tue"), t("week_wed"), t("week_thu"), t("week_fri"), t("week_sat"), t("week_sun")][i]}</span>
           <span class="week-day__dot">${done ? "✓" : ""}</span>
         </div>`;
     })
@@ -643,10 +1082,9 @@ function renderCheckin() {
 
   const streak = currentStreak(data);
   const nextMilestone = [7, 14, 21].find((m) => m > streak) || 28;
-  document.getElementById("checkin-streak").textContent = `🔥 Current streak: ${streak} day${streak === 1 ? "" : "s"}`;
+  document.getElementById("checkin-streak").textContent = `🔥 ${t("ci_streak")}: ${streak}`;
   document.getElementById("checkin-milestone").textContent =
-    `Every 7 consecutive days earns +${Store.RULES.STREAK_MILESTONE} pts. Next milestone in ${nextMilestone - streak} day(s).` +
-    (nextMilestone - streak === 0 ? "" : "");
+    t("ci_milestone").replace("{pts}", Store.RULES.STREAK_MILESTONE).replace("{days}", nextMilestone - streak);
 
   document.getElementById("checkin-history").innerHTML = [...data.checkins]
     .sort()
@@ -654,8 +1092,8 @@ function renderCheckin() {
     .map((d) => `
       <li class="tx tx--earn">
         <span class="tx__icon">📅</span>
-        <div class="tx__meta"><p class="tx__desc">Daily check-in</p><p class="tx__date">${d} (Malaysia)</p></div>
-        <span class="tx__amount">+${Store.RULES.CHECKIN} pts</span>
+        <div class="tx__meta"><p class="tx__desc">${t("reason_checkin")}</p><p class="tx__date">${d} (${t("ci_myt")})</p></div>
+        <span class="tx__amount">+${Store.RULES.CHECKIN} ${t("pts")}</span>
       </li>`)
     .join("") || `<li class="tx-empty">No check-ins yet.</li>`;
 }
@@ -671,13 +1109,13 @@ function claimCheckin() {
   Store.save(data);
 
   const streak = currentStreak(data);
-  Store.addTransaction(Store.RULES.CHECKIN, "Daily check-in", "checkin");
+  Store.addTransaction(Store.RULES.CHECKIN, `${t("reason_checkin")}`, "checkin");
 
   // Seven-day milestone: awarded once per completed streak length.
   if (streak > 0 && streak % 7 === 0 && !data.milestonesClaimed.includes(streak)) {
     data.milestonesClaimed.push(streak);
     Store.save(data);
-    Store.addTransaction(Store.RULES.STREAK_MILESTONE, `${streak}-day check-in streak milestone`, "streak");
+    Store.addTransaction(Store.RULES.STREAK_MILESTONE, `${streak} ${t("reason_streak")}`, "streak");
     showToast(`📅 +${Store.RULES.CHECKIN} pts! 🏆 ${streak}-day streak milestone +${Store.RULES.STREAK_MILESTONE} pts!`);
   } else {
     showToast(`📅 Check-in claimed: +${Store.RULES.CHECKIN} points!`);
@@ -786,10 +1224,10 @@ function renderStore() {
     const affordable = balance >= v.cost;
     const expired = malaysiaToday() > voucherExpiryIso(v);
     const btn = out || expired
-      ? `<button class="voucher__redeem" disabled>${expired ? "Expired" : "Out of stock"}</button>`
+      ? `<button class="voucher__redeem" disabled>${expired ? t("filter_expired") : t("store_out")}</button>`
       : affordable
-        ? `<button class="voucher__redeem" data-voucher="${v.id}">Redeem · ${v.cost} pts</button>`
-        : `<button class="voucher__redeem" disabled>Need ${v.cost - balance} more pts</button>`;
+        ? `<button class="voucher__redeem" data-voucher="${v.id}">${t("store_redeem")} · ${v.cost} ${t("pts")}</button>`
+        : `<button class="voucher__redeem" disabled>${t("store_need")} ${v.cost - balance} ${t("pts")}</button>`;
     return `
       <article class="voucher-card">
         <div class="voucher-card__photo-wrap">
@@ -833,10 +1271,10 @@ function openRedeemModal(voucherId) {
   pendingRedeem = v.id;
 
   document.getElementById("redeem-modal-body").innerHTML = `
-    <p><strong>${v.name}</strong> — ${v.cost} points</p>
+    <p><strong>${v.name}</strong> — ${v.cost} ${t("pts")}</p>
     <p>${v.desc}</p>
     <p>${v.valid}${v.pickup ? ` · 📍 Pickup: ${v.pickup}` : ""}</p>
-    <p class="modal__balance">Your balance: <strong>${balance} pts</strong> → after redemption: <strong>${balance - v.cost} pts</strong></p>
+    <p class="modal__balance">${t("your_balance")} <strong>${balance} ${t("pts")}</strong> → ${t("after_redemption")} <strong>${balance - v.cost} ${t("pts")}</strong></p>
     <p class="modal__terms">${v.terms}</p>
   `;
   const confirmBtn = document.getElementById("redeem-confirm");
@@ -872,7 +1310,7 @@ function confirmRedeem() {
   // Deduct points, reduce stock, create the redeemed reward atomically.
   const code = "MILO-" + v.id.toUpperCase().replace(/[^A-Z0-9]/g, "") + "-" + Date.now().toString(36).toUpperCase().slice(-6);
   const expiry = voucherExpiryIso(v);
-  Store.addTransaction(-v.cost, "Redeemed reward: " + v.name, "redeem");
+  Store.addTransaction(-v.cost, `${t("reason_redeem")}: ${v.name}`, "redeem");
 
   const d = Store.load();
   d.voucherStock[v.id] = stock - 1;
@@ -915,7 +1353,7 @@ function renderMyRewards() {
 
   list.innerHTML = visible.map((r) => {
     const s = rewardStatus(r);
-    const badge = { unused: "Unused", pending: "Pending Collection", collected: "Collected", used: "Used", expired: "Expired" }[s];
+    const badge = { unused: t("filter_unused"), pending: t("filter_pending"), collected: t("filter_collected"), used: t("filter_used"), expired: t("filter_expired") }[s];
     return `
       <article class="voucher-card reward-card reward-card--${s}">
         <div class="reward-card__head">
@@ -988,24 +1426,24 @@ function renderHistory() {
         <td class="num ${t.points >= 0 ? "is-earn" : "is-spend"}">${t.points >= 0 ? "+" : "−"}${Math.abs(t.points)}</td>
         <td class="num">${t.balanceAfter ?? "—"}</td>
       </tr>`)
-    .join("") || `<tr><td colspan="4" class="tx-empty">No transactions match “${esc(historySearchText)}”.</td></tr>`;
+    .join("") || `<tr><td colspan="4" class="tx-empty">${t("no_match")} “${esc(historySearchText)}”</td></tr>`;
 }
 
 function sourceLabel(src) {
   const labels = {
-    registration: "Registration",
-    checkin: "Check-in",
-    streak: "Streak milestone",
-    referral: "Referral",
-    lostfound: "Lost & Found",
-    lending: "Lending",
-    borrowreturn: "Borrowed return",
-    achievement: "Achievement",
-    redeem: "Redemption",
-    adjustment: "Adjustment",
-    "legacy-spin": "Legacy game",
-    "legacy-scratch": "Legacy game",
-    other: "Other",
+    registration: t("src_registration"),
+    checkin: t("src_checkin"),
+    streak: t("src_streak"),
+    referral: t("src_referral"),
+    lostfound: t("src_lostfound"),
+    lending: t("src_lending"),
+    borrowreturn: t("src_borrowreturn"),
+    achievement: t("src_achievement"),
+    redeem: t("tab_store"),
+    adjustment: t("src_other"),
+    "legacy-spin": t("src_legacyspin"),
+    "legacy-scratch": t("src_legacyscratch"),
+    other: t("src_other"),
   };
   return labels[src] ? " · " + labels[src] : "";
 }
@@ -1013,6 +1451,7 @@ function sourceLabel(src) {
 /* ---------- Master render ---------- */
 
 function renderAll() {
+  applyLanguage();
   renderBalance();
   renderPoints();
   renderDailyLogin();
@@ -1118,7 +1557,7 @@ function renderDailyLogin() {
   const checkinBtn = document.getElementById("bento-checkin-btn");
   const checkinNote = document.getElementById("bento-checkin-note");
   checkinBtn.disabled = claimed;
-  checkinBtn.textContent = claimed ? "Claimed today" : "Claim +5 Points";
+  checkinBtn.textContent = claimed ? t("checkin_claimed") : t("checkin_btn");
   checkinNote.textContent = claimed
     ? "Next claim available " + nextIn() + " (Malaysia time)."
     : "Resets at midnight, Malaysia time.";
@@ -1130,7 +1569,7 @@ function renderDailyLogin() {
   const spinBtn = document.getElementById("bento-spin-btn");
   const spinNote = document.getElementById("bento-spin-note");
   spinBtn.disabled = spun;
-  spinBtn.textContent = spun ? "Come back tomorrow" : "Spin Now";
+  spinBtn.textContent = spun ? t("spin_done") : t("spin_btn");
   spinNote.textContent = spun
     ? `You won +${games.spinPoints} pts today. Next spin ${nextIn()}.`
     : "";
@@ -1143,7 +1582,7 @@ function renderDailyLogin() {
   scratchBtn.disabled = scratched;
   scratchBtn.hidden = scratched;
   revealBtn.hidden = !scratched;
-  scratchBtn.textContent = scratched ? "Already scratched" : "Scratch Now";
+  scratchBtn.textContent = scratched ? t("scratch_already") : t("scratch_btn");
   scratchNote.textContent = scratched
     ? `You won +${games.scratchPoints} pts today. Next card ${nextIn()}.`
     : "";
@@ -1178,7 +1617,7 @@ function spinWheel() {
     games.spinDate = today;
     games.spinPoints = prize.points;
     saveDailyGames(email, games);
-    Store.addTransaction(prize.points, `Daily Spin Wheel: +${prize.points} pts`, "achievement");
+    Store.addTransaction(prize.points, `${t("reason_spin")}: +${prize.points} ${t("pts")}`, "achievement");
     showToast(`🎡 Spin Wheel: +${prize.points} points!`);
     renderAll();
     // keep the wheel at its final rotation after re-render
@@ -1298,7 +1737,7 @@ function revealScratch() {
   games.scratchDate = today;
   games.scratchPoints = pts;
   saveDailyGames(email, games);
-  Store.addTransaction(pts, `Daily Scratch Card: +${pts} pts`, "achievement");
+  Store.addTransaction(pts, `${t("reason_scratch")}: +${pts} ${t("pts")}`, "achievement");
   showToast(`🎫 Scratch Card: +${pts} points!`);
   document.getElementById("scratch-close").textContent = "Collect ✓";
   renderAll();
@@ -1383,9 +1822,9 @@ function payReferralReward(newEmail, refCode) {
   // Demo: single shared ledger. Pay the newcomer; if the referrer is a
   // different demo account, grant their +80 too (labelled with their email).
   Store.addTransaction(REFERRAL_REWARD,
-    `Referral joined: welcome bonus (${refCode})`, "referral");
+    `${t("reason_refjoined")} (${refCode})`, "referral");
   Store.addTransaction(REFERRAL_REWARD,
-    `Invite Friends: +${REFERRAL_REWARD} pts for referring a friend (${newEmail})`, "referral");
+    `${t("reason_invite")} +${REFERRAL_REWARD} ${t("pts")} (${newEmail})`, "referral");
 }
 
 /* ---------- Boot ---------- */
@@ -1426,7 +1865,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const link = inviteLinkFor(code);
       copyText(`${link} (referral code: ${code})`, "Invite link and code");
       const msg = document.getElementById("invite-msg");
-      if (msg) msg.textContent = "Invite link and code copied.";
+      if (msg) msg.textContent = t("invite_copied");
     });
     document.getElementById("invite-wa-btn")?.addEventListener("click", () => {
       const code = myReferralCode();

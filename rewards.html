@@ -4,39 +4,62 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>sape punya</title>
-  <link rel="stylesheet" href="css/styles.css?v=40">
+  <link rel="stylesheet" href="css/styles.css?v=42">
 </head>
 <body>
   <div id="site-header"></div>
 
   <main class="page">
-    <h1 class="page__title">Rewards and History</h1>
-    <p class="page__subtitle">Earn points by helping other students, then redeem them for campus rewards.</p>
+    <h1 class="page__title" data-i18n="page_title">Rewards and History</h1>
+    <p class="page__subtitle" data-i18n="page_subtitle">Earn points by helping other students, then redeem them for campus rewards.</p>
+
+      <!-- Invite Friends popup (centred, mobile-friendly) -->
+      <div class="invite-overlay" id="invite-overlay" hidden>
+        <div class="invite-modal" role="dialog" aria-modal="true" aria-labelledby="invite-title">
+          <div class="invite-modal__head">
+            <span class="invite-modal__gift" aria-hidden="true">🎁</span>
+            <div>
+              <h3 id="invite-title" data-i18n="invite_friends_title">Invite Friends</h3>
+              <p class="invite-modal__reward" data-i18n="invite_earn">Earn 80 points each</p>
+            </div>
+            <button class="invite-modal__close" id="invite-close" aria-label="Close invite dialog">✕</button>
+          </div>
+          <div class="invite-modal__code">
+            <p class="invite-modal__code-label" data-i18n="invite_code_label">Your personal referral code</p>
+            <p class="invite-modal__code-value" id="invite-code">—</p>
+            <p class="invite-modal__code-hint"><span data-i18n="invite_hint">Share it with classmates — you both get +80 points when they register and verify.</span> <span class="privacy-tag">Demo</span></p>
+          </div>
+          <button class="btn-bento invite-modal__copy" id="invite-copy-btn" data-i18n="invite_copy">📋 Copy Code &amp; Link</button>
+          <button class="btn-bento invite-modal__wa" id="invite-wa-btn" data-i18n="invite_wa">💬 Share via WhatsApp</button>
+          <div id="invite-msg" class="invite-modal__msg" role="status"></div>
+        </div>
+      </div>
+    </div>
 
     <!-- Rewards module tabs -->
     <nav class="rewards-tabs" id="rewards-tabs" aria-label="Rewards sections">
-      <button class="rewards-tab is-active" data-view="overview">Overview</button>
-      <button class="rewards-tab" data-view="checkin">Daily Check-in</button>
-      <button class="rewards-tab" data-view="invite">Invite Friends</button>
-      <button class="rewards-tab" data-view="store">Voucher Store</button>
-      <button class="rewards-tab" data-view="my-rewards">My Rewards</button>
-      <button class="rewards-tab" data-view="history">Points History</button>
+      <button class="rewards-tab is-active" data-view="overview" data-i18n="tab_overview">Overview</button>
+      <button class="rewards-tab" data-view="checkin" data-i18n="tab_checkin">Daily Check-in</button>
+      <button class="rewards-tab" data-view="invite" data-i18n="tab_invite">Invite Friends</button>
+      <button class="rewards-tab" data-view="store" data-i18n="tab_store">Voucher Store</button>
+      <button class="rewards-tab" data-view="my-rewards" data-i18n="tab_myrewards">My Rewards</button>
+      <button class="rewards-tab" data-view="history" data-i18n="tab_history">Points History</button>
     </nav>
 
     <!-- 1. Overview -->
     <section class="view view--overview is-active" id="view-overview">
       <section class="balance-card">
         <div>
-          <p class="balance-card__label">Points Balance</p>
+          <p class="balance-card__label" data-i18n="balance_label">Points Balance</p>
           <p class="balance-card__value"><span data-balance>0</span> pts</p>
         </div>
         <div class="balance-card__stats">
           <div class="stat-chip">
-            <p class="stat-chip__label">Total earned</p>
+            <p class="stat-chip__label" data-i18n="total_earned">Total earned</p>
             <p class="stat-chip__value" data-earned>+0</p>
           </div>
           <div class="stat-chip">
-            <p class="stat-chip__label">Total redeemed</p>
+            <p class="stat-chip__label" data-i18n="total_redeemed">Total redeemed</p>
             <p class="stat-chip__value" data-spent>−0</p>
           </div>
         </div>
@@ -45,8 +68,8 @@
       <div class="overview-grid">
         <section class="card">
           <div class="card__head">
-            <h2 class="card__title">Recent Activity</h2>
-            <span class="card__hint">Newest first</span>
+            <h2 class="card__title" data-i18n="recent_activity">Recent Activity</h2>
+            <span class="card__hint" data-i18n="newest_first">Newest first</span>
           </div>
           <ul class="tx-list tx-list--short" id="overview-tx-list"></ul>
         </section>
@@ -54,21 +77,21 @@
         <div class="overview-side">
           <section class="card">
             <div class="card__head">
-              <h2 class="card__title">Points by Source</h2>
+              <h2 class="card__title" data-i18n="points_by_source">Points by Source</h2>
             </div>
             <ul class="source-list" id="overview-sources"></ul>
           </section>
 
           <section class="card">
             <div class="card__head">
-              <h2 class="card__title">Achievement Progress</h2>
+              <h2 class="card__title" data-i18n="achievement_progress">Achievement Progress</h2>
             </div>
             <ul class="achv-list" id="overview-achievements"></ul>
           </section>
 
           <div class="quick-actions">
-            <a class="quick-action" href="#checkin" data-goto="checkin">📅 Daily Check-in</a>
-            <a class="quick-action" href="#store" data-goto="store">🎁 Redeem Rewards</a>
+            <a class="quick-action" href="#checkin" data-goto="checkin" data-i18n="qa_checkin">📅 Daily Check-in</a>
+            <a class="quick-action" href="#store" data-goto="store" data-i18n="qa_redeem">🎁 Redeem Rewards</a>
           </div>
         </div>
       </div>
@@ -78,7 +101,7 @@
     <section class="view" id="view-checkin">
       <!-- Daily Login bento: check-in / spin / scratch (one row on desktop, stacked on mobile) -->
       <section class="daily-login" aria-label="Daily login rewards">
-        <h2 class="daily-login__title">Daily Login</h2>
+        <h2 class="daily-login__title" data-i18n="daily_login_title">Daily Login</h2>
         <div class="bento-grid">
           <article class="bento-card bento-card--wide">
             <div class="bento-card__art" aria-hidden="true">
@@ -100,9 +123,9 @@
                 </g>
               </svg>
             </div>
-            <h3 class="bento-card__title">Daily Check-in</h3>
-            <p class="bento-card__desc">Claim 5 points every day.</p>
-            <button class="btn-bento" id="bento-checkin-btn">Claim +5 Points</button>
+            <h3 class="bento-card__title" data-i18n="checkin_title">Daily Check-in</h3>
+            <p class="bento-card__desc" data-i18n="checkin_desc">Claim 5 points every day.</p>
+            <button class="btn-bento" id="bento-checkin-btn" data-i18n="checkin_btn">Claim +5 Points</button>
             <p class="bento-card__note" id="bento-checkin-note"></p>
           </article>
 
@@ -122,9 +145,9 @@
                 <path d="M60 4 l7 12 h-14 Z" fill="#c2425e"/>
               </svg>
             </div>
-            <h3 class="bento-card__title">Spin Wheel</h3>
-            <p class="bento-card__desc">One free spin per day.</p>
-            <button class="btn-bento" id="bento-spin-btn">Spin Now</button>
+            <h3 class="bento-card__title" data-i18n="spin_title">Spin Wheel</h3>
+            <p class="bento-card__desc" data-i18n="spin_desc">One free spin per day.</p>
+            <button class="btn-bento" id="bento-spin-btn" data-i18n="spin_btn">Spin Now</button>
             <p class="bento-card__note" id="bento-spin-note"></p>
           </article>
 
@@ -140,41 +163,16 @@
                 <path class="bento-star" d="M60 30 l3.2 6.6 7.3 1 -5.3 5.1 1.3 7.2 -6.5 -3.4 -6.5 3.4 1.3 -7.2 -5.3 -5.1 7.3 -1 Z" fill="#f5a623" stroke="#c97f00" stroke-width="1.5"/>
               </svg>
             </div>
-            <h3 class="bento-card__title">Scratch Card</h3>
-            <p class="bento-card__desc">One free card per day.</p>
-            <button class="btn-bento" id="bento-scratch-open-btn">Scratch Now</button>
-            <button class="btn-bento btn-bento--reveal" id="bento-scratch-reveal-btn" hidden>Reveal reward</button>
+            <h3 class="bento-card__title" data-i18n="scratch_title">Scratch Card</h3>
+            <p class="bento-card__desc" data-i18n="scratch_desc">One free card per day.</p>
+            <button class="btn-bento" id="bento-scratch-open-btn" data-i18n="scratch_btn">Scratch Now</button>
+            <button class="btn-bento btn-bento--reveal" id="bento-scratch-reveal-btn" hidden data-i18n="scratch_reveal">Reveal reward</button>
             <p class="bento-card__note" id="bento-scratch-note"></p>
           </article>
         </div>
 
-        <!-- Invite Friends entry (Demo referral flow) -->
-        <div class="invite-entry">
-          <button class="btn-primary" id="invite-open-btn">👋 Invite Friends — Earn 80 points each</button>
-          <p class="invite-entry__note">Demo referral: both accounts get +80 pts when your friend verifies their campus account.</p>
-        </div>
       </section>
 
-      <!-- Invite Friends popup (centred, mobile-friendly) -->
-      <div class="invite-overlay" id="invite-overlay" hidden>
-        <div class="invite-modal" role="dialog" aria-modal="true" aria-labelledby="invite-title">
-          <div class="invite-modal__head">
-            <span class="invite-modal__gift" aria-hidden="true">🎁</span>
-            <div>
-              <h3 id="invite-title">Invite Friends</h3>
-              <p class="invite-modal__reward">Earn 80 points each</p>
-            </div>
-            <button class="invite-modal__close" id="invite-close" aria-label="Close invite dialog">✕</button>
-          </div>
-          <div class="invite-modal__code">
-            <p class="invite-modal__code-label">Your personal referral code</p>
-            <p class="invite-modal__code-value" id="invite-code">—</p>
-            <p class="invite-modal__code-hint">Share it with classmates — you both get +80 points when they register and verify. <span class="privacy-tag">Demo</span></p>
-          </div>
-          <button class="btn-bento invite-modal__copy" id="invite-copy-btn">📋 Copy Code &amp; Link</button>
-          <button class="btn-bento invite-modal__wa" id="invite-wa-btn">💬 Share via WhatsApp</button>
-          <div id="invite-msg" class="invite-modal__msg" role="status"></div>
-        </div>
       </div>
 
       <!-- Scratch overlay: real rub-to-reveal canvas (mouse + touch) -->
@@ -195,7 +193,7 @@
 
       <div class="checkin-grid">
         <section class="card checkin-card">
-          <div class="card__head"><h2 class="card__title">Claim Today's Points</h2></div>
+          <div class="card__head"><h2 class="card__title" data-i18n="claim_today">Claim Today's Points</h2></div>
           <div class="checkin-claim">
             <p class="checkin-status" id="checkin-status">Checking…</p>
             <button class="btn-primary" id="checkin-claim-btn">Claim Points +5</button>
@@ -204,7 +202,7 @@
         </section>
 
         <section class="card">
-          <div class="card__head"><h2 class="card__title">This Week</h2></div>
+          <div class="card__head"><h2 class="card__title" data-i18n="this_week">This Week</h2></div>
           <div class="week-strip" id="checkin-week"></div>
           <p class="checkin-streak" id="checkin-streak"></p>
           <p class="checkin-milestone" id="checkin-milestone"></p>
@@ -212,15 +210,20 @@
       </div>
 
       <section class="card">
-        <div class="card__head"><h2 class="card__title">Past Check-ins</h2></div>
+        <div class="card__head"><h2 class="card__title" data-i18n="past_checkins">Past Check-ins</h2></div>
         <ul class="tx-list" id="checkin-history"></ul>
       </section>
     </section>
 
     <!-- 3. Invite Friends -->
     <section class="view" id="view-invite">
+      <div class="invite-entry">
+        <button class="btn-primary" id="invite-open-btn" data-i18n="invite_btn">👋 Invite Friends — Earn 80 points each</button>
+        <p class="invite-entry__note">Demo referral: both accounts get +80 pts when your friend verifies their campus account.</p>
+      </div>
+
       <section class="card">
-        <div class="card__head"><h2 class="card__title">Your Invite Link</h2></div>
+        <div class="card__head"><h2 class="card__title" data-i18n="your_invite">Your Invite Link</h2></div>
         <div class="invite-box">
           <p class="invite-code">Code: <strong id="referral-code"></strong></p>
           <div class="invite-row">
@@ -236,17 +239,17 @@
 
       <div class="checkin-grid">
         <section class="card">
-          <div class="card__head"><h2 class="card__title">Claimable Rewards</h2></div>
+          <div class="card__head"><h2 class="card__title" data-i18n="referral_claimable">Claimable Rewards</h2></div>
           <ul class="referral-list" id="referral-claimable"></ul>
         </section>
         <section class="card">
-          <div class="card__head"><h2 class="card__title">Pending Referrals</h2></div>
+          <div class="card__head"><h2 class="card__title" data-i18n="referral_pending">Pending Referrals</h2></div>
           <ul class="referral-list" id="referral-pending"></ul>
         </section>
       </div>
 
       <section class="card">
-        <div class="card__head"><h2 class="card__title">Referral History</h2></div>
+        <div class="card__head"><h2 class="card__title" data-i18n="referral_history">Referral History</h2></div>
         <ul class="tx-list" id="referral-history"></ul>
       </section>
     </section>
@@ -254,7 +257,7 @@
     <!-- 4. Voucher Store -->
     <section class="view" id="view-store">
       <div class="store-filters" id="store-filters">
-        <button class="store-filter is-active" data-cat="all">All</button>
+        <button class="store-filter is-active" data-cat="all" data-i18n="filter_all">All</button>
         <button class="store-filter" data-cat="fnb">Food &amp; Beverage</button>
         <button class="store-filter" data-cat="stationery">Stationery</button>
         <button class="store-filter" data-cat="printing">Printing</button>
@@ -268,12 +271,12 @@
     <!-- 5. My Rewards -->
     <section class="view" id="view-my-rewards">
       <div class="store-filters" id="myrewards-filters">
-        <button class="store-filter is-active" data-status="all">All</button>
-        <button class="store-filter" data-status="unused">Unused</button>
-        <button class="store-filter" data-status="pending">Pending Collection</button>
-        <button class="store-filter" data-status="collected">Collected</button>
-        <button class="store-filter" data-status="used">Used</button>
-        <button class="store-filter" data-status="expired">Expired</button>
+        <button class="store-filter is-active" data-status="all" data-i18n="filter_all">All</button>
+        <button class="store-filter" data-status="unused" data-i18n="filter_unused">Unused</button>
+        <button class="store-filter" data-status="pending" data-i18n="filter_pending">Pending Collection</button>
+        <button class="store-filter" data-status="collected" data-i18n="filter_collected">Collected</button>
+        <button class="store-filter" data-status="used" data-i18n="filter_used">Used</button>
+        <button class="store-filter" data-status="expired" data-i18n="filter_expired">Expired</button>
       </div>
       <div class="voucher-grid" id="my-rewards-list"></div>
     </section>
@@ -282,13 +285,13 @@
     <section class="view" id="view-history">
       <div class="history-search">
         <input class="history-search__input" id="history-search" type="search"
-          placeholder="Search points history — e.g. check-in, spin, voucher, +5…"
+          data-i18n-ph="history_search_ph" placeholder="Search points history — e.g. check-in, spin, voucher, +5…"
           aria-label="Search points history">
       </div>
       <div class="table-scroll">
       <table class="history-table">
         <thead>
-          <tr><th>Date &amp; Time</th><th>Reward Source</th><th class="num">Points</th><th class="num">Balance</th></tr>
+          <tr><th data-i18n="th_datetime">Date &amp; Time</th><th data-i18n="th_source">Reward Source</th><th class="num" data-i18n="th_points">Points</th><th class="num" data-i18n="th_balance">Balance</th></tr>
         </thead>
         <tbody id="history-body"></tbody>
       </table>
@@ -299,17 +302,17 @@
   <!-- Redemption confirmation modal -->
   <div class="modal-backdrop" id="redeem-modal" hidden>
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="redeem-modal-title">
-      <h3 id="redeem-modal-title">Confirm Redemption</h3>
+      <h3 id="redeem-modal-title" data-i18n="redeem_modal_title">Confirm Redemption</h3>
       <div class="modal__body" id="redeem-modal-body"></div>
       <div class="modal__actions">
-        <button class="btn-secondary" id="redeem-cancel">Cancel</button>
-        <button class="btn-primary" id="redeem-confirm">Confirm</button>
+        <button class="btn-secondary" id="redeem-cancel" data-i18n="redeem_cancel">Cancel</button>
+        <button class="btn-primary" id="redeem-confirm" data-i18n="redeem_confirm">Confirm</button>
       </div>
     </div>
   </div>
 
   <div class="toast" id="toast" role="status"></div>
 
-  <script src="js/main.js?v=40"></script>
+  <script src="js/main.js?v=46"></script>
 </body>
 </html>

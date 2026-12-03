@@ -4,19 +4,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Lost &amp; Found · milo.exe</title>
-  <link rel="stylesheet" href="css/styles.css?v=40">
+  <link rel="stylesheet" href="css/styles.css?v=42">
   <link rel="stylesheet" href="css/lost-found.css">
 </head>
 <body>
   <div id="site-header"></div>
   <main class="page lf-page">
-    <p class="lf-eyebrow">Module 1 · AI Smart Lost &amp; Found · UUM</p>
-    <h1 class="page__title">Lost &amp; Found</h1>
-    <p class="page__subtitle">Report lost items, post found items, and let the demo AI matcher connect the two.</p>
+    <p class="lf-eyebrow" data-i18n="lf_eyebrow">Module 1 · AI Smart Lost &amp; Found · UUM</p>
+    <h1 class="page__title" data-i18n="lf_title">Lost &amp; Found</h1>
+    <p class="page__subtitle" data-i18n="lf_subtitle">Report lost items, post found items, and let the demo AI matcher connect the two.</p>
 
     <!-- Module 1 secondary navigation -->
     <nav class="lf-modnav" aria-label="Lost &amp; Found sections">
-      <div class="lf-modnav__inner" id="lf-nav" role="tablist"><!-- built by lost-found.js --></div>
+      <div class="lf-modnav__inner" id="lf-nav" role="tablist"><!-- built by lost-found.js?v=46 --></div>
       <div class="lf-modnav__side">
         <div class="lf-notif" id="lf-notif"></div>
       </div>
@@ -27,31 +27,31 @@
       <div class="lf-stats" id="lf-stats"><!-- stat cards by JS --></div>
 
       <div class="lf-quickrow">
-        <button type="button" class="btn-primary" data-goto="report-lost">🔎 Report Lost Item</button>
-        <button type="button" class="btn-secondary" data-goto="report-found">📦 Report Found Item</button>
-        <button type="button" class="btn-secondary" data-goto="matches">🤖 View AI Matches</button>
+        <button type="button" class="btn-primary" data-goto="report-lost" data-i18n="lf_qa_lost">🔎 Report Lost Item</button>
+        <button type="button" class="btn-secondary" data-goto="report-found" data-i18n="lf_qa_found">📦 Report Found Item</button>
+        <button type="button" class="btn-secondary" data-goto="matches" data-i18n="lf_qa_matches">🤖 View AI Matches</button>
       </div>
 
       <div class="lf-grid lf-grid--overview">
         <div class="card">
-          <div class="card__head"><h2 class="card__title">Recently reported lost items</h2></div>
+          <div class="card__head"><h2 class="card__title" data-i18n="lf_recent_lost">Recently reported lost items</h2></div>
           <div class="lf-minilist" id="lf-recent-lost"></div>
         </div>
         <div class="card">
-          <div class="card__head"><h2 class="card__title">Recently reported found items</h2></div>
+          <div class="card__head"><h2 class="card__title" data-i18n="lf_recent_found">Recently reported found items</h2></div>
           <div class="lf-minilist" id="lf-recent-found"></div>
         </div>
       </div>
 
       <div class="lf-grid lf-grid--overview">
         <div class="card">
-          <div class="card__head"><h2 class="card__title">Recommended AI matches</h2><span class="card__hint">demo logic</span></div>
+          <div class="card__head"><h2 class="card__title" data-i18n="lf_matches_rec">Recommended AI matches</h2><span class="card__hint" data-i18n="lf_demo_logic">demo logic</span></div>
           <div class="lf-minilist" id="lf-overview-matches"></div>
         </div>
         <div class="card">
-          <div class="card__head"><h2 class="card__title">Campus lost item heatmap</h2><span class="card__hint">demo data</span></div>
+          <div class="card__head"><h2 class="card__title" data-i18n="lf_heatmap">Campus lost item heatmap</h2><span class="card__hint" data-i18n="lf_demo_data">demo data</span></div>
           <div class="lf-heatmap" id="lf-heatmap"></div>
-          <p class="lf-finenote">Colour intensity = how frequently items are reported lost in that area (demonstration data).</p>
+          <p class="lf-finenote" data-i18n="lf_heatmap_note">Colour intensity = how frequently items are reported lost in that area (demonstration data).</p>
         </div>
       </div>
     </section>
@@ -316,7 +316,7 @@
   <!-- Reuses the shared toast markup/styles from css/styles.css + showToast() from main.js -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/main.js"></script>
-  <script src="js/lost-found.js"></script>
+  <script src="js/main.js?v=46"></script>
+  <script src="js/lost-found.js?v=46"></script>
 </body>
 </html>

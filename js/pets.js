@@ -375,9 +375,11 @@ const PetStore = {
     this.save(email, pet);
     // Single source of truth: the Module 3 ledger. The claim-date gate above
     // already makes this once-per-KL-day, so no extra idempotency ref is needed.
+    const reason = { feed: t("reason_feed"), clean: t("reason_clean"), play: t("reason_play") }[actionId]
+      .replace("{name}", pet.name);
     Store.addTransaction(
       action.points,
-      `${action.verb} ${pet.name} · +${action.points} pt${action.points > 1 ? "s" : ""}`,
+      `${reason} · +${action.points} ${t("pts")}`,
       "pet"
     );
     const reaction = (PET_REACTIONS[pet.species] && PET_REACTIONS[pet.species][actionId] || "{name} is happy!")

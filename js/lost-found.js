@@ -45,13 +45,13 @@ const LF = {
   },
 
   TABS: [
-    { id: "overview", label: "Overview" },
-    { id: "browse", label: "Browse Items" },
-    { id: "report-lost", label: "Report Lost" },
-    { id: "report-found", label: "Report Found" },
-    { id: "matches", label: "AI Matches" },
-    { id: "my-reports", label: "My Reports" },
-    { id: "claims", label: "Claim Requests" },
+    { id: "overview", i18n: "lf_tab_overview", label: "Overview" },
+    { id: "browse", i18n: "lf_tab_browse", label: "Browse Items" },
+    { id: "report-lost", i18n: "lf_tab_reportlost", label: "Report Lost" },
+    { id: "report-found", i18n: "lf_tab_reportfound", label: "Report Found" },
+    { id: "matches", i18n: "lf_tab_matches", label: "AI Matches" },
+    { id: "my-reports", i18n: "lf_tab_myreports", label: "My Reports" },
+    { id: "claims", i18n: "lf_tab_claims", label: "Claim Requests" },
   ],
 
   /* ---------- Data layer ---------- */
@@ -300,13 +300,21 @@ const LF = {
     // deep link: lost-found.html#matches
     const hash = (location.hash || "").replace("#", "");
     this.showView(this.TABS.some((t) => t.id === hash) ? hash : "overview");
+
+    // rebuild the nav when the user switches language (main.js dispatches this)
+    document.addEventListener("lang:changed", () => {
+      this.buildNav();
+      const badge = document.getElementById("lf-nav-badge");
+      if (badge && typeof this.updateNavBadge === "function") this.updateNavBadge();
+    });
   },
 
   buildNav() {
     const host = document.getElementById("lf-nav");
-    host.innerHTML = this.TABS.map((t) =>
-      `<button type="button" role="tab" class="lf-modnav__link" data-view="${t.id}">${t.label}` +
-      `${t.id === "matches" ? '<span class="lf-navbadge" id="lf-nav-badge" hidden>0</span>' : ""}</button>`
+    const tr = (k) => (typeof t === "function" ? t(k) : this.TABS.find((x) => x.i18n === k)?.label || k);
+    host.innerHTML = this.TABS.map((t2) =>
+      `<button type="button" role="tab" class="lf-modnav__link" data-view="${t2.id}">${tr(t2.i18n)}` +
+      `${t2.id === "matches" ? '<span class="lf-navbadge" id="lf-nav-badge" hidden>0</span>' : ""}</button>`
     ).join("");
     host.querySelectorAll("[data-view]").forEach((btn) => {
       btn.addEventListener("click", () => this.showView(btn.dataset.view));
