@@ -860,6 +860,32 @@ body {
 
 .history-src { display: block; font-size: 0.76rem; color: var(--ink-soft); }
 
+/* Responsive tweaks shared by all pages (no visual change on desktop) */
+@media (max-width: 640px) {
+  .page__title { font-size: 1.55rem; }
+
+  .history-table th, .history-table td {
+    padding: 10px 10px;
+    font-size: 0.84rem;
+  }
+
+  /* Keep wide data tables usable on phones without breaking page layout */
+  .table-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* Small mobile: keep the sticky header inside narrow viewports */
+@media (max-width: 400px) {
+  .site-header__inner { padding: 0 12px; gap: 8px; }
+  .brand { font-size: 1rem; gap: 7px; }
+  .brand__logo { width: 28px; height: 28px; }
+  .points-pill { padding: 6px 8px; font-size: 0.8rem; min-width: 0; flex: none; }
+  .points-pill__coin { width: 18px; height: 18px; font-size: 0.62rem; }
+  .main-nav a { padding: 8px 10px; font-size: 0.85rem; }
+}
+
 /* Redemption modal */
 .modal-backdrop {
   position: fixed;

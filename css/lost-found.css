@@ -453,6 +453,9 @@ textarea.lf-input { resize: vertical; font-family: inherit; }
 
 .lf-field.is-invalid .lf-input { border-color: var(--danger); background: #fff7f7; }
 
+/* AI Auto-Fill: brief highlight on fields the demo AI pre-filled */
+.lf-field.is-ai-filled .lf-input { border-color: var(--lf-purple, #7c3aed); background: #f6f2ff; }
+
 .lf-form__actions {
   display: flex;
   justify-content: flex-end;
@@ -606,7 +609,7 @@ textarea.lf-input { resize: vertical; font-family: inherit; }
 
 .lf-scorebar span { display: block; height: 100%; border-radius: 999px; }
 
-.lf-scorebar span--high, .lf-scorebar .lf-scorebar__fill--high { background: var(--success); }
+.lf-scorebar .lf-scorebar__fill--high { background: var(--success); }
 .lf-scorebar .lf-scorebar__fill--medium { background: var(--gold); }
 .lf-scorebar .lf-scorebar__fill--low { background: #9fb0c3; }
 
@@ -780,4 +783,28 @@ textarea.lf-input { resize: vertical; font-family: inherit; }
   .lf-detailgrid { grid-template-columns: 1fr; }
   .lf-modnav__inner { border-radius: 18px; width: 100%; }
   .lf-upload__preview { flex-direction: column; align-items: flex-start; }
+  /* Toolbar controls stack full-width so filters stay tappable on phones */
+  .lf-toolbar__row .lf-input { flex: 1 1 100%; min-width: 0; }
+  .lf-toolbar { padding: 12px; }
+  .lf-form { padding: 0 16px 20px; }
+  .lf-form__actions .btn-primary,
+  .lf-form__actions .lf-btn-ghost { flex: 1 1 auto; }
+  .lf-matchcard__side { flex-direction: column; }
+  .lf-borrowreco { flex-direction: column; text-align: left; }
+  .lf-borrowreco__img { width: 64px; height: 64px; }
+  .lf-notif__panel { width: calc(100vw - 48px); }
+}
+
+/* Small mobile (320–400px): tighten spacing so nothing overflows */
+@media (max-width: 400px) {
+  .page { padding: 24px 12px 48px; }
+  .lf-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .lf-stat { padding: 12px 12px 10px; }
+  .lf-stat__value { font-size: 1.4rem; }
+  .lf-modnav__link { padding: 7px 11px; font-size: 0.82rem; }
+  .lf-quickrow .btn-primary,
+  .lf-quickrow .btn-secondary { flex: 1 1 100%; }
+  .lf-minilist__side { max-width: 40%; }
+  .lf-chat__msg { max-width: 92%; }
+  .lf-heat__name { font-size: 0.8rem; }
 }

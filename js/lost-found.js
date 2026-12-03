@@ -435,7 +435,7 @@ const LF = {
 
   /* ---------- Image upload widgets ---------- */
 
-  bindUpload(prefix) {
+  bindUpload(prefix, onPhoto) {
     const fileInput = document.getElementById(`lf-${prefix}-photo`);
     const dropBtn = document.getElementById(`lf-${prefix}-upload-btn`);
     const preview = document.getElementById(`lf-${prefix}-preview`);
@@ -458,7 +458,10 @@ const LF = {
       const file = fileInput.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => show(reader.result);
+      reader.onload = () => {
+        show(reader.result);
+        if (onPhoto) onPhoto(file.name);
+      };
       reader.readAsDataURL(file);
     });
     document.getElementById(`lf-${prefix}-replace`).addEventListener("click", () => fileInput.click());
@@ -469,7 +472,7 @@ const LF = {
   /* ---------- Lost report form ---------- */
 
   bindLostForm() {
-    this.lostUpload = this.bindUpload("lost");
+    this.lostUpload = this.bindUpload("lost", (fileName) => this.autoFillFromPhoto("lost", fileName));
     document.getElementById("lf-lost-clear").addEventListener("click", () => this.resetLostForm(true));
 
     document.getElementById("lf-form-lost").addEventListener("submit", (e) => {
@@ -528,6 +531,9 @@ const LF = {
       this.resetLostForm(false);
       showToast(`✅ Lost report submitted for “${item.name}”.`);
       this.notify(`🔎 Your lost report “${item.name}” was submitted.`, "my-reports");
+      if (best) {
+        this.notify(`🤖 AI found a possible match for your “${item.name}” (${best.score}% similarity). Open AI Matches to review it.`, "matches");
+      }
 
       // Smart Borrowing recommendation (Module 1 → Module 2 bridge, demo)
       this.renderBorrowReco(item);
@@ -546,7 +552,7 @@ const LF = {
   /* ---------- Found report form ---------- */
 
   bindFoundForm() {
-    this.foundUpload = this.bindUpload("found");
+    this.foundUpload = this.bindUpload("found", (fileName) => this.autoFillFromPhoto("found", fileName));
     document.getElementById("lf-found-clear").addEventListener("click", () => this.resetFoundForm(true));
 
     document.getElementById("lf-form-found").addEventListener("submit", (e) => {
@@ -604,6 +610,9 @@ const LF = {
       this.resetFoundForm(false);
       showToast(`✅ Found report submitted for “${item.name}”.`);
       this.notify(`📦 Your found report “${item.name}” was submitted.`, "my-reports");
+      if (best) {
+        this.notify(`🤖 AI matched your found “${item.name}” with a lost report (${best.score}% similarity). Open AI Matches to review it.`, "matches");
+      }
       this.renderAll();
     });
   },
@@ -614,6 +623,51 @@ const LF = {
     document.getElementById("lf-found-err").hidden = true;
     document.querySelectorAll("#lf-form-found .lf-field").forEach((f) => f.classList.remove("is-invalid"));
     if (showToastMsg) showToast("Found report form cleared.");
+  },
+
+  /* ---------- AI Auto-Fill from photo (DEMO) ----------
+   * Module 1 §11: after a photo upload, AI identifies category, colour and
+   * likely brand. Demo rule: infer from the image filename only — no real AI
+   * vision model is connected. It never overwrites a field the user already
+   * filled in; it only fills empty fields.
+   */
+  AUTO_FILL_HINTS: [
+    { re: /calc|casio|fx-?\d/i, category: "Electronics", colour: "Black", brand: "Casio" },
+    { re: /phone|iphone|samsung|pixel/i, category: "Electronics", colour: "Black", brand: "" },
+    { re: /charg|cable|adapter|powerbank|power-bank|usb/i, category: "Electronics", colour: "White", brand: "" },
+    { re: /earbud|earphone|airpod|headphone/i, category: "Electronics", colour: "White", brand: "Anker" },
+    { re: /umbrella/i, category: "Personal Belongings", colour: "Black", brand: "" },
+    { re: /wallet|purse/i, category: "Personal Belongings", colour: "Brown", brand: "" },
+    { re: /key/i, category: "Personal Belongings", colour: "Silver", brand: "" },
+    { re: /bag|backpack|tote/i, category: "Personal Belongings", colour: "Black", brand: "" },
+    { re: /jacket|hoodie|cap|hat|watch|glass/i, category: "Clothing & Accessories", colour: "Black", brand: "" },
+    { re: /card|id-?card|license|licence/i, category: "Documents", colour: "Blue", brand: "" },
+    { re: /book|notebook|textbook|file/i, category: "Documents", colour: "", brand: "" },
+    { re: /pen|pencil|ruler|calculator-watch/i, category: "Stationery", colour: "Blue", brand: "" },
+    { re: /bottle|tumbler|flask/i, category: "Personal Belongings", colour: "Mint green", brand: "Hydro Flask" },
+    { re: /racket|ball|shuttle|glove/i, category: "Sports Equipment", colour: "", brand: "" },
+  ],
+
+  autoFillFromPhoto(prefix, fileName) {
+    const hint = this.AUTO_FILL_HINTS.find((h) => h.re.test(fileName || ""));
+    if (!hint) {
+      showToast("📷 Photo added. AI auto-fill found no recognisable item in this demo — please fill the details manually.");
+      return;
+    }
+    const setIfEmpty = (id, value) => {
+      const el = document.getElementById(`lf-${prefix}-${id}`);
+      if (!el || !value || el.value.trim()) return;
+      el.value = value;
+      const field = el.closest(".lf-field");
+      if (field) {
+        field.classList.add("is-ai-filled");
+        setTimeout(() => field.classList.remove("is-ai-filled"), 2400);
+      }
+    };
+    setIfEmpty("category", hint.category);
+    setIfEmpty("colour", hint.colour);
+    setIfEmpty("brand", hint.brand);
+    showToast(`📷 Photo added — AI (demo) pre-filled category${hint.colour ? ", colour" : ""}${hint.brand ? ", likely brand" : ""}. Please check and adjust.`);
   },
 
   /* ---------- Smart Borrowing recommendation (demo bridge) ---------- */
@@ -768,6 +822,12 @@ const LF = {
       ${mine && claims.length ? `
         <div class="lf-claimreview">
           <h5>Incoming claims (${claims.length}) — finder view</h5>
+          ${mine && item.verify ? `
+            <div class="lf-verifybox" style="margin-bottom:10px">
+              <strong>🔒 Hidden Detail Verification</strong>
+              <p style="margin:0;font-size:.82rem">Compare the claimant's answers against the hidden details you recorded:
+                “${this.escape(item.verify)}” (only you can see this).</p>
+            </div>` : ""}
           ${claims.map((c) => `
             <p><strong>${this.escape(this.userName(c.claimantId))}</strong> · ${this.statusBadge(c.status)}</p>
             <p>Marking described: “${this.escape(c.marking)}”</p>
@@ -848,6 +908,9 @@ const LF = {
       this.closeModal();
       showToast("📨 Claim submitted — awaiting the finder's review.");
       this.notify(`📝 You submitted a claim for the found “${item.name}”.`, "claims");
+      if (item.ownerId !== "me") {
+        this.notify(`📝 ${this.userName("me")} submitted a claim for your found “${item.name}”. Review it in Claim Requests.`, "claims");
+      }
     });
   },
 
@@ -872,6 +935,7 @@ const LF = {
     this.save(this.data);
     this.closeModal();
     showToast("✅ Claim accepted — handover created. Item is Ready for Collection.");
+    this.notify(`🤝 Your claim for “${item.name}” was accepted. Arrange the handover in Claim Requests.`, "claims");
     this.notify(`🤝 A claim was accepted for “${item.name}”. Handover created.`, "claims");
     this.renderAll();
   },
@@ -884,6 +948,7 @@ const LF = {
     this.save(this.data);
     this.closeModal();
     showToast("Claim rejected.");
+    this.notify(`❌ Your claim for “${item.name}” was rejected by the finder.`, "claims");
     this.notify(`❌ A claim was rejected for “${item.name}”.`, "claims");
     this.renderAll();
   },
