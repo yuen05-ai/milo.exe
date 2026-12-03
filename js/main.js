@@ -25,6 +25,7 @@ const NAV_LINKS = [
   { label: "Lost & Found", file: "lost-found.html" },
   { label: "Smart Borrowing", file: "quick-borrow.html" },
   { label: "Rewards", file: "rewards.html" },
+  // "Profile" intentionally not in the nav — the blue avatar icon links there.
 ];
 
 /* ---------- Points ledger (localStorage, shared across pages) ---------- */
@@ -280,18 +281,29 @@ function buildHeader() {
     <header class="site-header">
       <div class="site-header__inner">
         <a class="brand" href="index.html">
-          <span class="brand__logo">mi<span class="brand__cursor">lo</span></span>
-          milo.exe
+          <span class="brand__logo">sp</span>
+          sape punya
         </a>
         <button class="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">
           <span></span><span></span><span></span>
         </button>
         <nav class="main-nav">${nav}</nav>
-        <a class="points-pill" href="rewards.html" title="View your reward points">
-          <span class="points-pill__coin">★</span>
-          <span class="points-pill__value" data-points-value>0</span>
-          <span>pts</span>
-        </a>
+        <div class="header-right">
+        <button class="theme-toggle" aria-label="Toggle light and dark mode" title="Light / Dark mode">
+          <span class="theme-toggle__icon">${getTheme() === "dark" ? "🌙" : "☀️"}</span>
+        </button>
+          <a class="points-pill" href="rewards.html" title="View your reward points">
+            <span class="points-pill__coin">★</span>
+            <span class="points-pill__value" data-points-value>0</span>
+            <span>pts</span>
+          </a>
+          <a class="notif-bell" href="profile.html#notifications" aria-label="Notifications" title="Notifications">
+            <span class="notif-bell__icon">🔔</span>
+            <span class="notif-bell__badge" data-notif-badge hidden></span>
+          </a>          <a class="profile-avatar" href="profile.html" aria-label="Open Profile" title="Profile">
+            <span class="profile-avatar__inner">SP</span>
+          </a>
+        </div>
       </div>
     </header>
   `;
@@ -304,8 +316,25 @@ function buildHeader() {
     toggle.setAttribute("aria-expanded", String(open));
   });
 
+  host.querySelector(".theme-toggle").addEventListener("click", () => {
+    setTheme(getTheme() === "dark" ? "light" : "dark");
+  });
+
   renderPoints();
+  renderNotifBadge();
   document.addEventListener("rewards:changed", renderPoints);
+  document.addEventListener("profile:changed", renderNotifBadge);
+}
+
+// Unread notification count in the header. The count comes from profile.js's
+// window.sapeUnreadCount hook when present (profile page owns the store);
+// other pages report 0 since the demo store is per-page-session.
+function renderNotifBadge() {
+  const badge = document.querySelector("[data-notif-badge]");
+  if (!badge) return;
+  const count = typeof window.sapeUnreadCount === "function" ? window.sapeUnreadCount() : 0;
+  badge.hidden = count <= 0;
+  badge.textContent = count > 99 ? "99+" : String(count);
 }
 
 function renderPoints() {
@@ -332,6 +361,48 @@ function showToast(message) {
   showToast._t = setTimeout(() => toast.classList.remove("is-visible"), 2600);
 }
 
+/* ---------- Light / Dark theme ----------
+ * Visual theme name is "milo.exe" (shown under Appearance on the Profile page);
+ * the site brand is "sape punya". Preference persists across pages and refreshes.
+ */
+
+const THEME_KEY = "sape_punya_theme";
+
+function getTheme() {
+  return localStorage.getItem(THEME_KEY) === "dark" ? "dark" : "light";
+}
+
+function setTheme(mode) {
+  localStorage.setItem(THEME_KEY, mode);
+  document.documentElement.setAttribute("data-theme", mode);
+  document.querySelectorAll(".theme-toggle__icon").forEach((el) => {
+    el.textContent = mode === "dark" ? "🌙" : "☀️";
+  });
+  // Profile page options (if present) stay in sync with the header toggle
+  document.querySelectorAll("[data-theme-option]").forEach((btn) => {
+    btn.classList.toggle("is-active", btn.dataset.themeOption === mode);
+  });
+}
+
+function initTheme() {
+  setTheme(getTheme());
+  document.querySelectorAll("[data-theme-option]").forEach((btn) => {
+    btn.addEventListener("click", () => setTheme(btn.dataset.themeOption));
+  });
+}
+
+/* ---------- Demo profile (no account system yet — Module 4) ---------- */
+
+function getProfile() {
+  let name = localStorage.getItem("sape_punya_display_name");
+  if (!name) {
+    name = "Demo Student";
+    localStorage.setItem("sape_punya_display_name", name);
+  }
+  const initials = name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+  return { name, initials, demo: true };
+}
+
 /* ---------- Voucher catalog ---------- */
 
 const VOUCHERS = [
@@ -350,6 +421,8 @@ const VOUCHERS = [
     pickup: null,
     terms: "Regular-sized drinks only. Not valid with other promotions.",
     image: "images/voucher-drink.png?v=2",
+    // glasses are in the upper-middle of the photo — bias crop upward
+    imgStyle: "object-position: 50% 22%;",
   },
   {
     id: "print", name: "Printing Credits ×10", cost: 15, cat: "printing",
@@ -389,15 +462,18 @@ const VOUCHERS = [
     valid: "Valid until 30 Jun 2027", expiry: "2027-06-30", stock: 40,
     pickup: null,
     terms: "Participating outlets only. Show the voucher code before ordering.",
-    image: "images/voucher-fallback.svg",
+    image: "images/voucher-bubbletea.png",
+    // five cups in a row, lower half of a wide photo — keep all cups in frame
+    imgStyle: "object-position: 50% 70%;",
   },
   {
-    id: "special-hero", name: "Special: Helpful Helper Badge + 2× Drink", cost: 80, cat: "special",
-    desc: "Achievement badge on your profile plus two free drink vouchers.",
-    valid: "Valid until 31 Dec 2026", expiry: "2026-12-31", stock: 10,
-    pickup: null,
-    terms: "Badge is permanent. Drink vouchers follow standard drink terms.",
-    image: "images/voucher-fallback.svg",
+    // EDIT ME: store name, voucher value (RM) and points cost below.
+    // Labelled "Demo voucher" until a real store partner is confirmed.
+    id: "grocery-rm5", name: "RM5 Grocery Voucher", cost: 100, cat: "grocery",    desc: "Get RM5 off groceries at the Campus Mini Mart.",
+    valid: "Demo voucher · Valid until 31 Dec 2026", expiry: "2026-12-31", stock: 60,
+    pickup: "Campus Mini Mart, Counter A",
+    terms: "Demo voucher — RM5 off groceries at the Campus Mini Mart (placeholder store). One redemption per student per day. Present the voucher code at the counter.",
+    image: "images/voucher-grocery.png",
   },
 ];
 
@@ -711,12 +787,16 @@ function renderStore() {
     const expired = malaysiaToday() > voucherExpiryIso(v);
     const btn = out || expired
       ? `<button class="voucher__redeem" disabled>${expired ? "Expired" : "Out of stock"}</button>`
-      : `<button class="voucher__redeem" data-voucher="${v.id}"
-           ${affordable ? "" : "disabled title='Not enough points'"}>Redeem · ${v.cost} pts</button>`;
+      : affordable
+        ? `<button class="voucher__redeem" data-voucher="${v.id}">Redeem · ${v.cost} pts</button>`
+        : `<button class="voucher__redeem" disabled>Need ${v.cost - balance} more pts</button>`;
     return `
       <article class="voucher-card">
-        <img class="voucher-card__photo" src="${v.image}" alt="${v.name}"
-             onerror="this.onerror=null;this.src='images/voucher-fallback.svg'">
+        <div class="voucher-card__photo-wrap">
+          <img class="voucher-card__photo" src="${v.image}" alt="${v.name}"
+               style="${v.imgStyle || "object-position: 50% 50%;"}"
+               onerror="this.onerror=null;this.src='images/voucher-fallback.svg'">
+        </div>
         <div class="voucher-card__body">
           <div class="voucher-card__top">
             <h3 class="voucher-card__name">${v.name}</h3>
@@ -877,18 +957,27 @@ function renderMyRewards() {
 
 /* ---------- Points History ---------- */
 
-let currentHistoryType = "all";
+// Free-text search replaces the old type-filter pills: matches the reason,
+// source label, signed points (e.g. "+5", "-30") or balance text.
+let historySearchText = "";
 
 function renderHistory() {
   const body = document.getElementById("history-body");
   if (!body) return;
   const data = Store.load();
 
+  const q = historySearchText.trim().toLowerCase();
   const visible = data.transactions.filter((t) => {
-    if (currentHistoryType === "all") return true;
-    if (currentHistoryType === "earn") return t.points >= 0;
-    if (currentHistoryType === "spend") return t.points < 0;
-    return t.source === currentHistoryType;
+    if (!q) return true;
+    const signed = (t.points >= 0 ? "+" : "-") + Math.abs(t.points);
+    const haystack = [
+      t.reason || "",
+      sourceLabel(t.source),
+      signed,
+      String(Math.abs(t.points)),
+      t.points >= 0 ? "earn earning earnings" : "spend spend deduction",
+    ].join(" ").toLowerCase();
+    return q.split(/\s+/).every((term) => haystack.includes(term));
   });
 
   body.innerHTML = visible
@@ -899,7 +988,7 @@ function renderHistory() {
         <td class="num ${t.points >= 0 ? "is-earn" : "is-spend"}">${t.points >= 0 ? "+" : "−"}${Math.abs(t.points)}</td>
         <td class="num">${t.balanceAfter ?? "—"}</td>
       </tr>`)
-    .join("") || `<tr><td colspan="4" class="tx-empty">No transactions for this filter.</td></tr>`;
+    .join("") || `<tr><td colspan="4" class="tx-empty">No transactions match “${esc(historySearchText)}”.</td></tr>`;
 }
 
 function sourceLabel(src) {
@@ -926,6 +1015,7 @@ function sourceLabel(src) {
 function renderAll() {
   renderBalance();
   renderPoints();
+  renderDailyLogin();
   renderOverview();
   renderCheckin();
   renderInvite();
@@ -943,13 +1033,409 @@ function renderBalance() {
   card.querySelector("[data-spent]").textContent = "−" + Store.totalRedeemed(data);
 }
 
+/* ---------- Profile page ---------- */
+
+function renderProfile() {
+  const p = getProfile();
+  const data = Store.load();
+  const balance = Store.balance(data);
+
+  document.querySelectorAll("[data-profile-name]").forEach((el) => (el.textContent = p.name));
+  document.querySelectorAll("[data-profile-initials]").forEach((el) => (el.textContent = p.initials));
+  document.querySelectorAll("[data-profile-balance]").forEach((el) => (el.textContent = balance));
+
+  document.querySelectorAll("[data-theme-option]").forEach((btn) => {
+    btn.classList.toggle("is-active", btn.dataset.themeOption === getTheme());
+  });
+}
+
+/* ---------- Daily Login games (Spin Wheel + Scratch Card) ----------
+ * Per-user, per-Malaysia-day results are stored so refreshing shows the same
+ * result and repeated clicks can never award points twice.
+ *
+ * localStorage "milo_daily_games":
+ *   { [email]: { spinDate, spinPoints, scratchDate, scratchPoints } }
+ *
+ * Rewards ledger is the shared Store (source "achievement").
+ */
+
+const DAILY_GAMES_KEY = "milo_daily_games";
+
+// Editable reward list for the Spin Wheel (weights are relative likelihoods).
+const SPIN_REWARDS = [
+  { points: 1,  weight: 30, label: "+1" },
+  { points: 2,  weight: 25, label: "+2" },
+  { points: 3,  weight: 20, label: "+3" },
+  { points: 5,  weight: 15, label: "+5" },
+  { points: 10, weight: 8,  label: "+10" },
+  { points: 20, weight: 2,  label: "+20" },
+];
+
+// Scratch card prize pool (equal chance).
+const SCRATCH_REWARDS = [2, 3, 5, 8, 10];
+
+function dailyGamesAll() {
+  try { return JSON.parse(localStorage.getItem(DAILY_GAMES_KEY)) || {}; }
+  catch (e) { return {}; }
+}
+
+function dailyGamesFor(email) {
+  return dailyGamesAll()[email] || {};
+}
+
+function saveDailyGames(email, games) {
+  const all = dailyGamesAll();
+  all[email] = games;
+  localStorage.setItem(DAILY_GAMES_KEY, JSON.stringify(all));
+}
+
+function weightedSpinPick() {
+  const total = SPIN_REWARDS.reduce((s, r) => s + r.weight, 0);
+  let roll = Math.random() * total;
+  for (const r of SPIN_REWARDS) {
+    roll -= r.weight;
+    if (roll <= 0) return r;
+  }
+  return SPIN_REWARDS[0];
+}
+
+/* ---------- Daily Login bento rendering ---------- */
+
+function renderDailyLogin() {
+  const section = document.querySelector(".daily-login");
+  if (!section) return;
+
+  const today = malaysiaToday();
+  const data = Store.load();
+  const claimed = data.checkins.includes(today);
+  // Countdown to the next KL midnight; clamp so it never reads "ready".
+  const nextIn = () => {
+    const ms = msUntilNextKlMidnight();
+    return ms > 0 ? "in " + fmtCountdown(ms) : "at midnight";
+  };
+
+  // Check-in card
+  const checkinBtn = document.getElementById("bento-checkin-btn");
+  const checkinNote = document.getElementById("bento-checkin-note");
+  checkinBtn.disabled = claimed;
+  checkinBtn.textContent = claimed ? "Claimed today" : "Claim +5 Points";
+  checkinNote.textContent = claimed
+    ? "Next claim available " + nextIn() + " (Malaysia time)."
+    : "Resets at midnight, Malaysia time.";
+
+  // Spin card
+  const me = (typeof Account !== "undefined" && Account.current()) || null;
+  const games = me ? dailyGamesFor(me.email) : dailyGamesFor("guest");
+  const spun = games.spinDate === today;
+  const spinBtn = document.getElementById("bento-spin-btn");
+  const spinNote = document.getElementById("bento-spin-note");
+  spinBtn.disabled = spun;
+  spinBtn.textContent = spun ? "Come back tomorrow" : "Spin Now";
+  spinNote.textContent = spun
+    ? `You won +${games.spinPoints} pts today. Next spin ${nextIn()}.`
+    : "";
+
+  // Scratch card
+  const scratched = games.scratchDate === today;
+  const scratchBtn = document.getElementById("bento-scratch-open-btn");
+  const revealBtn = document.getElementById("bento-scratch-reveal-btn");
+  const scratchNote = document.getElementById("bento-scratch-note");
+  scratchBtn.disabled = scratched;
+  scratchBtn.hidden = scratched;
+  revealBtn.hidden = !scratched;
+  scratchBtn.textContent = scratched ? "Already scratched" : "Scratch Now";
+  scratchNote.textContent = scratched
+    ? `You won +${games.scratchPoints} pts today. Next card ${nextIn()}.`
+    : "";
+}
+
+/* ---------- Spin Wheel ---------- */
+
+function spinWheel() {
+  const btn = document.getElementById("bento-spin-btn");
+  if (btn.disabled) return;
+  const today = malaysiaToday();
+  const me = (typeof Account !== "undefined" && Account.current()) || null;
+  const email = me ? me.email : "guest";
+  const games = dailyGamesFor(email);
+  if (games.spinDate === today) return; // double-guard
+
+  const wheel = document.querySelector(".bento-wheel");
+  const prize = weightedSpinPick();
+
+  // 6 segments of 60°; prize index → the wheel stops so that segment sits
+  // under the pointer at the top. Segments were drawn starting at 12 o'clock
+  // going clockwise; rotate by -(360 * turns + index * 60 + 30).
+  const segIndex = SPIN_REWARDS.indexOf(prize);
+  const target = 360 * 5 + (segIndex * 60) + 30;
+  btn.disabled = true;
+  if (wheel) {
+    wheel.style.transition = "transform 2.6s cubic-bezier(0.16, 1, 0.3, 1)";
+    wheel.style.transform = `rotate(${target}deg)`;
+  }
+
+  setTimeout(() => {
+    games.spinDate = today;
+    games.spinPoints = prize.points;
+    saveDailyGames(email, games);
+    Store.addTransaction(prize.points, `Daily Spin Wheel: +${prize.points} pts`, "achievement");
+    showToast(`🎡 Spin Wheel: +${prize.points} points!`);
+    renderAll();
+    // keep the wheel at its final rotation after re-render
+    const w2 = document.querySelector(".bento-wheel");
+    if (w2) { w2.style.transition = "none"; w2.style.transform = `rotate(${target}deg)`; }
+  }, 2700);
+}
+
+/* ---------- Scratch Card ---------- */
+
+let scratchCtx = null;
+let scratchDone = false;
+let scratchRevealed = false;
+
+function openScratchCard() {
+  const overlay = document.getElementById("scratch-overlay");
+  if (!overlay || overlay.hidden === false) return;
+  const today = malaysiaToday();
+  const me = (typeof Account !== "undefined" && Account.current()) || null;
+  const email = me ? me.email : "guest";
+
+  const games = dailyGamesFor(email);
+  // Pre-assign today's prize once — both scratching and "Reveal reward" show it.
+  // Already-scratched days reopen in view-only mode (result shown, no award;
+  // revealScratch's own per-day guard prevents any double awarding).
+  if (games.scratchDate !== today && games.__pendingScratch === undefined) {
+    games.__pendingScratch = SCRATCH_REWARDS[Math.floor(Math.random() * SCRATCH_REWARDS.length)];
+    saveDailyGames(email, games);
+  }
+
+  scratchDone = false;
+  scratchRevealed = games.scratchDate === today; // already awarded today: show result only
+  const prize = games.__pendingScratch !== undefined ? games.__pendingScratch : games.scratchPoints;
+  document.getElementById("scratch-prize").innerHTML =
+    `<p class="scratch-prize__label">${scratchRevealed ? "You won" : "You won"}</p><p class="scratch-prize__value">+${prize} pts</p>`;
+
+  overlay.hidden = false;
+  initScratchCanvas();
+  if (scratchRevealed) {
+    // show the fully revealed card for an already-claimed day
+    if (scratchCtx) scratchCtx.clearRect(0, 0, 280, 160);
+    document.getElementById("scratch-close").textContent = "Close";
+  } else {
+    document.getElementById("scratch-close").textContent = "Close";
+  }
+}
+
+function initScratchCanvas() {
+  const canvas = document.getElementById("scratch-canvas");
+  scratchCtx = canvas.getContext("2d");
+  scratchCtx.globalCompositeOperation = "source-over";
+  // silver foil layer
+  const grad = scratchCtx.createLinearGradient(0, 0, 280, 160);
+  grad.addColorStop(0, "#d7dbe2");
+  grad.addColorStop(0.5, "#aeb4bf");
+  grad.addColorStop(1, "#d7dbe2");
+  scratchCtx.fillStyle = grad;
+  scratchCtx.fillRect(0, 0, 280, 160);
+  scratchCtx.fillStyle = "#8b93a3";
+  scratchCtx.font = "800 20px 'Segoe UI', Arial";
+  scratchCtx.textAlign = "center";
+  scratchCtx.fillText("SCRATCH ME", 140, 88);
+
+  scratchDone = false;
+
+  const scratchAt = (x, y) => {
+    scratchCtx.globalCompositeOperation = "destination-out";
+    scratchCtx.beginPath();
+    scratchCtx.arc(x, y, 22, 0, Math.PI * 2);
+    scratchCtx.fill();
+  };
+
+  let scratching = false;
+  const pos = (e) => {
+    const r = canvas.getBoundingClientRect();
+    const src = e.touches ? e.touches[0] : e;
+    return { x: (src.clientX - r.left) * (canvas.width / r.width), y: (src.clientY - r.top) * (canvas.height / r.height) };
+  };
+
+  canvas.onpointerdown = (e) => { scratching = true; const p = pos(e); scratchAt(p.x, p.y); checkScratchProgress(); e.preventDefault(); };
+  canvas.onpointermove = (e) => { if (scratching) { const p = pos(e); scratchAt(p.x, p.y); checkScratchProgress(); e.preventDefault(); } };
+  window.addEventListener("pointerup", () => { scratching = false; }, { once: true });
+
+  canvas.onmousemove = canvas.onpointermove;
+  canvas.onmousedown = canvas.onpointerdown;
+}
+
+function checkScratchProgress() {
+  if (scratchDone || !scratchCtx) return;
+  // Sample the canvas alpha (centre-weighted grid); when ~50% rubbed away, reveal.
+  const w = 280, h = 160;
+  const img = scratchCtx.getImageData(0, 0, w, h).data;
+  let clear = 0, total = 0;
+  for (let y = 10; y < h; y += 10) {
+    for (let x = 10; x < w; x += 10) {
+      total++;
+      if (img[(y * w + x) * 4 + 3] === 0) clear++;
+    }
+  }
+  if (total && clear / total >= 0.5) revealScratch();
+}
+
+function revealScratch() {
+  if (scratchRevealed) return;
+  scratchRevealed = true;
+  const canvas = document.getElementById("scratch-canvas");
+  if (scratchCtx) scratchCtx.clearRect(0, 0, 280, 160);
+  scratchDone = true;
+
+  const today = malaysiaToday();
+  const me = (typeof Account !== "undefined" && Account.current()) || null;
+  const email = me ? me.email : "guest";
+  const games = dailyGamesFor(email);
+  if (games.scratchDate === today) return; // never award twice
+  const pts = games.__pendingScratch || SCRATCH_REWARDS[0];
+  delete games.__pendingScratch;
+  games.scratchDate = today;
+  games.scratchPoints = pts;
+  saveDailyGames(email, games);
+  Store.addTransaction(pts, `Daily Scratch Card: +${pts} pts`, "achievement");
+  showToast(`🎫 Scratch Card: +${pts} points!`);
+  document.getElementById("scratch-close").textContent = "Collect ✓";
+  renderAll();
+}
+
+function closeScratchCard() {
+  document.getElementById("scratch-overlay").hidden = true;
+  scratchCtx = null;
+  scratchDone = false;
+  scratchRevealed = false;
+}
+
+/* ---------- Invite Friends (Demo referral flow) ----------
+ * Each account gets one unique, persistent referral code. When a friend opens
+ * the invite link (index.html?ref=CODE), the code rides along to registration;
+ * when the NEW account verifies its campus email, BOTH accounts get +80 pts
+ * (once per new account; self-referrals blocked). Demo-only: codes live in
+ * localStorage — a real build must keep codes in shared backend storage.
+ *
+ * localStorage "milo_referrals_v1":
+ *   codes: { [email]: "SPX-XXXX" }          — per-account stable code
+ *   claimedBy: { [newEmail]: refCode }      — one reward per new account
+ *   claimedFor: { [refCode]: [newEmail] }   — referrer-side record
+ */
+
+const REFERRAL_KEY = "milo_referrals_v1";
+const REFERRAL_REWARD = 80;
+
+function referralsAll() {
+  try { return JSON.parse(localStorage.getItem(REFERRAL_KEY)) || { codes: {}, claimedBy: {}, claimedFor: {} }; }
+  catch (e) { return { codes: {}, claimedBy: {}, claimedFor: {} }; }
+}
+
+function saveReferrals(d) { localStorage.setItem(REFERRAL_KEY, JSON.stringify(d)); }
+
+function myReferralCode() {
+  const me = (typeof Account !== "undefined" && Account.current()) || null;
+  const owner = me ? me.email : "guest";
+  const d = referralsAll();
+  if (!d.codes[owner]) {
+    let code;
+    do { code = "SPX-" + Math.random().toString(36).slice(2, 6).toUpperCase(); }
+    while (Object.values(d.codes).includes(code));
+    d.codes[owner] = code;
+    saveReferrals(d);
+  }
+  return d.codes[owner];
+}
+
+function inviteLinkFor(code) {
+  return location.origin + location.pathname.replace(/[^/]*$/, "") + "index.html?ref=" + code;
+}
+
+function openInviteModal() {
+  const overlay = document.getElementById("invite-overlay");
+  if (!overlay) return;
+  const code = myReferralCode();
+  document.getElementById("invite-code").textContent = code;
+  document.getElementById("invite-msg").textContent = "";
+  overlay.hidden = false;
+}
+
+function closeInviteModal() {
+  const overlay = document.getElementById("invite-overlay");
+  if (overlay) overlay.hidden = true;
+}
+
+/* Referral award: called after a NEW account verifies. Pays the newcomer and
+   the referrer (if a valid ref code was used), once per new account. */
+function payReferralReward(newEmail, refCode) {
+  if (!refCode) return;
+  const d = referralsAll();
+  if (d.claimedBy[newEmail]) return;                 // duplicate reward blocked
+  const referrerEmail = Object.keys(d.codes).find((e) => d.codes[e] === refCode);
+  if (!referrerEmail) return;                        // unknown code
+  if (referrerEmail.toLowerCase() === newEmail.toLowerCase()) return; // self-referral blocked
+
+  d.claimedBy[newEmail] = refCode;
+  (d.claimedFor[refCode] ||= []).push(newEmail);
+  saveReferrals(d);
+
+  // Demo: single shared ledger. Pay the newcomer; if the referrer is a
+  // different demo account, grant their +80 too (labelled with their email).
+  Store.addTransaction(REFERRAL_REWARD,
+    `Referral joined: welcome bonus (${refCode})`, "referral");
+  Store.addTransaction(REFERRAL_REWARD,
+    `Invite Friends: +${REFERRAL_REWARD} pts for referring a friend (${newEmail})`, "referral");
+}
+
 /* ---------- Boot ---------- */
 
 document.addEventListener("DOMContentLoaded", () => {
+  initTheme();
   buildHeader();
-  initTabs();
 
-  document.getElementById("checkin-claim-btn")?.addEventListener("click", claimCheckin);
+  if (document.getElementById("profile-page")) renderProfile();
+  if (document.getElementById("rewards-tabs")) {
+    initTabs();
+
+    document.getElementById("checkin-claim-btn")?.addEventListener("click", claimCheckin);
+    // Daily Login bento: check-in / spin / scratch
+    document.getElementById("bento-checkin-btn")?.addEventListener("click", () => {
+      if (document.getElementById("bento-checkin-btn").disabled) return;
+      claimCheckin();
+      const b = document.getElementById("bento-checkin-btn");
+      if (b) b.textContent = "Claimed today";
+    });
+    document.getElementById("bento-spin-btn")?.addEventListener("click", spinWheel);
+    document.getElementById("bento-scratch-open-btn")?.addEventListener("click", openScratchCard);
+    document.getElementById("bento-scratch-reveal-btn")?.addEventListener("click", () => {
+      openScratchCard(); // pre-assigns today's prize if not yet awarded
+      revealScratch();
+    });
+    document.getElementById("scratch-close")?.addEventListener("click", closeScratchCard);
+    document.getElementById("scratch-reveal")?.addEventListener("click", revealScratch);
+
+    // Invite Friends popup
+    document.getElementById("invite-open-btn")?.addEventListener("click", openInviteModal);
+    document.getElementById("invite-close")?.addEventListener("click", closeInviteModal);
+    document.getElementById("invite-overlay")?.addEventListener("click", (e) => {
+      if (e.target === e.currentTarget) closeInviteModal();
+    });
+    document.getElementById("invite-copy-btn")?.addEventListener("click", () => {
+      const code = myReferralCode();
+      const link = inviteLinkFor(code);
+      copyText(`${link} (referral code: ${code})`, "Invite link and code");
+      const msg = document.getElementById("invite-msg");
+      if (msg) msg.textContent = "Invite link and code copied.";
+    });
+    document.getElementById("invite-wa-btn")?.addEventListener("click", () => {
+      const code = myReferralCode();
+      const link = inviteLinkFor(code);
+      const text = encodeURIComponent(
+        `Join me on sape punya! 🎓 Use my referral code ${code} when you register — we each get +80 points! ${link}`);
+      window.open("https://wa.me/?text=" + text, "_blank");
+    });
+
   document.getElementById("copy-link-btn")?.addEventListener("click", () =>
     copyText(document.getElementById("invite-link").value, "Invite link"));
   document.getElementById("copy-code-btn")?.addEventListener("click", () =>
@@ -974,13 +1460,12 @@ document.addEventListener("DOMContentLoaded", () => {
       renderMyRewards();
     });
   });
-  document.querySelectorAll("#history-filters .store-filter").forEach((b) => {
-    b.addEventListener("click", () => {
-      currentHistoryType = b.dataset.type;
-      document.querySelectorAll("#history-filters .store-filter").forEach((x) => x.classList.toggle("is-active", x === b));
-      renderHistory();
-    });
+  // Points History: live free-text search
+  document.getElementById("history-search")?.addEventListener("input", (e) => {
+    historySearchText = e.target.value;
+    renderHistory();
   });
 
   renderAll();
+  }
 });
