@@ -70,9 +70,13 @@ const BorrowModule = {
     document.addEventListener("lang:changed", () => {
       this.buildModuleNav();
       this.updateTabStates();
+      this.buildBrandOptions();
+      this.buildConditionOptions();
+      this.buildNewFilterOptions();
       this.renderGrid();
       this.renderWishlist();
       this.renderRequests();
+      this.renderAvailableNow();
       if (typeof BorrowTx !== "undefined") { BorrowTx.renderActivityPanels(); BorrowTx.renderConversationList(); }
     });
     this.routeFromHash();
@@ -161,6 +165,7 @@ const BorrowModule = {
       this.hideWorkspaceChrome();
       const qb = document.getElementById("view-quickborrow");
       if (qb) qb.hidden = false;
+      this.renderAvailableNow();
       if (location.hash !== "#/quickborrow") history.replaceState(null, "", "#/quickborrow");
       return;
     }
@@ -242,7 +247,7 @@ const BorrowModule = {
         if (!el) return;
         const keep = el.value;
         if (sel === "#lend-location" || sel === "#req-location") {
-          el.innerHTML = `<option value="">Choose a location…</option>` +
+          el.innerHTML = `<option value="">${t("sb_choose_location")}</option>` +
             borrowLocationList().map((l) => `<option value="${l}">${l}</option>`).join("");
         } else {
           el.innerHTML = grouped;
@@ -253,7 +258,7 @@ const BorrowModule = {
 
   buildCategorySelects() {
     const catOptions = (withPlaceholder) =>
-      (withPlaceholder ? `<option value="">Choose a category…</option>` : `<option value="">All categories</option>`) +
+      (withPlaceholder ? `<option value="">${t("sb_choose_category")}</option>` : `<option value="">${t("sb_all_categories")}</option>`) +
       BORROW_CATEGORIES.map((c) => `<option value="${c.id}">${c.name}</option>`).join("");
 
     const lendCat = document.getElementById("lend-category");
@@ -284,14 +289,14 @@ const BorrowModule = {
   buildBrandOptions() {
     const brands = [...new Set(BorrowStore.allItems().map((i) => i.brand).filter(Boolean))].sort();
     const el = document.getElementById("filter-brand");
-    if (el) el.innerHTML = `<option value="">Any brand / model</option>` +
+    if (el) el.innerHTML = `<option value="">${t("sb_any_brand")}</option>` +
       brands.map((b) => `<option value="${b}">${b}</option>`).join("");
   },
 
   buildConditionOptions() {
     const conds = [...new Set(BorrowStore.allItems().map((i) => i.condition).filter(Boolean))].sort();
     const el = document.getElementById("filter-condition");
-    if (el) el.innerHTML = `<option value="">Any condition</option>` +
+    if (el) el.innerHTML = `<option value="">${t("sb_any_condition")}</option>` +
       conds.map((c) => `<option value="${c}">${c}</option>`).join("");
   },
 
@@ -425,7 +430,7 @@ const BorrowModule = {
     const catSel = document.getElementById("filter-category-new");
     if (catSel && !catSel.dataset.built) {
       catSel.dataset.built = "1";
-      catSel.innerHTML = "<option value=\"\">All categories</option>" +
+      catSel.innerHTML = `<option value="">${t("sb_all_categories")}</option>` +
         BORROW_CATEGORIES.map((c) => `<option value="${c.id}">${c.name}</option>`).join("");
     }
     const subSel = document.getElementById("filter-sub-new");
@@ -665,6 +670,33 @@ const BorrowModule = {
     this.renderGrid();
     this.renderWishlist();
     this.renderMyListings();
+    this.renderAvailableNow();
+  },
+
+  /* ================= V2.7.5: Available Now (Quick Borrow) =================
+   * Up to 8 currently borrowable items from the shared catalogue, rendered
+   * with the same flip-card component as Browse. Excludes self-owned and
+   * unavailable/reserved listings; re-rendered whenever inventory or
+   * transaction state changes via refreshCatalogue(). */
+
+  renderAvailableNow() {
+    const grid = document.getElementById("qb-available-grid");
+    const wrap = document.getElementById("qb-available");
+    if (!grid || !wrap) return;
+    if (document.getElementById("view-quickborrow")?.hidden) return;
+    const me = BorrowStore.currentUser();
+    const items = BorrowStore.allItems()
+      .filter((i) => {
+        const owner = this.ownerInfo(i);
+        if (owner.id === me.id) return false;           // exclude self-owned
+        if (!this.isAvailable(i)) return false;         // exclude on-loan / unavailable
+        return true;
+      })
+      .slice(0, 8);
+    grid.innerHTML = items.length
+      ? items.map((i) => this.cardHTML(i)).join("")
+      : `<p class="qb-available__empty">${t("sb_qb_none")}</p>`;
+    this.wireCardActions(grid);
   },
 
   /* ================= search + image search ================= */
@@ -863,9 +895,9 @@ const BorrowModule = {
     grid.innerHTML = items.length
       ? items.map((i) => this.cardHTML(i)).join("")
       : `<div class="grid-empty" style="grid-column:1/-1;">
-           <p class="grid-empty__title">Your wishlist is empty.</p>
-           <p class="grid-empty__text">Tap the heart on any item to save it here for later.</p>
-           <button type="button" class="btn-filter btn-filter--done" id="wishlist-browse">Browse Items</button>
+           <p class="grid-empty__title">${t("sb_wish_empty_title")}</p>
+           <p class="grid-empty__text">${t("sb_wish_empty_text")}</p>
+           <button type="button" class="btn-filter btn-filter--done" id="wishlist-browse">${t("sb_tab_browse")}</button>
          </div>`;
 
     grid.querySelector("#wishlist-browse")?.addEventListener("click", () => {
@@ -1378,8 +1410,8 @@ const BorrowModule = {
     shell.hidden = false;
     this.editingRequestId = existing ? existing.id : null;
     document.getElementById("request-form-title").textContent =
-      existing ? "Edit Request" : "Post a Request";
-    document.getElementById("req-publish").textContent = existing ? "Save changes" : "Publish request";
+      existing ? t("sb_edit_request") : t("sb_post_request");
+    document.getElementById("req-publish").textContent = existing ? t("sb_save_changes") : t("sb_req_publish");
 
     const form = document.getElementById("request-form");
     form.reset();
@@ -1543,15 +1575,15 @@ const BorrowModule = {
         </p>
         ${offerNote}
         <div class="req-card__foot">
-          <span class="req-status req-status--${r.status}">${r.status === "open" ? "Open" : r.status}</span>
+          <span class="req-status req-status--${r.status}">${r.status === "open" ? t("sb_status_open") : r.status}</span>
           <div>
             ${mine
-              ? `<button type="button" class="btn-filter btn-filter--clear" data-req-edit="${r.id}">Edit</button>
-                 <button type="button" class="btn-filter btn-filter--clear" data-req-cancel="${r.id}">Cancel</button>`
+              ? `<button type="button" class="btn-filter btn-filter--clear" data-req-edit="${r.id}">${t("sb_edit")}</button>
+                 <button type="button" class="btn-filter btn-filter--clear" data-req-cancel="${r.id}">${t("sb_req_cancel")}</button>`
               : (r.status === "open"
-                  ? `<button type="button" class="btn-borrow" data-req-offer="${r.id}">Offer an Item</button>`
+                  ? `<button type="button" class="btn-borrow" data-req-offer="${r.id}">${t("sb_offer_item")}</button>`
                   : "")}
-            <button type="button" class="btn-filter btn-filter--clear" data-req-details="${r.id}">Details</button>
+            <button type="button" class="btn-filter btn-filter--clear" data-req-details="${r.id}">${t("sb_card_details")}</button>
           </div>
         </div>
       </article>`;

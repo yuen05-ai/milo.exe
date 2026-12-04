@@ -48,9 +48,13 @@
   };
 
   function t(key) {
-    // read the shared language preference directly (same key as js/main.js)
+    // read the shared language preference directly (same key as js/main.js);
+    // zh was retired — falls back to English
     let lang = "en";
-    try { lang = localStorage.getItem("sape_punya_lang") || "en"; } catch (e) {}
+    try {
+      const v = localStorage.getItem("sape_punya_lang");
+      lang = (v && v !== "zh" && CHAT_I18N[v]) ? v : "en";
+    } catch (e) {}
     return (CHAT_I18N[lang] && CHAT_I18N[lang][key]) || CHAT_I18N.en[key] || key;
   }
 
