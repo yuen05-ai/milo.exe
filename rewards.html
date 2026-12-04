@@ -4,14 +4,23 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>sape punya</title>
-  <link rel="stylesheet" href="css/styles.css?v=42">
+  <link rel="stylesheet" href="css/styles.css?v=74">
 </head>
 <body>
   <div id="site-header"></div>
 
   <main class="page">
-    <h1 class="page__title" data-i18n="page_title">Rewards and History</h1>
-    <p class="page__subtitle" data-i18n="page_subtitle">Earn points by helping other students, then redeem them for campus rewards.</p>
+    <div class="page-head">
+      <div>
+        <h1 class="page__title" data-i18n="page_title">Rewards and History</h1>
+        <p class="page__subtitle" data-i18n="page_subtitle">Earn points by helping other students, then redeem them for campus rewards.</p>
+      </div>
+      <div class="balance-chip">
+        <span class="balance-chip__coin">★</span>
+        <span class="balance-chip__value" data-balance>0</span>
+        <span class="balance-chip__unit" data-i18n="pts">pts</span>
+      </div>
+    </div>
 
       <!-- Invite Friends popup (centred, mobile-friendly) -->
       <div class="invite-overlay" id="invite-overlay" hidden>
@@ -34,146 +43,142 @@
           <div id="invite-msg" class="invite-modal__msg" role="status"></div>
         </div>
       </div>
-    </div>
 
     <!-- Rewards module tabs -->
     <nav class="rewards-tabs" id="rewards-tabs" aria-label="Rewards sections">
-      <button class="rewards-tab is-active" data-view="overview" data-i18n="tab_overview">Overview</button>
-      <button class="rewards-tab" data-view="checkin" data-i18n="tab_checkin">Daily Check-in</button>
-      <button class="rewards-tab" data-view="invite" data-i18n="tab_invite">Invite Friends</button>
+      <button class="rewards-tab is-active" data-view="checkin" data-i18n="tab_checkin">Daily Check-in</button>
       <button class="rewards-tab" data-view="store" data-i18n="tab_store">Voucher Store</button>
       <button class="rewards-tab" data-view="my-rewards" data-i18n="tab_myrewards">My Rewards</button>
       <button class="rewards-tab" data-view="history" data-i18n="tab_history">Points History</button>
     </nav>
 
-    <!-- 1. Overview -->
-    <section class="view view--overview is-active" id="view-overview">
-      <section class="balance-card">
-        <div>
-          <p class="balance-card__label" data-i18n="balance_label">Points Balance</p>
-          <p class="balance-card__value"><span data-balance>0</span> pts</p>
-        </div>
-        <div class="balance-card__stats">
-          <div class="stat-chip">
-            <p class="stat-chip__label" data-i18n="total_earned">Total earned</p>
-            <p class="stat-chip__value" data-earned>+0</p>
-          </div>
-          <div class="stat-chip">
-            <p class="stat-chip__label" data-i18n="total_redeemed">Total redeemed</p>
-            <p class="stat-chip__value" data-spent>−0</p>
-          </div>
-        </div>
-      </section>
-
-      <div class="overview-grid">
-        <section class="card">
-          <div class="card__head">
-            <h2 class="card__title" data-i18n="recent_activity">Recent Activity</h2>
-            <span class="card__hint" data-i18n="newest_first">Newest first</span>
-          </div>
-          <ul class="tx-list tx-list--short" id="overview-tx-list"></ul>
-        </section>
-
-        <div class="overview-side">
-          <section class="card">
-            <div class="card__head">
-              <h2 class="card__title" data-i18n="points_by_source">Points by Source</h2>
-            </div>
-            <ul class="source-list" id="overview-sources"></ul>
-          </section>
-
-          <section class="card">
-            <div class="card__head">
-              <h2 class="card__title" data-i18n="achievement_progress">Achievement Progress</h2>
-            </div>
-            <ul class="achv-list" id="overview-achievements"></ul>
-          </section>
-
-          <div class="quick-actions">
-            <a class="quick-action" href="#checkin" data-goto="checkin" data-i18n="qa_checkin">📅 Daily Check-in</a>
-            <a class="quick-action" href="#store" data-goto="store" data-i18n="qa_redeem">🎁 Redeem Rewards</a>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <!-- 2. Daily Check-in -->
-    <section class="view" id="view-checkin">
-      <!-- Daily Login bento: check-in / spin / scratch (one row on desktop, stacked on mobile) -->
-      <section class="daily-login" aria-label="Daily login rewards">
-        <h2 class="daily-login__title" data-i18n="daily_login_title">Daily Login</h2>
-        <div class="bento-grid">
-          <article class="bento-card bento-card--wide">
-            <div class="bento-card__art" aria-hidden="true">
-              <svg viewBox="0 0 120 84" class="bento-svg">
-                <rect x="12" y="16" width="76" height="60" rx="10" fill="#2f6fed"/>
-                <rect x="12" y="16" width="76" height="16" rx="8" fill="#1d4fc4"/>
-                <rect x="26" y="8" width="8" height="14" rx="4" fill="#1d4fc4"/>
-                <rect x="66" y="8" width="8" height="14" rx="4" fill="#1d4fc4"/>
-                <circle cx="34" cy="48" r="5" fill="#ffffff" opacity=".9"/>
-                <circle cx="52" cy="48" r="5" fill="#ffffff" opacity=".55"/>
-                <circle cx="70" cy="48" r="5" fill="#ffffff" opacity=".55"/>
-                <circle cx="34" cy="64" r="5" fill="#ffffff" opacity=".55"/>
-                <circle cx="52" cy="64" r="5" fill="#ffffff" opacity=".55"/>
-                <circle cx="70" cy="64" r="5" fill="#ffffff" opacity=".55"/>
-                <g class="bento-coin">
-                  <circle cx="96" cy="52" r="16" fill="#f5a623" stroke="#c97f00" stroke-width="3"/>
-                  <circle cx="96" cy="52" r="10" fill="none" stroke="#ffe1a3" stroke-width="2.5"/>
-                  <path d="M96 45 v14 M92 48 h8 M92 56 h8" stroke="#c97f00" stroke-width="2.5" stroke-linecap="round"/>
-                </g>
-              </svg>
-            </div>
-            <h3 class="bento-card__title" data-i18n="checkin_title">Daily Check-in</h3>
-            <p class="bento-card__desc" data-i18n="checkin_desc">Claim 5 points every day.</p>
-            <button class="btn-bento" id="bento-checkin-btn" data-i18n="checkin_btn">Claim +5 Points</button>
-            <p class="bento-card__note" id="bento-checkin-note"></p>
-          </article>
-
-          <article class="bento-card">
-            <div class="bento-card__art" aria-hidden="true">
-              <svg viewBox="0 0 120 84" class="bento-svg">
-                <g class="bento-wheel" style="transform-origin:60px 42px">
-                  <circle cx="60" cy="42" r="30" fill="#ffffff" stroke="#1d4fc4" stroke-width="4"/>
-                  <path d="M60 42 L60 12 A30 30 0 0 1 86 27 Z" fill="#2f6fed"/>
-                  <path d="M60 42 L86 27 A30 30 0 0 1 86 57 Z" fill="#f5a623"/>
-                  <path d="M60 42 L86 57 A30 30 0 0 1 60 72 Z" fill="#2f6fed"/>
-                  <path d="M60 42 L60 72 A30 30 0 0 1 34 57 Z" fill="#f5a623"/>
-                  <path d="M60 42 L34 57 A30 30 0 0 1 34 27 Z" fill="#2f6fed"/>
-                  <path d="M60 42 L34 27 A30 30 0 0 1 60 12 Z" fill="#f5a623"/>
-                  <circle cx="60" cy="42" r="7" fill="#ffffff" stroke="#1d4fc4" stroke-width="3"/>
-                </g>
-                <path d="M60 4 l7 12 h-14 Z" fill="#c2425e"/>
-              </svg>
-            </div>
-            <h3 class="bento-card__title" data-i18n="spin_title">Spin Wheel</h3>
-            <p class="bento-card__desc" data-i18n="spin_desc">One free spin per day.</p>
-            <button class="btn-bento" id="bento-spin-btn" data-i18n="spin_btn">Spin Now</button>
-            <p class="bento-card__note" id="bento-spin-note"></p>
-          </article>
-
-          <article class="bento-card">
-            <div class="bento-card__art" aria-hidden="true">
-              <svg viewBox="0 0 120 84" class="bento-svg">
-                <rect x="16" y="12" width="88" height="60" rx="10" fill="#b9a7ec"/>
-                <rect x="24" y="20" width="72" height="44" rx="7" fill="#d8ccf6"/>
-                <g class="bento-silver">
-                  <rect x="24" y="20" width="72" height="44" rx="7" fill="#c9cdd6"/>
-                  <text x="60" y="47" text-anchor="middle" font-size="11" font-weight="800" fill="#8b93a3" font-family="Segoe UI, Arial">SCRATCH</text>
-                </g>
-                <path class="bento-star" d="M60 30 l3.2 6.6 7.3 1 -5.3 5.1 1.3 7.2 -6.5 -3.4 -6.5 3.4 1.3 -7.2 -5.3 -5.1 7.3 -1 Z" fill="#f5a623" stroke="#c97f00" stroke-width="1.5"/>
-              </svg>
-            </div>
-            <h3 class="bento-card__title" data-i18n="scratch_title">Scratch Card</h3>
-            <p class="bento-card__desc" data-i18n="scratch_desc">One free card per day.</p>
-            <button class="btn-bento" id="bento-scratch-open-btn" data-i18n="scratch_btn">Scratch Now</button>
-            <button class="btn-bento btn-bento--reveal" id="bento-scratch-reveal-btn" hidden data-i18n="scratch_reveal">Reveal reward</button>
-            <p class="bento-card__note" id="bento-scratch-note"></p>
-          </article>
+    <section class="view is-active" id="view-checkin">
+      <!-- Stamp-card check-in (reference design) -->
+      <section class="card stampcard">
+        <div class="stampcard__head">
+          <div>
+            <h2 class="card__title" data-i18n="stamp_title">Daily Check-in</h2>
+            <p class="stampcard__sub" data-i18n="stamp_sub">Check in every day — fill all 7 stamps for a bonus.</p>
+          </div>
+          <p class="stampcard__streak" id="stamp-streak"></p>
         </div>
-
+        <div class="stamp-row" id="stamp-row"><!-- 7 stamps by JS --></div>
+        <div class="stampcard__actions">
+          <button class="btn-primary" id="checkin-claim-btn" data-i18n="stamp_btn">Check in +5 pts</button>
+          <div class="stampcard__status">
+            <p class="stampcard__checked" id="checkin-status-line"></p>
+            <span class="stampcard__divider"></span>
+            <p class="stampcard__next" id="checkin-next"></p>
+          </div>
+        </div>
+        <p class="checkin-milestone" id="checkin-milestone"></p>
+        
       </section>
 
+      <!-- Spin Wheel + Scratch Card side by side -->
+      <div class="duo-grid">
+        <article class="bento-card">
+          <div class="bento-card__art" aria-hidden="true">
+            <svg viewBox="0 0 150 110" class="bento-svg bento-svg--big">
+              <!-- sparkles -->
+              <g stroke="#FFA62B" stroke-width="3" stroke-linecap="round">
+                <path d="M18 30 l6 6 M24 24 l2 10"/>
+                <path d="M128 34 l-6 6 M122 28 l-2 10"/>
+                <path d="M138 66 l-7 4 M22 70 l7 4"/>
+              </g>
+              <ellipse cx="75" cy="102" rx="30" ry="5" fill="#14243d" opacity=".1"/>
+              <!-- stand -->
+              <rect x="68" y="82" width="14" height="14" rx="3" fill="#1d4fc4"/>
+              <rect x="58" y="92" width="34" height="8" rx="4" fill="#2E5AA7"/>
+              <!-- wheel -->
+              <g class="bento-wheel" style="transform-origin:75px 55px">
+                <circle cx="75" cy="55" r="36" fill="#2E5AA7"/>
+                <circle cx="75" cy="55" r="30" fill="#ffffff"/>
+                <path d="M75 55 L75 25 A30 30 0 0 1 101 40 Z" fill="#2E5AA7"/>
+                <path d="M75 55 L101 40 A30 30 0 0 1 101 70 Z" fill="#FFA62B"/>
+                <path d="M75 55 L101 70 A30 30 0 0 1 75 85 Z" fill="#2E5AA7"/>
+                <path d="M75 55 L75 85 A30 30 0 0 1 49 70 Z" fill="#FFA62B"/>
+                <path d="M75 55 L49 70 A30 30 0 0 1 49 40 Z" fill="#2E5AA7"/>
+                <path d="M75 55 L49 40 A30 30 0 0 1 75 25 Z" fill="#FFA62B"/>
+                <g fill="#80C5FF">
+                  <circle cx="75" cy="28" r="2.5"/><circle cx="97" cy="42" r="2.5"/>
+                  <circle cx="97" cy="68" r="2.5"/><circle cx="75" cy="82" r="2.5"/>
+                  <circle cx="53" cy="68" r="2.5"/><circle cx="53" cy="42" r="2.5"/>
+                </g>
+                <circle cx="75" cy="55" r="8" fill="#fff" stroke="#2E5AA7" stroke-width="3"/>
+                <ellipse cx="68" cy="44" rx="7" ry="4.5" fill="#80C5FF" opacity=".55"/>
+              </g>
+              <!-- pointer pointing down at 12 o'clock -->
+              <path d="M67 12 h16 v8 l-8 16 -8-16 Z" fill="#e85d5d" stroke="#b53c3c" stroke-width="1.2"/>
+            </svg>
+          </div>
+          <h3 class="bento-card__title" data-i18n="spin_title">Spin Wheel</h3>
+          <p class="bento-card__desc" data-i18n="spin_desc">One free spin per day.</p>
+          <button class="btn-bento" id="bento-spin-btn" data-i18n="spin_btn">Spin Now</button>
+          <p class="bento-card__note" id="bento-spin-note"></p>
+        </article>
+
+        <article class="bento-card">
+          <div class="bento-card__art" aria-hidden="true">
+            <svg viewBox="0 0 150 110" class="bento-svg bento-svg--big">
+              <ellipse cx="75" cy="98" rx="34" ry="5" fill="#14243d" opacity=".1"/>
+              <defs>
+                <linearGradient id="tk-shine" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#80C5FF" stop-opacity=".55"/>
+                  <stop offset="55%" stop-color="#2E5AA7" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <path d="M18 32 h114 a8 8 0 0 1 0 16 a8 8 0 0 0 0 16 a8 8 0 0 1 0 16 H18 a8 8 0 0 1 0-16 a8 8 0 0 0 0-16 a8 8 0 0 1 0-16 Z" fill="#2E5AA7"/>
+              <path d="M18 32 h114 a8 8 0 0 1 0 16 a8 8 0 0 0 0 16 a8 8 0 0 1 0 16 H18 a8 8 0 0 1 0-16 a8 8 0 0 0 0-16 a8 8 0 0 1 0-16 Z" fill="url(#tk-shine)"/>
+              <g fill="#FFA62B">
+                <circle cx="27" cy="36" r="9"/>
+                <circle cx="123" cy="80" r="9"/>
+                <path d="M113 28 a10 10 0 0 1 17 6 l-9 7 Z"/>
+                <path d="M30 76 a10 10 0 0 1 17 6 l-9 7 Z" opacity="0"/>
+              </g>
+              <path d="M40 44 q35 -14 68 2 q6 12 -2 22 q-34 12 -66 0 q-8 -14 0 -24 Z" fill="#cfd6df"/>
+              <path d="M46 48 q30 -10 56 2" fill="none" stroke="#eef1f5" stroke-width="5" stroke-linecap="round"/>
+              <path d="M75 48 l6 12 13 2 -9.5 9 2.3 13 -11.8-6.2 -11.8 6.2 2.3-13 -9.5-9 13-2 Z" fill="#FFA62B" stroke="#e08c00" stroke-width="2"/>
+            </svg>
+          </div>
+          <h3 class="bento-card__title" data-i18n="scratch_title">Scratch Card</h3>
+          <p class="bento-card__desc" data-i18n="scratch_desc">One free card per day.</p>
+          <button class="btn-bento" id="bento-scratch-open-btn" data-i18n="scratch_btn">Scratch Now</button>
+          <button class="btn-bento btn-bento--reveal" id="bento-scratch-reveal-btn" hidden data-i18n="scratch_reveal">Reveal reward</button>
+          <p class="bento-card__note" id="bento-scratch-note"></p>
+        </article>
       </div>
+
+      <!-- Invite a Friend card -->
+      <article class="card invite-card">
+        <div class="invite-card__art" aria-hidden="true">
+          <svg viewBox="0 0 120 80" class="invite-buddies">
+            <g class="buddy buddy--blue">
+              <circle cx="42" cy="34" r="20" fill="#2f6fed"/>
+              <circle cx="35" cy="31" r="3.5" fill="#fff"/>
+              <circle cx="49" cy="31" r="3.5" fill="#fff"/>
+              <path d="M36 42 q6 5 12 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+              <path d="M30 58 q12 -14 24 0 Z" fill="#2f6fed"/>
+              <path d="M22 16 l3 8 M18 22 l6 5" stroke="#f5a623" stroke-width="3" stroke-linecap="round"/>
+            </g>
+            <g class="buddy buddy--gold">
+              <circle cx="76" cy="38" r="17" fill="#f5a623"/>
+              <circle cx="70" cy="35" r="3" fill="#fff"/>
+              <circle cx="82" cy="35" r="3" fill="#fff"/>
+              <path d="M71 45 q5 4 10 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+              <path d="M66 60 q10 -12 20 0 Z" fill="#f5a623"/>
+              <path d="M95 14 l-3 8 M99 20 l-6 5" stroke="#f5a623" stroke-width="3" stroke-linecap="round"/>
+            </g>
+          </svg>
+        </div>
+        <div class="invite-card__body">
+          <h2 class="card__title" data-i18n="invitecard_title">Invite a Friend</h2>
+          <p class="invite-card__desc" data-i18n="invitecard_desc">You and your friend can earn 80 points each.</p>
+        </div>
+        <button class="btn-primary" id="invite-open-btn" data-i18n="invitecard_btn">Invite Friends</button>
+        <a class="invite-card__link" href="#" data-goto="history" id="invite-history-link" data-i18n="invitecard_history">View referral history →</a>
+      </article>
 
       <!-- Scratch overlay: real rub-to-reveal canvas (mouse + touch) -->
       <div class="scratch-overlay" id="scratch-overlay" hidden>
@@ -191,67 +196,48 @@
         </div>
       </div>
 
-      <div class="checkin-grid">
-        <section class="card checkin-card">
-          <div class="card__head"><h2 class="card__title" data-i18n="claim_today">Claim Today's Points</h2></div>
-          <div class="checkin-claim">
-            <p class="checkin-status" id="checkin-status">Checking…</p>
-            <button class="btn-primary" id="checkin-claim-btn">Claim Points +5</button>
-            <p class="checkin-next" id="checkin-next"></p>
+      <!-- Spin Wheel popup -->
+      <div class="spin-overlay" id="spin-overlay" hidden>
+        <div class="spin-modal" role="dialog" aria-modal="true" aria-labelledby="spin-modal-title">
+          <button class="invite-modal__close" id="spin-close" aria-label="Close spin dialog">✕</button>
+          <h3 id="spin-modal-title" data-i18n="spin_modal_title">Spin the Wheel!</h3>
+          <div class="spin-stage">
+            <svg viewBox="0 0 220 236" class="spin-svg">
+              <!-- coral-red pointer: flat top edge, tip pointing DOWN into the wheel.
+                   Fixed — only the wheel group spins. -->
+              <path class="spin-pointer" d="M96 6 h28 v10 l-14 24 -14 -24 Z" fill="#e85d5d" stroke="#b53c3c" stroke-width="1.5"/>
+              <g id="spin-wheel-big" style="transform-origin:110px 126px">
+                <!-- rim -->
+                <circle cx="110" cy="126" r="96" fill="#1d4fc4"/>
+                <circle cx="110" cy="126" r="90" fill="#ffffff"/>
+                <!-- six slices, alternating royal blue / warm golden yellow,
+                     spanning [n*60,(n+1)*60) degrees clockwise from 12 o'clock -->
+                <path d="M110 126 L110 36 A90 90 0 0 1 187.9 81 Z" fill="#2f6fed" data-seg="0"/>
+                <path d="M110 126 L187.9 81 A90 90 0 0 1 187.9 171 Z" fill="#f5b52e" data-seg="1"/>
+                <path d="M110 126 L187.9 171 A90 90 0 0 1 110 216 Z" fill="#2f6fed" data-seg="2"/>
+                <path d="M110 126 L110 216 A90 90 0 0 1 32.1 171 Z" fill="#f5b52e" data-seg="3"/>
+                <path d="M110 126 L32.1 171 A90 90 0 0 1 32.1 81 Z" fill="#2f6fed" data-seg="4"/>
+                <path d="M110 126 L32.1 81 A90 90 0 0 1 110 36 Z" fill="#f5b52e" data-seg="5"/>
+                <!-- labels at the center angle of each slice, 2/3 out from hub.
+                     Label n: rotated n*60+30 deg around hub, offset -58 (=2/3 of r~88). -->
+                <!-- labels: explicit x/y at each slice's center angle, 58px from hub.
+                     Coordinates (center 110,126, r=58): slice0@30°,1@90°,2@150°,3@210°,4@270°,5@330° -->
+                <text class="spin-seg spin-seg--blue" x="139" y="82" text-anchor="middle">+1</text>
+                <text class="spin-seg spin-seg--gold" x="168" y="132" text-anchor="middle">+2</text>
+                <text class="spin-seg spin-seg--blue" x="139" y="182" text-anchor="middle">+3</text>
+                <text class="spin-seg spin-seg--gold" x="81" y="182" text-anchor="middle">+5</text>
+                <text class="spin-seg spin-seg--blue" x="52" y="132" text-anchor="middle">+8</text>
+                <text class="spin-seg spin-seg--gold" x="81" y="82" text-anchor="middle">+10</text>
+                <!-- small raised center hub -->
+                <circle cx="110" cy="126" r="16" fill="#ffffff" stroke="#1d4fc4" stroke-width="5"/>
+                <circle cx="110" cy="123" r="6" fill="#e9eef7"/>
+              </g>
+            </svg>
           </div>
-        </section>
-
-        <section class="card">
-          <div class="card__head"><h2 class="card__title" data-i18n="this_week">This Week</h2></div>
-          <div class="week-strip" id="checkin-week"></div>
-          <p class="checkin-streak" id="checkin-streak"></p>
-          <p class="checkin-milestone" id="checkin-milestone"></p>
-        </section>
-      </div>
-
-      <section class="card">
-        <div class="card__head"><h2 class="card__title" data-i18n="past_checkins">Past Check-ins</h2></div>
-        <ul class="tx-list" id="checkin-history"></ul>
-      </section>
-    </section>
-
-    <!-- 3. Invite Friends -->
-    <section class="view" id="view-invite">
-      <div class="invite-entry">
-        <button class="btn-primary" id="invite-open-btn" data-i18n="invite_btn">👋 Invite Friends — Earn 80 points each</button>
-        <p class="invite-entry__note">Demo referral: both accounts get +80 pts when your friend verifies their campus account.</p>
-      </div>
-
-      <section class="card">
-        <div class="card__head"><h2 class="card__title" data-i18n="your_invite">Your Invite Link</h2></div>
-        <div class="invite-box">
-          <p class="invite-code">Code: <strong id="referral-code"></strong></p>
-          <div class="invite-row">
-            <input class="invite-input" id="invite-link" readonly>
-            <button class="btn-secondary" id="copy-link-btn">Copy link</button>
-            <button class="btn-secondary" id="copy-code-btn">Copy code</button>
-          </div>
-          <p class="invite-note">Your friend must register with this code, verify their account, and complete
-            their first eligible activity. You then earn <strong>+15 pts</strong>. Self-referrals and duplicate
-            accounts are blocked.</p>
+          <button class="btn-bento spin-modal__go" id="spin-go-btn" data-i18n="spin_btn">Spin the Wheel</button>
+          <p class="spin-result" id="spin-result" role="status"></p>
         </div>
-      </section>
-
-      <div class="checkin-grid">
-        <section class="card">
-          <div class="card__head"><h2 class="card__title" data-i18n="referral_claimable">Claimable Rewards</h2></div>
-          <ul class="referral-list" id="referral-claimable"></ul>
-        </section>
-        <section class="card">
-          <div class="card__head"><h2 class="card__title" data-i18n="referral_pending">Pending Referrals</h2></div>
-          <ul class="referral-list" id="referral-pending"></ul>
-        </section>
       </div>
-
-      <section class="card">
-        <div class="card__head"><h2 class="card__title" data-i18n="referral_history">Referral History</h2></div>
-        <ul class="tx-list" id="referral-history"></ul>
-      </section>
     </section>
 
     <!-- 4. Voucher Store -->
@@ -259,6 +245,7 @@
       <div class="store-filters" id="store-filters">
         <button class="store-filter is-active" data-cat="all" data-i18n="filter_all">All</button>
         <button class="store-filter" data-cat="fnb">Food &amp; Beverage</button>
+        <button class="store-filter" data-cat="service">Services</button>
         <button class="store-filter" data-cat="stationery">Stationery</button>
         <button class="store-filter" data-cat="printing">Printing</button>
         <button class="store-filter" data-cat="merch">Campus Merchandise</button>
@@ -271,12 +258,9 @@
     <!-- 5. My Rewards -->
     <section class="view" id="view-my-rewards">
       <div class="store-filters" id="myrewards-filters">
-        <button class="store-filter is-active" data-status="all" data-i18n="filter_all">All</button>
-        <button class="store-filter" data-status="unused" data-i18n="filter_unused">Unused</button>
-        <button class="store-filter" data-status="pending" data-i18n="filter_pending">Pending Collection</button>
-        <button class="store-filter" data-status="collected" data-i18n="filter_collected">Collected</button>
-        <button class="store-filter" data-status="used" data-i18n="filter_used">Used</button>
-        <button class="store-filter" data-status="expired" data-i18n="filter_expired">Expired</button>
+        <button class="store-filter is-active" data-status="active" data-i18n="mr_active">Active</button>
+        <button class="store-filter" data-status="used" data-i18n="mr_used">Used</button>
+        <button class="store-filter" data-status="past" data-i18n="mr_past">Past</button>
       </div>
       <div class="voucher-grid" id="my-rewards-list"></div>
     </section>
@@ -313,6 +297,6 @@
 
   <div class="toast" id="toast" role="status"></div>
 
-  <script src="js/main.js?v=46"></script>
+  <script src="js/main.js?v=76"></script>
 </body>
 </html>

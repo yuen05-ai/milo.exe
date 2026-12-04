@@ -158,6 +158,41 @@ const I18N = {
     lf_heatmap_note: "Colour intensity = how frequently items are reported lost in that area (demonstration data).",
     lf_demo_logic: "demo logic",
     lf_demo_data: "demo data",
+    mr_active: "Active",
+    mr_used: "Used",
+    mr_past: "Past",
+    mr_badge_active: "Active",
+    mr_badge_used: "Used",
+    mr_badge_past: "Expired",
+    mr_empty_active: "No active vouchers.",
+    mr_empty_used: "No used vouchers yet.",
+    mr_empty_past: "No expired vouchers.",
+    mr_code: "Code",
+    mr_redeemed: "Redeemed",
+    mr_expires: "Expires",
+    mr_used_on: "Used on",
+    mr_pickup: "Pickup",
+    mr_mark_used: "Mark used",
+    mr_mark_collected: "Mark collected",
+    store_empty_cat: "No vouchers in this category — try another one.",
+    stamp_title: "Daily Check-in",
+    stamp_sub: "Check in every day — fill all 7 stamps for a bonus.",
+    stamp_btn: "Check in +5 pts",
+    stamp_done: "Checked in today",
+    stamp_next_today: "Come back tomorrow for the next stamp!",
+    stamp_next_done: "Next stamp available in",
+    stamp_streak: "{n}-day streak",
+    stamp_day: "Day",
+    stamp_today: "Today",
+    stamp_checked: "Checked in today",
+    stamp_next_midnight: "Next stamp at midnight (Malaysia time).",
+    stamp_bonus: "+20 pts",
+    spin_modal_title: "Spin the Wheel!",
+    spin_won: "You won",
+    invitecard_title: "Invite a Friend",
+    invitecard_desc: "You and your friend can earn 80 points each.",
+    invitecard_btn: "Invite Friends",
+    invitecard_history: "View referral history →",
   },
   bm: {
     nav_home: "Utama",
@@ -284,6 +319,41 @@ const I18N = {
     lf_heatmap_note: "Keamatan warna = kekerapan barang dilaporkan hilang di kawasan tersebut (data demonstrasi).",
     lf_demo_logic: "logik demo",
     lf_demo_data: "data demo",
+    mr_active: "Aktif",
+    mr_used: "Telah diguna",
+    mr_past: "Lepas",
+    mr_badge_active: "Aktif",
+    mr_badge_used: "Telah diguna",
+    mr_badge_past: "Tamat tempoh",
+    mr_empty_active: "Tiada baucar aktif.",
+    mr_empty_used: "Tiada baucar diguna lagi.",
+    mr_empty_past: "Tiada baucar tamat tempoh.",
+    mr_code: "Kod",
+    mr_redeemed: "Ditebus",
+    mr_expires: "Tamat tempoh",
+    mr_used_on: "Diguna pada",
+    mr_pickup: "Kutipan",
+    mr_mark_used: "Tanda diguna",
+    mr_mark_collected: "Tanda dikutip",
+    store_empty_cat: "Tiada baucar dalam kategori ini — cuba kategori lain.",
+    stamp_title: "Daftar Harian",
+    stamp_sub: "Daftar setiap hari — lengkapkan 7 stem untuk bonus.",
+    stamp_btn: "Daftar +5 mata",
+    stamp_done: "Telah mendaftar hari ini",
+    stamp_next_today: "Jumpa esok untuk stem seterusnya!",
+    stamp_next_done: "Stem seterusnya dalam",
+    stamp_streak: "streak {n} hari",
+    stamp_day: "Hari",
+    stamp_today: "Hari ini",
+    stamp_checked: "Telah mendaftar hari ini",
+    stamp_next_midnight: "Stem seterusnya pada tengah malam (waktu Malaysia).",
+    stamp_bonus: "+20 mata",
+    spin_modal_title: "Putar Rodanya!",
+    spin_won: "Anda menang",
+    invitecard_title: "Jemput Sekawan",
+    invitecard_desc: "Anda dan rakan anda boleh mendapatkan 80 mata setiap seorang.",
+    invitecard_btn: "Jemput Rakan",
+    invitecard_history: "Lihat sejarah rujukan →",
   },
   zh: {
     nav_home: "首页",
@@ -410,6 +480,41 @@ const I18N = {
     lf_heatmap_note: "颜色深浅 = 该区域失物报告的频率（演示数据）。",
     lf_demo_logic: "演示逻辑",
     lf_demo_data: "演示数据",
+    mr_active: "可用",
+    mr_used: "已使用",
+    mr_past: "已过期",
+    mr_badge_active: "可用",
+    mr_badge_used: "已使用",
+    mr_badge_past: "已过期",
+    mr_empty_active: "没有可用的优惠券。",
+    mr_empty_used: "还没有已使用的优惠券。",
+    mr_empty_past: "没有已过期的优惠券。",
+    mr_code: "代码",
+    mr_redeemed: "兑换日期",
+    mr_expires: "有效期至",
+    mr_used_on: "使用日期",
+    mr_pickup: "领取地点",
+    mr_mark_used: "标记已使用",
+    mr_mark_collected: "标记已领取",
+    store_empty_cat: "该分类暂无优惠券 — 试试其他分类。",
+    stamp_title: "每日签到",
+    stamp_sub: "每天签到 — 集满 7 个印章可获得奖励。",
+    stamp_btn: "签到 +5 积分",
+    stamp_done: "今日已签到",
+    stamp_next_today: "明天再来盖下一个印章！",
+    stamp_next_done: "下一个印章倒计时：",
+    stamp_streak: "已连续 {n} 天",
+    stamp_day: "第 {n} 天",
+    stamp_today: "今天",
+    stamp_checked: "今日已签到",
+    stamp_next_midnight: "下一个印章在午夜（马来西亚时间）。",
+    stamp_bonus: "+20 积分",
+    spin_modal_title: "转动幸运转盘！",
+    spin_won: "你获得了",
+    invitecard_title: "邀请好友",
+    invitecard_desc: "你和你的朋友各得 80 积分。",
+    invitecard_btn: "邀请好友",
+    invitecard_history: "查看推荐历史 →",
   },
 };
 
@@ -710,9 +815,9 @@ function buildHeader() {
   host.innerHTML = `
     <header class="site-header">
       <div class="site-header__inner">
-        <a class="brand" href="index.html">
-          <span class="brand__logo">sp</span>
-          sape punya
+        <a class="brand" href="index.html" aria-label="SapePunya home">
+          <img class="brand__mark" src="images/logo-mark.png" alt="" draggable="false">
+          <span class="brand__wordmark"><span class="brand__word-sape">Sape</span><span class="brand__word-punya">Punya</span></span>
         </a>
         <button class="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">
           <span></span><span></span><span></span>
@@ -880,6 +985,22 @@ const VOUCHERS = [
     image: "images/voucher-stationery.png?v=2",
   },
   {
+    id: "uum-totebag", name: "UUM Totebag Collection", cost: 120, cat: "merch",
+    desc: "Limited-edition UUM totebag — three designs (UUM 1984 blue/red or the Take-It-Easy motif). Collect at the merch counter.",
+    valid: "Valid until 31 Dec 2026", expiry: "2026-12-31", stock: 30,
+    pickup: "Student Centre, Counter B",
+    terms: "Design subject to availability. Collect in person with your student ID.",
+    image: "images/voucher-totebag.png",
+  },
+  {
+    id: "uum-tshirt", name: "UUM UniUtama T-Shirt", cost: 150, cat: "merch",
+    desc: "Official UUM UniUtama Northern collared t-shirt (cream/blue/gold). Collect at the merch counter.",
+    valid: "Valid until 31 Dec 2026", expiry: "2026-12-31", stock: 30,
+    pickup: "Student Centre, Counter B",
+    terms: "Sizes S–XL, subject to availability. Collect in person with your student ID.",
+    image: "images/voucher-uumshirt.png",
+  },
+  {
     id: "merch", name: "Campus Merchandise Tote Bag", cost: 50, cat: "merch",
     desc: "Limited-edition milo.exe tote bag at the student centre.",
     valid: "Limited stock · Valid until 31 Dec 2026", expiry: "2026-12-31", stock: 20,
@@ -904,6 +1025,41 @@ const VOUCHERS = [
     image: "images/voucher-bubbletea.png",
     // five cups in a row, lower half of a wide photo — keep all cups in frame
     imgStyle: "object-position: 50% 70%;",
+  },
+  {
+    // EDIT ME: store name, voucher value (RM) and points cost below.
+    // Labelled "Demo voucher" until a real store partner is confirmed.
+    id: "dobi-rm5", name: "RM5 Dobi Voucher", cost: 60, cat: "service",
+    desc: "Get RM5 off any wash at the Campus Dobi (self-service laundromat).",
+    valid: "Demo voucher · Valid until 31 Dec 2026", expiry: "2026-12-31", stock: 60,
+    pickup: "Campus Dobi, Block C",
+    terms: "Demo voucher — RM5 off any washing machine cycle at the Campus Dobi (placeholder store). One redemption per student per day. Present the voucher code at the counter.",
+    image: "images/voucher-dobi.png",
+  },
+  {
+    id: "panmee-rm3", name: "RM3 Pan Mee Voucher", cost: 50, cat: "fnb",
+    desc: "Get RM3 off any Pan Mee bowl at the Campus Cafeteria noodle stall.",
+    valid: "Demo voucher · Valid until 31 Dec 2026", expiry: "2026-12-31", stock: 80,
+    pickup: null,
+    terms: "Demo voucher — RM3 off any Pan Mee bowl at the Campus Cafeteria noodle stall (placeholder store). One redemption per student per day. Show the voucher code before ordering.",
+    image: "images/voucher-panmee.png",
+  },
+  {
+    id: "nasikerabu-rm4", name: "RM4 Nasi Kerabu Voucher", cost: 60, cat: "fnb",
+    desc: "Get RM4 off a Nasi Kerabu set at the Campus Cafeteria Malay stall.",
+    valid: "Demo voucher · Valid until 31 Dec 2026", expiry: "2026-12-31", stock: 80,
+    pickup: null,
+    terms: "Demo voucher — RM4 off a Nasi Kerabu set at the Campus Cafeteria Malay stall (placeholder store). One redemption per student per day. Show the voucher code before ordering.",
+    image: "images/voucher-nasikerabu.png",
+  },
+  {
+    id: "lanyard-uum", name: "UUM Lanyard (UMCL-01/02)", cost: 40, cat: "merch",
+    desc: "Official UUM lanyard — two designs (UMCL-01 / UMCL-02), Universiti Utara Malaysia. Perfect for your student card and keys.",
+    valid: "Valid until 31 Dec 2026", expiry: "2026-12-31", stock: 100,
+    pickup: "Student Centre, Counter B",
+    terms: "Design subject to availability (UMCL-01 or UMCL-02). Collect in person with your student ID.",
+    image: "images/voucher-lanyard.png",
+    imgClass: "voucher-card__photo-wrap--tall",
   },
   {
     // EDIT ME: store name, voucher value (RM) and points cost below.
@@ -941,9 +1097,11 @@ function initTabs() {
   tabs.forEach((tab) => {
     tab.addEventListener("click", () => showView(tab.dataset.view));
   });
-  // deep links like rewards.html#checkin
+  // deep links like rewards.html#checkin; legacy #invite → Daily Check-in
   const hash = (location.hash || "").replace("#", "");
-  if (hash && document.getElementById("view-" + hash)) showView(hash);
+  const view = hash === "invite" ? "checkin" : hash;
+  if (view && document.getElementById("view-" + view)) showView(view);
+  else showView("checkin");
 
   document.querySelectorAll("[data-goto]").forEach((a) => {
     a.addEventListener("click", (e) => {
@@ -954,6 +1112,8 @@ function initTabs() {
 }
 
 function showView(name) {
+  const VALID = ["checkin", "store", "my-rewards", "history"];
+  if (!VALID.includes(name)) name = "checkin";
   document.querySelectorAll(".rewards-tab").forEach((t) => {
     t.classList.toggle("is-active", t.dataset.view === name);
   });
@@ -1051,51 +1211,22 @@ function currentStreak(data) {
 }
 
 function renderCheckin() {
-  const data = Store.load();
-  const status = document.getElementById("checkin-status");
+  // Stamp-card redesign: the old status strip / week strip / history list are
+  // replaced by renderStamps(); only the streak + milestone notes remain here.
   const btn = document.getElementById("checkin-claim-btn");
-  if (!status) return;
+  const milestone = document.getElementById("checkin-milestone");
+  if (!btn && !milestone) return;
 
-  const today = malaysiaToday();
-  const claimed = data.checkins.includes(today);
-  status.textContent = claimed ? "✅ " + t("ci_already") : t("ci_notyet");
-  btn.disabled = claimed;
-  document.getElementById("checkin-next").textContent =
-    t("ci_next") + " " + fmtCountdown(msUntilNextKlMidnight()) + " (" + t("ci_myt") + ").";
-
-  // weekly calendar (Mon–Sun of current KL week)
-  const nowKl = new Date(Date.now() + 8 * 3600e3);
-  const dayOfWeek = (nowKl.getUTCDay() + 6) % 7; // Mon=0
-  const monday = new Date(Date.parse(today + "T00:00:00Z") - dayOfWeek * 86400e3);
-  document.getElementById("checkin-week").innerHTML = [0, 1, 2, 3, 4, 5, 6]
-    .map((i) => {
-      const d = new Date(monday.getTime() + i * 86400e3).toISOString().slice(0, 10);
-      const done = data.checkins.includes(d);
-      const isToday = d === today;
-      return `
-        <div class="week-day ${done ? "is-done" : ""} ${isToday ? "is-today" : ""}">
-          <span class="week-day__label">${[t("week_mon"), t("week_tue"), t("week_wed"), t("week_thu"), t("week_fri"), t("week_sat"), t("week_sun")][i]}</span>
-          <span class="week-day__dot">${done ? "✓" : ""}</span>
-        </div>`;
-    })
-    .join("");
-
-  const streak = currentStreak(data);
-  const nextMilestone = [7, 14, 21].find((m) => m > streak) || 28;
-  document.getElementById("checkin-streak").textContent = `🔥 ${t("ci_streak")}: ${streak}`;
-  document.getElementById("checkin-milestone").textContent =
-    t("ci_milestone").replace("{pts}", Store.RULES.STREAK_MILESTONE).replace("{days}", nextMilestone - streak);
-
-  document.getElementById("checkin-history").innerHTML = [...data.checkins]
-    .sort()
-    .reverse()
-    .map((d) => `
-      <li class="tx tx--earn">
-        <span class="tx__icon">📅</span>
-        <div class="tx__meta"><p class="tx__desc">${t("reason_checkin")}</p><p class="tx__date">${d} (${t("ci_myt")})</p></div>
-        <span class="tx__amount">+${Store.RULES.CHECKIN} ${t("pts")}</span>
-      </li>`)
-    .join("") || `<li class="tx-empty">No check-ins yet.</li>`;
+  const data = Store.load();
+  const claimed = data.checkins.includes(malaysiaToday());
+  if (btn) btn.disabled = claimed;
+  if (milestone) {
+    const streak = currentStreak(data);
+    const nextMilestone = [7, 14, 21].find((m) => m > streak) || 28;
+    milestone.textContent = t("ci_milestone")
+      .replace("{pts}", Store.RULES.STREAK_MILESTONE)
+      .replace("{days}", nextMilestone - streak);
+  }
 }
 
 function claimCheckin() {
@@ -1136,6 +1267,9 @@ function myReferralCode() {
 }
 
 function renderInvite() {
+  // The Invite Friends view was folded into the Daily Check-in tab; nothing to
+  // render here any more (kept as a no-op for compatibility).
+  return;
   const data = Store.load();
   const code = myReferralCode();
   document.getElementById("referral-code").textContent = code;
@@ -1217,7 +1351,15 @@ function renderStore() {
   const data = Store.load();
   const balance = Store.balance(data);
 
-  const visible = VOUCHERS.filter((v) => currentCategory === "all" || v.cat === currentCategory);
+  // Hide vouchers this user has already redeemed — every voucher can be
+  // redeemed only once per user. They remain visible in My Rewards.
+  const redeemedIds = new Set(data.redeemed.map((r) => r.rewardId || r.voucherId));
+  const visible = VOUCHERS.filter((v) =>
+    (currentCategory === "all" || v.cat === currentCategory) && !redeemedIds.has(v.id));
+  if (!visible.length) {
+    list.innerHTML = `<p class="tx-empty">${t("store_empty_cat")}</p>`;
+    return;
+  }
   list.innerHTML = visible.map((v) => {
     const stock = getStock(data, v);
     const out = stock <= 0;
@@ -1230,7 +1372,7 @@ function renderStore() {
         : `<button class="voucher__redeem" disabled>${t("store_need")} ${v.cost - balance} ${t("pts")}</button>`;
     return `
       <article class="voucher-card">
-        <div class="voucher-card__photo-wrap">
+        <div class="voucher-card__photo-wrap ${v.imgClass || ""}">
           <img class="voucher-card__photo" src="${v.image}" alt="${v.name}"
                style="${v.imgStyle || "object-position: 50% 50%;"}"
                onerror="this.onerror=null;this.src='images/voucher-fallback.svg'">
@@ -1270,6 +1412,14 @@ function openRedeemModal(voucherId) {
   const modal = document.getElementById("redeem-modal");
   pendingRedeem = v.id;
 
+  // once-per-user guard: a voucher already redeemed by this user can't open
+  // the confirmation modal at all (deep-armed via devtools, stale tabs, etc.)
+  const meEmail = (typeof Account !== "undefined" && Account.current())?.email || "guest";
+  if (data.redeemed.some((r) => (r.rewardId || r.voucherId) === v.id && (r.ownerEmail || "guest") === meEmail)) {
+    showToast(t("already_redeemed") || "You have already redeemed this voucher.");
+    return;
+  }
+
   document.getElementById("redeem-modal-body").innerHTML = `
     <p><strong>${v.name}</strong> — ${v.cost} ${t("pts")}</p>
     <p>${v.desc}</p>
@@ -1298,7 +1448,15 @@ function confirmRedeem() {
   const v = VOUCHERS.find((x) => x.id === pendingRedeem);
   const data = Store.load();
 
-  // Re-validate at confirmation time (balance, stock, expiry).
+  // Re-validate at confirmation time (balance, stock, expiry) and enforce
+  // the once-per-user rule: a voucher already redeemed by this user cannot be
+  // redeemed again even if the store UI is bypassed.
+  const meEmail = (typeof Account !== "undefined" && Account.current())?.email || "guest";
+  if (data.redeemed.some((r) => (r.rewardId || r.voucherId) === v.id && (r.ownerEmail || "guest") === meEmail)) {
+    showToast(t("already_redeemed") || "You have already redeemed this voucher.");
+    closeRedeemModal();
+    return;
+  }
   const balance = Store.balance(data);
   const stock = getStock(data, v);
   if (balance < v.cost || stock <= 0 || malaysiaToday() > voucherExpiryIso(v)) {
@@ -1314,10 +1472,12 @@ function confirmRedeem() {
 
   const d = Store.load();
   d.voucherStock[v.id] = stock - 1;
+  const owner = (typeof Account !== "undefined" && Account.current())?.email || "guest";
   d.redeemed.unshift({
     id: "rw-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7),
     rewardId: v.id,
     name: v.name,
+    ownerEmail: owner,
     code,
     cost: v.cost,
     status: "unused",
@@ -1334,61 +1494,110 @@ function confirmRedeem() {
 
 /* ---------- My Rewards ---------- */
 
-let currentRewardStatus = "all";
+let currentRewardStatus = "active";
 
 function renderMyRewards() {
   const list = document.getElementById("my-rewards-list");
   if (!list) return;
   const data = Store.load();
 
-  // refresh statuses against today's date (expiry)
-  data.redeemed.forEach((r) => { r.status = rewardStatus(r) === "expired" && r.status !== "used" && r.status !== "collected" ? "expired" : r.status; });
+  // --- Classification: each voucher appears in exactly one tab ---
+  // Active  : not used/collected AND not expired (can still be used)
+  // Used    : already used or collected (kept here even after expiry)
+  // Past    : expired before the user used them (never used/collected)
+  // Uses the existing expiry rules + Malaysia-day helpers.
+  const classify = (r) => {
+    const usedLike = r.status === "used" || r.status === "collected";
+    const expired = rewardStatus(r) === "expired";
+    if (usedLike) return "used";
+    if (expired) return "past";
+    return "active";
+  };
 
-  const visible = data.redeemed.filter((r) => {
-    if (currentRewardStatus === "all") return true;
-    const s = r.status;
-    if (currentRewardStatus === "pending") return s === "pending";
-    return s === currentRewardStatus;
-  });
+  // refresh stored statuses so new redemptions/expiries land correctly too
+  data.redeemed.forEach((r) => { r.bucket = classify(r); });
+
+  const counts = { active: 0, used: 0, past: 0 };
+  data.redeemed.forEach((r) => { counts[r.bucket]++; });
+
+  const visible = data.redeemed.filter((r) => r.bucket === currentRewardStatus);
+
+  const emptyMsg = {
+    active: t("mr_empty_active"),
+    used: t("mr_empty_used"),
+    past: t("mr_empty_past"),
+  }[currentRewardStatus] || "";
 
   list.innerHTML = visible.map((r) => {
-    const s = rewardStatus(r);
-    const badge = { unused: t("filter_unused"), pending: t("filter_pending"), collected: t("filter_collected"), used: t("filter_used"), expired: t("filter_expired") }[s];
+    const badge = {
+      active: t("mr_badge_active"),
+      used: t("mr_badge_used"),
+      past: t("mr_badge_past"),
+    }[r.bucket];
+
+    // date line: expiry on Active/Past, date used on Used (when available)
+    let dateLine;
+    if (r.bucket === "used") {
+      dateLine = r.usedDate
+        ? `${t("mr_used_on")}: ${new Date(r.usedDate).toLocaleDateString()} · ${t("mr_expires")}: ${r.expiry}`
+        : `${t("mr_expires")}: ${r.expiry}`;
+    } else {
+      dateLine = `${t("mr_expires")}: ${r.expiry}`;
+    }
+
+    // match the redeemed voucher back to its store item (by rewardId/voucherId)
+    // so the card shows the same photo as the Voucher Store listing.
+    const storeItem = VOUCHERS.find((v) => v.id === r.rewardId || v.id === r.voucherId);
+    const photo = storeItem
+      ? `<div class="voucher-card__photo-wrap"><img class="voucher-card__photo" src="${storeItem.image}" alt="${r.name}"
+           style="${storeItem.imgStyle || "object-position: 50% 50%;"}"
+           onerror="this.onerror=null;this.src='images/voucher-fallback.svg'"></div>`
+      : `<div class="voucher-card__photo-wrap voucher-card__photo-wrap--fallback"><img class="voucher-card__photo" src="images/voucher-fallback.svg" alt="${r.name}"></div>`;
+
+    // actions: Active cards can be used/collected; Used/Past show no actions
+    let action = "";
+    if (r.bucket === "active") {
+      action = r.pickup
+        ? `<button class="btn-secondary btn-small" data-collect="${r.id}" data-i18n="mr_mark_collected">${t("mr_mark_collected")}</button>`
+        : `<button class="btn-secondary btn-small" data-use="${r.id}" data-i18n="mr_mark_used">${t("mr_mark_used")}</button>`;
+    }
+
     return `
-      <article class="voucher-card reward-card reward-card--${s}">
+      <article class="voucher-card reward-card reward-card--${r.bucket}" data-reward-id="${r.id}">
+        ${photo}
         <div class="reward-card__head">
-          <span class="reward-badge reward-badge--${s}">${badge}</span>
+          <span class="reward-badge reward-badge--${r.bucket}">${badge}</span>
         </div>
         <div class="voucher-card__body">
           <div class="voucher-card__top">
             <h3 class="voucher-card__name">${r.name}</h3>
-            <span class="voucher-card__cost">${r.cost} pts</span>
+            <span class="voucher-card__cost">${r.cost} ${t("pts")}</span>
           </div>
-          <p class="reward-code">Code: <strong>${r.code}</strong></p>
-          <p class="voucher-card__valid">Redeemed: ${new Date(r.date).toLocaleDateString()} · Expires: ${r.expiry}</p>
-          ${r.pickup ? `<p class="voucher-card__valid">📍 Pickup: ${r.pickup}</p>` : ""}
-          ${s === "pending" ? `<button class="btn-secondary btn-small" data-collect="${r.id}">Mark collected</button>` : ""}
-          ${s === "unused" && !r.pickup ? `<button class="btn-secondary btn-small" data-use="${r.id}">Mark used</button>` : ""}
+          <p class="reward-code">${t("mr_code")}: <strong>${r.code}</strong></p>
+          <p class="voucher-card__valid">${t("mr_redeemed")}: ${new Date(r.date).toLocaleDateString()} · ${dateLine}</p>
+          ${r.pickup ? `<p class="voucher-card__valid">📍 ${t("mr_pickup")}: ${r.pickup}</p>` : ""}
+          ${action}
         </div>
       </article>`;
-  }).join("") || `<p class="tx-empty">No rewards here yet — redeem something from the Voucher Store!</p>`;
+  }).join("") || `<p class="tx-empty">${emptyMsg}</p>`;
 
+  // wire active-card actions; using a voucher moves it to Used immediately
   list.querySelectorAll("[data-collect]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const d = Store.load();
-      const r = d.redeemed.find((x) => x.id === btn.dataset.collect);
-      if (r) r.status = "collected";
-      Store.save(d);
-      renderAll();
+      const r = data.redeemed.find((x) => x.id === btn.dataset.collect);
+      if (r) { r.status = "collected"; r.usedDate = new Date().toISOString(); }
+      Store.save(data);
+      renderMyRewards();
+      renderPoints();
     });
   });
   list.querySelectorAll("[data-use]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const d = Store.load();
-      const r = d.redeemed.find((x) => x.id === btn.dataset.use);
-      if (r) r.status = "used";
-      Store.save(d);
-      renderAll();
+      const r = data.redeemed.find((x) => x.id === btn.dataset.use);
+      if (r) { r.status = "used"; r.usedDate = new Date().toISOString(); }
+      Store.save(data);
+      renderMyRewards();
+      renderPoints();
     });
   });
 }
@@ -1454,19 +1663,30 @@ function renderAll() {
   applyLanguage();
   renderBalance();
   renderPoints();
+  renderStamps();
   renderDailyLogin();
-  renderOverview();
   renderCheckin();
-  renderInvite();
   renderStore();
   renderMyRewards();
   renderHistory();
 }
 
+// Surface renderer errors visibly during development instead of failing silently
+window.addEventListener("error", (e) => {
+  let d = document.getElementById("js-error");
+  if (!d) { d = document.createElement("div"); d.id = "js-error"; document.body.appendChild(d); }
+  d.textContent = "JSERROR: " + (e.message || e.error);
+});
+
 function renderBalance() {
+  const data = Store.load();
+  // title chip (always visible across tabs)
+  document.querySelectorAll(".balance-chip [data-balance]").forEach((el) => {
+    el.textContent = Store.balance(data);
+  });
+  // legacy overview balance card (if present)
   const card = document.querySelector(".balance-card");
   if (!card) return;
-  const data = Store.load();
   card.querySelector("[data-balance]").textContent = Store.balance(data);
   card.querySelector("[data-earned]").textContent = "+" + Store.totalEarned(data);
   card.querySelector("[data-spent]").textContent = "−" + Store.totalRedeemed(data);
@@ -1501,13 +1721,14 @@ function renderProfile() {
 const DAILY_GAMES_KEY = "milo_daily_games";
 
 // Editable reward list for the Spin Wheel (weights are relative likelihoods).
+// Values match the wheel segment labels (clockwise from top): +1,+2,+3,+5,+8,+10
 const SPIN_REWARDS = [
-  { points: 1,  weight: 30, label: "+1" },
-  { points: 2,  weight: 25, label: "+2" },
+  { points: 1,  weight: 28, label: "+1" },
+  { points: 2,  weight: 24, label: "+2" },
   { points: 3,  weight: 20, label: "+3" },
   { points: 5,  weight: 15, label: "+5" },
-  { points: 10, weight: 8,  label: "+10" },
-  { points: 20, weight: 2,  label: "+20" },
+  { points: 8,  weight: 9,  label: "+8" },
+  { points: 10, weight: 4,  label: "+10" },
 ];
 
 // Scratch card prize pool (equal chance).
@@ -1540,8 +1761,123 @@ function weightedSpinPick() {
 
 /* ---------- Daily Login bento rendering ---------- */
 
+/* ---------- 7-day stamp card ----------
+   The stamp row shows the current streak week: completed days get a coloured
+   stamp, today (when unclaimed) is highlighted as "Today", future days get a
+   light outline. Day 7 is a special gold stamp. Uses existing check-in
+   records and streak logic. */
+/* ---------- 7-day stamp card (reference design) ----------
+ * Day 1-7 tiles with themed icons; filled days show a coloured stamp, the
+ * next available day is highlighted with a "Today" chip, Day 7 is the gold
+ * gift tile with the +20 milestone badge. Uses existing check-in records,
+ * streak + milestone rules; no reward changes. */
+const STAMP_ICONS = ["check", "book", "pencil", "cup", "bike", "gradcap", "gift"];
+
+function stampIconSVG(icon) {
+  const defs = {
+    check: `
+      <defs><radialGradient id="g-check" cx="35%" cy="30%" r="80%"><stop offset="0%" stop-color="#6fa6f2"/><stop offset="100%" stop-color="#2E5AA7"/></radialGradient></defs>
+      <circle cx="24" cy="25" r="18" fill="url(#g-check)"/>
+      <ellipse cx="18" cy="16" rx="9" ry="6" fill="#80C5FF" opacity=".7"/>
+      <path d="M15 24 l6.5 6.5 L33 17" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <ellipse cx="24" cy="41" rx="13" ry="2.5" fill="#14243d" opacity=".12"/>`,
+    book: `
+      <path d="M8 12 h13 a4 4 0 0 1 4 4 v22 a6 6 0 0 0-6-4 H8 Z" fill="#2E5AA7"/>
+      <path d="M40 12 H27 a4 4 0 0 0-4 4 v22 a6 6 0 0 1 6-4 h11 Z" fill="#FFA62B"/>
+      <path d="M8 12 h13 a4 4 0 0 1 4 4 v4 H8 Z" fill="#3d6ec4"/>
+      <path d="M40 12 H27 a4 4 0 0 0-4 4 v4 h17 Z" fill="#ffba4d"/>
+      <ellipse cx="24" cy="42" rx="14" ry="2.5" fill="#14243d" opacity=".12"/>`,
+    pencil: `
+      <g transform="rotate(35 24 24)">
+        <rect x="18" y="6" width="12" height="24" rx="2" fill="#FFA62B"/>
+        <rect x="18" y="6" width="12" height="6" rx="2" fill="#2E5AA7"/>
+        <path d="M18 30 h12 l-6 9 Z" fill="#ffe3b3"/>
+        <path d="M23 34 l3 5 -6 0 Z" fill="#14243d"/>
+        <ellipse cx="24" cy="42" rx="12" ry="2.5" fill="#14243d" opacity=".12"/>
+      </g>`,
+    cup: `
+      <ellipse cx="20" cy="40" rx="14" ry="3.5" fill="#FFA62B"/>
+      <path d="M8 14 h24 v14 a10 10 0 0 1-24 0 Z" fill="#2E5AA7"/>
+      <path d="M10 14 h20 v6 H10 Z" fill="#80C5FF" opacity=".6"/>
+      <path d="M32 16 h5 a5 5 0 0 1 0 10 h-4" fill="none" stroke="#2E5AA7" stroke-width="4"/>
+      <ellipse cx="15" cy="19" rx="6" ry="2.5" fill="#80C5FF" opacity=".7"/>`,
+    bike: `
+      <circle cx="11" cy="32" r="8" fill="none" stroke="#2E5AA7" stroke-width="4"/>
+      <circle cx="37" cy="32" r="8" fill="none" stroke="#FFA62B" stroke-width="4"/>
+      <path d="M11 32 L20 16 h9 l8 16 M20 16 h9" fill="none" stroke="#14243d" stroke-width="3.5" stroke-linecap="round"/>
+      <ellipse cx="24" cy="42" rx="16" ry="2.5" fill="#14243d" opacity=".12"/>`,
+    gradcap: `
+      <path d="M4 20 L24 10 l20 10 -20 10 Z" fill="#2E5AA7"/>
+      <path d="M24 12 l16 8 -16 8 -16-8 Z" fill="#3d6ec4"/>
+      <path d="M14 26 v10 q10 7 20 0 v-10" fill="none" stroke="#2E5AA7" stroke-width="4"/>
+      <path d="M40 22 v11" stroke="#FFA62B" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="40" cy="35" r="2.5" fill="#FFA62B"/>`,
+    gift: `
+      <rect x="7" y="20" width="34" height="22" rx="5" fill="#FFA62B"/>
+      <rect x="7" y="20" width="34" height="9" rx="4" fill="#2E5AA7"/>
+      <rect x="19" y="20" width="10" height="22" fill="#2E5AA7"/>
+      <path d="M24 18 c-9 0-11-11-3-11 4 0 3 7 3 7 s1-7 3-7 c8 0 6 11-3 11 Z" fill="#FFA62B"/>
+      <path d="M15 8 l3 7 M9 12 l6 5 M33 8 l-3 7 M39 12 l-6 5" stroke="#FFA62B" stroke-width="3" stroke-linecap="round"/>`,
+  };
+  return `<svg viewBox="0 0 48 48">${defs[icon] || ""}</svg>`;
+}
+
+/* Stamping animation on today's stamp after a successful check-in */
+function stampToday() {
+  const row = document.getElementById("stamp-row");
+  if (!row) return;
+  const stamps = row.querySelectorAll(".stamp--filled");
+  const today = stamps[stamps.length - 1];
+  if (today) {
+    today.classList.add("stamp--just");
+    setTimeout(() => today.classList.remove("stamp--just"), 900);
+  }
+}
+
+function renderStamps() {
+  const row = document.getElementById("stamp-row");
+  if (!row) { const d=document.createElement("div"); d.id="js-error"; d.textContent="renderStamps: no #stamp-row"; document.body.appendChild(d); return; }
+  const data = Store.load();
+  const streak = currentStreak(data);
+  const claimedToday = data.checkins.includes(malaysiaToday());
+  const streakEl = document.getElementById("stamp-streak");
+  if (streakEl) {
+    streakEl.textContent = streak > 0 ? t("stamp_streak").replace("{n}", streak) : "";
+    streakEl.classList.toggle("stampcard__streak--show", streak > 0);
+  }
+  const btn = document.getElementById("checkin-claim-btn");
+  if (btn) {
+    btn.disabled = claimedToday;
+    btn.textContent = claimedToday ? t("stamp_done") : t("stamp_btn");
+  }
+  const statusLine = document.getElementById("checkin-status-line");
+  const next = document.getElementById("checkin-next");
+  if (statusLine) {
+    statusLine.textContent = claimedToday ? "✓ " + t("stamp_checked") : "";
+    statusLine.classList.toggle("stampcard__checked--show", claimedToday);
+  }
+  if (next) {
+    next.textContent = claimedToday ? t("stamp_next_midnight") : t("stamp_next_today");
+  }
+  let html = "";
+  for (let n = 1; n <= 7; n++) {
+    const filled = n <= Math.min(streak, 7);
+    const isNext = !claimedToday && n === Math.min(streak, 7) + 1;
+    const isGold = n === 7;
+    const dayLabel = t("stamp_day").replace("{n}", n);
+    html += `
+      <div class="stamp ${filled ? "stamp--filled" : ""} ${isNext ? "stamp--today" : ""} ${isGold ? "stamp--gold" : ""}" aria-label="${dayLabel}">
+        <span class="stamp__day">Day ${n}</span>
+        <span class="stamp__icon">${stampIconSVG(STAMP_ICONS[n - 1])}</span>
+        ${isGold ? `<span class="stamp__bonus">+20 pts</span>` : ""}
+        ${isNext ? `<span class="stamp__today">${t("stamp_today")}</span>` : ""}
+      </div>` + (n < 7 ? `<span class="stamp-dot"></span>` : "");
+  }
+  row.innerHTML = html;
+}
+
 function renderDailyLogin() {
-  const section = document.querySelector(".daily-login");
+  const section = document.querySelector(".stampcard");
   if (!section) return;
 
   const today = malaysiaToday();
@@ -1553,14 +1889,8 @@ function renderDailyLogin() {
     return ms > 0 ? "in " + fmtCountdown(ms) : "at midnight";
   };
 
-  // Check-in card
-  const checkinBtn = document.getElementById("bento-checkin-btn");
-  const checkinNote = document.getElementById("bento-checkin-note");
-  checkinBtn.disabled = claimed;
-  checkinBtn.textContent = claimed ? t("checkin_claimed") : t("checkin_btn");
-  checkinNote.textContent = claimed
-    ? "Next claim available " + nextIn() + " (Malaysia time)."
-    : "Resets at midnight, Malaysia time.";
+  // (The old bento check-in card is now the stamp card; check-in UI is
+  // rendered by renderStamps. Only spin/scratch lockouts are handled here.)
 
   // Spin card
   const me = (typeof Account !== "undefined" && Account.current()) || null;
@@ -1590,40 +1920,68 @@ function renderDailyLogin() {
 
 /* ---------- Spin Wheel ---------- */
 
+/* Spin Wheel popup: the big wheel spins automatically once opened; the
+   stopping angle is computed from the real prize so the winning segment
+   lands under the fixed pointer. Points are granted exactly once (guarded
+   by the per-day record, and the grant happens at animation end). */
+let spinning = false;
+
 function spinWheel() {
   const btn = document.getElementById("bento-spin-btn");
-  if (btn.disabled) return;
+  if (btn.disabled || spinning) return;
   const today = malaysiaToday();
   const me = (typeof Account !== "undefined" && Account.current()) || null;
   const email = me ? me.email : "guest";
   const games = dailyGamesFor(email);
-  if (games.spinDate === today) return; // double-guard
+  if (games.spinDate === today) { renderDailyLogin(); return; } // already used / reserved
 
-  const wheel = document.querySelector(".bento-wheel");
+  const overlay = document.getElementById("spin-overlay");
+  if (!overlay) return;
+  overlay.hidden = false;
+  document.getElementById("spin-result").textContent = "";
+  const wheel0 = document.getElementById("spin-wheel-big");
+  wheel0?.querySelectorAll(".spin-seg--win").forEach((p) => p.classList.remove("spin-seg--win"));
+
   const prize = weightedSpinPick();
-
-  // 6 segments of 60°; prize index → the wheel stops so that segment sits
-  // under the pointer at the top. Segments were drawn starting at 12 o'clock
-  // going clockwise; rotate by -(360 * turns + index * 60 + 30).
   const segIndex = SPIN_REWARDS.indexOf(prize);
-  const target = 360 * 5 + (segIndex * 60) + 30;
-  btn.disabled = true;
+  // middle of the winning segment must end at the top pointer:
+  // rotate by -(segIndex*60 + 30) + 360*turns
+  const target = 360 * 5 - (segIndex * 60 + 30);
+  // Reserve the day's reward immediately: closing/reopening mid-spin cannot
+  // start a second spin, and the pending result is always settled exactly once.
+  games.spinDate = today;
+  games.spinPoints = prize.points;
+  saveDailyGames(email, games);
+  spinning = true;
+  const wheel = document.getElementById("spin-wheel-big");
   if (wheel) {
-    wheel.style.transition = "transform 2.6s cubic-bezier(0.16, 1, 0.3, 1)";
+    wheel.style.transition = "none";
+    wheel.style.transform = "rotate(0deg)";
+    void wheel.getBoundingClientRect(); // flush
+    wheel.style.transition = "transform 2.8s cubic-bezier(0.16, 1, 0.3, 1)";
     wheel.style.transform = `rotate(${target}deg)`;
   }
 
   setTimeout(() => {
-    games.spinDate = today;
-    games.spinPoints = prize.points;
-    saveDailyGames(email, games);
-    Store.addTransaction(prize.points, `${t("reason_spin")}: +${prize.points} ${t("pts")}`, "achievement");
-    showToast(`🎡 Spin Wheel: +${prize.points} points!`);
+    const g = dailyGamesFor(email);
+    if (g.spinDate === today && !g.spinPaid) {
+      g.spinPaid = true;
+      saveDailyGames(email, g);
+      Store.addTransaction(prize.points, `${t("reason_spin")}: +${prize.points} ${t("pts")}`, "achievement");
+    }
+    // highlight the winning slice under the pointer
+    const winPath = wheel?.querySelector(`[data-seg="${segIndex}"]`);
+    if (winPath) winPath.classList.add("spin-seg--win");
+    const res = document.getElementById("spin-result");
+    if (res) res.textContent = `${t("spin_won")} +${prize.points} ${t("pts")}!`;
+    spinning = false;
     renderAll();
-    // keep the wheel at its final rotation after re-render
-    const w2 = document.querySelector(".bento-wheel");
-    if (w2) { w2.style.transition = "none"; w2.style.transform = `rotate(${target}deg)`; }
-  }, 2700);
+  }, 2900);
+}
+
+function closeSpinModal() {
+  document.getElementById("spin-overlay").hidden = true;
+  spinning = false;
 }
 
 /* ---------- Scratch Card ---------- */
@@ -1837,15 +2195,19 @@ document.addEventListener("DOMContentLoaded", () => {
   if (document.getElementById("rewards-tabs")) {
     initTabs();
 
-    document.getElementById("checkin-claim-btn")?.addEventListener("click", claimCheckin);
+    document.getElementById("checkin-claim-btn")?.addEventListener("click", () => {
+    claimCheckin();
+    stampToday();
+  });
     // Daily Login bento: check-in / spin / scratch
-    document.getElementById("bento-checkin-btn")?.addEventListener("click", () => {
-      if (document.getElementById("bento-checkin-btn").disabled) return;
-      claimCheckin();
-      const b = document.getElementById("bento-checkin-btn");
-      if (b) b.textContent = "Claimed today";
-    });
+    // (old bento check-in button removed — the stamp card owns check-in now)
     document.getElementById("bento-spin-btn")?.addEventListener("click", spinWheel);
+    document.getElementById("spin-close")?.addEventListener("click", closeSpinModal);
+    // full-width button inside the popup: one press = one spin (guards in spinWheel)
+    document.getElementById("spin-go-btn")?.addEventListener("click", spinWheel);
+    document.getElementById("spin-overlay")?.addEventListener("click", (e) => {
+      if (e.target === e.currentTarget) closeSpinModal();
+    });
     document.getElementById("bento-scratch-open-btn")?.addEventListener("click", openScratchCard);
     document.getElementById("bento-scratch-reveal-btn")?.addEventListener("click", () => {
       openScratchCard(); // pre-assigns today's prize if not yet awarded
@@ -1856,6 +2218,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Invite Friends popup
     document.getElementById("invite-open-btn")?.addEventListener("click", openInviteModal);
+    document.getElementById("invite-history-link")?.addEventListener("click", (e) => {
+      e.preventDefault();
+      showView("history");
+    });
     document.getElementById("invite-close")?.addEventListener("click", closeInviteModal);
     document.getElementById("invite-overlay")?.addEventListener("click", (e) => {
       if (e.target === e.currentTarget) closeInviteModal();
@@ -1899,6 +2265,7 @@ document.addEventListener("DOMContentLoaded", () => {
       renderMyRewards();
     });
   });
+  // (My Rewards filter labels use data-i18n: mr_active / mr_used / mr_past)
   // Points History: live free-text search
   document.getElementById("history-search")?.addEventListener("input", (e) => {
     historySearchText = e.target.value;

@@ -71,26 +71,34 @@ body {
 .brand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   text-decoration: none;
-  color: var(--ink);
-  font-weight: 700;
-  font-size: 1.15rem;
   white-space: nowrap;
 }
 
-.brand__logo {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, var(--brand), var(--brand-deep));
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.95rem;
+.brand__mark {
+  height: 36px;
+  width: auto;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.brand__wordmark {
   font-weight: 800;
-  letter-spacing: 0.5px;
+  font-size: 1.25rem;
+  letter-spacing: 0.2px;
+  line-height: 1;
+}
+
+.brand__word-sape { color: #1d4fc4; }
+.brand__word-punya { color: #f5a623; }
+
+[data-theme="dark"] .brand__word-sape { color: #7aa8ff; }
+
+@media (max-width: 400px) {
+  .brand__mark { height: 30px; }
+  .brand__wordmark { font-size: 1.05rem; }
 }
 
 .brand__logo .brand__cursor { color: var(--gold); }
@@ -506,6 +514,8 @@ body {
   width: 100%;
   overflow: hidden;
 }
+
+
 
 .voucher-card__photo {
   width: 100%;
@@ -2110,6 +2120,8 @@ input.auth-input:focus-visible {
 
 .bento-svg { width: 132px; height: auto; }
 
+.bento-svg--big { width: 190px; }
+
 .bento-coin { transform-box: fill-box; transform-origin: center; animation: bento-coin-bob 2.6s ease-in-out infinite; }
 
 @keyframes bento-coin-bob {
@@ -2404,4 +2416,377 @@ input.auth-input:focus-visible {
 
 @media (max-width: 400px) {
   .lang-switch { order: -1; margin-right: 2px; }
+}
+
+/* ---------- Rewards page redesign: balance chip, stamp card, duo grid, invite card, spin modal ---------- */
+.page-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
+.balance-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--gold-soft);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 10px 18px;
+  font-weight: 800;
+}
+
+.balance-chip__coin {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--gold), #e08c00);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+}
+
+.balance-chip__value { font-size: 1.3rem; font-weight: 800; color: #8a5b00; }
+
+.balance-chip__unit { color: #8a5b00; font-weight: 700; }
+
+/* Stamp card */
+/* Stamp card — reference design: icon tiles Day1-7, gold Day7 gift */
+.stampcard { padding: 22px 26px 18px; margin-bottom: 20px; }
+
+.stampcard__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.stampcard__head .card__title { margin: 0; font-size: 1.5rem; }
+
+.stampcard__sub { margin: 4px 0 0; font-size: 0.95rem; color: var(--ink-soft); }
+
+.stampcard__streak {
+  margin: 0;
+  font-weight: 800;
+  color: var(--brand-deep);
+  background: var(--gold-soft);
+  border-radius: 999px;
+  padding: 8px 16px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.stampcard__streak--show { opacity: 1; }
+
+.stamp-row {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  margin: 20px 0 18px;
+}
+
+.stamp { flex: 1 1 0; min-width: 0; }
+
+.stamp-dot {
+  flex: none;
+  width: 14px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding-bottom: 10px;
+}
+
+.stamp-dot::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #80C5FF;
+}
+
+.stamp {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  padding: 14px 2px 12px;
+  min-height: 110px;
+  background: var(--surface);
+  transition: box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.stamp__day {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.stamp__icon { width: 44px; height: 44px; }
+
+.stamp__icon svg { width: 100%; height: 100%; display: block; }
+
+.stamp--filled { border-color: var(--line); }
+
+.stamp--filled .stamp__icon { filter: saturate(1.1); }
+
+/* next available stamp highlighted */
+.stamp--today {
+  border: 2px solid var(--brand);
+  box-shadow: 0 4px 14px rgba(47, 111, 237, 0.25);
+}
+
+.stamp__today {
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--brand);
+  color: #fff;
+  font-size: 0.66rem;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* Day 7 gold gift tile */
+.stamp--gold {
+  background: linear-gradient(160deg, #fff6df, #ffedb8);
+  border: 2px solid var(--gold);
+  border-radius: 18px;
+}
+
+[data-theme="dark"] .stamp--gold {
+  background: linear-gradient(160deg, #3a2f18, #4d3d1c);
+}
+
+.stamp--gold .stamp__bonus {
+  background: var(--gold);
+  color: #14243d;
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.stamp--gold .stamp__day { color: #8a5b00; }
+
+[data-theme="dark"] .stamp--gold .stamp__day { color: #f5b52e; }
+
+/* stamping animation */
+.stamp--just { animation: stamp-pop 0.85s ease; }
+
+@keyframes stamp-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.15) rotate(-5deg); }
+  70% { transform: scale(0.96) rotate(2deg); }
+  100% { transform: scale(1); }
+}
+
+/* status row under stamps */
+.stampcard__status {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.stampcard__checked {
+  margin: 0;
+  font-weight: 600;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.stampcard__checked::before {
+  content: "✓";
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--line);
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+}
+
+.stampcard__checked--show { opacity: 1; }
+
+.stampcard__divider {
+  width: 1px;
+  height: 18px;
+  background: var(--line);
+}
+
+.stampcard__next { margin: 0; font-size: 0.9rem; color: var(--ink-soft); }
+
+.checkin-milestone { margin: 10px 0 0; font-size: 0.85rem; color: var(--ink-soft); }
+
+@media (max-width: 700px) {
+  .stamp-row { gap: 4px; padding-top: 10px; }
+  .stamp { padding: 8px 1px 7px; min-height: 88px; border-radius: 10px; }
+  .stamp__icon { width: 26px; height: 26px; }
+  .stamp__day { font-size: 0.6rem; }
+  .stamp__today { font-size: 0.54rem; padding: 2px 5px; top: -8px; }
+  .stamp__bonus { font-size: 0.52rem; padding: 2px 5px; white-space: nowrap; }
+  .stamp--gold { border-radius: 12px; }
+  .stampcard { padding: 16px 10px 14px; }
+  .stampcard__head { flex-direction: column; }
+}
+
+/* Spin + Scratch side by side */
+.duo-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+
+@media (max-width: 700px) {
+  .duo-grid { grid-template-columns: 1fr; }
+  .stamp-row { gap: 5px; }
+  .stamp { padding: 8px 2px 6px; min-height: 70px; }
+  .stamp__face { font-size: 1rem; }
+  .stamp__today { font-size: 0.56rem; }
+}
+
+/* Invite a Friend card */
+.invite-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 20px 24px;
+  margin-bottom: 20px;
+}
+
+.invite-card__body { flex: 1; min-width: 220px; }
+
+.invite-card__body .card__title { margin: 0; }
+
+.invite-card__desc { margin: 4px 0 0; color: var(--ink-soft); font-size: 0.92rem; }
+
+.invite-card__link {
+  color: var(--brand-deep);
+  font-weight: 700;
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.invite-card__link:hover { text-decoration: underline; }
+
+/* Spin Wheel popup */
+.spin-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 28, 40, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 300;
+  padding: 20px;
+}
+
+.spin-overlay[hidden] { display: none; }
+
+.spin-modal {
+  position: relative;
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 20px;
+  max-width: 380px;
+  width: 100%;
+  padding: 22px 24px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  text-align: center;
+}
+
+.spin-modal h3 { margin: 0 0 12px; }
+
+.spin-stage { display: flex; justify-content: center; }
+
+.spin-svg { width: 250px; height: auto; }
+
+.spin-result {
+  margin: 14px 0 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--success);
+  min-height: 1.4em;
+}
+
+/* wheel idle wobble on the card */
+.bento-wheel { animation: wheel-wobble 5s ease-in-out infinite; }
+
+@keyframes wheel-wobble {
+  0%, 100% { transform: rotate(0deg); }
+  45% { transform: rotate(7deg); }
+  70% { transform: rotate(-4deg); }
+}
+
+/* Spin wheel popup: labels, pointer, polish */
+.spin-seg {
+  font-family: "Segoe UI", Poppins, Arial, sans-serif;
+  font-weight: 800;
+  font-size: 19px;
+}
+
+.spin-seg--blue { fill: #ffffff; }   /* white on royal blue slices */
+.spin-seg--gold { fill: #14243d; }   /* deep navy on golden slices */
+
+.spin-seg--win { filter: brightness(1.18) saturate(1.25); }
+
+.spin-pointer {
+  /* fixed: only the wheel group spins */
+  transform-origin: 110px 6px;
+}
+
+.spin-modal__go {
+  width: 100%;
+  margin-top: 16px;
+  padding: 13px 18px;
+  font-size: 1rem;
+}
+
+.spin-modal .invite-modal__close { position: absolute; top: 14px; right: 14px; }
+
+.spin-stage { margin-top: 8px; }
+
+/* Small wheel card preview pointer (matches popup pointer direction) */
+.spin-pointer-mini {
+  transform-origin: 60px 2px;
+}
+
+/* My Rewards cards: photo at top (same proportions as store cards) */
+.reward-card .voucher-card__photo-wrap {
+  border-radius: 0;
+}
+
+.voucher-card__photo-wrap--fallback {
+  background: var(--brand-soft);
+}
+
+/* Invite a Friend card buddies (reference design) */
+.invite-card__art { flex: none; width: 150px; }
+
+.invite-buddies { width: 100%; height: auto; display: block; }
+
+@media (max-width: 640px) {
+  .invite-card__art { width: 84px; }
 }
