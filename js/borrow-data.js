@@ -66,7 +66,7 @@ function borrowGroupedLocationOptions(selectedValue) {
     const area = borrowAreaFor(l);
     (groups[area] = groups[area] || []).push(l);
   });
-  let html = "<option value=\"\">All locations</option>";
+  let html = `<option value="">${typeof t === "function" ? t("sb_all_locations") : "All locations"}</option>`;
   borrowAreaList().forEach((area) => {
     const items = groups[area] || [];
     if (!items.length) return;

@@ -62,7 +62,7 @@
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <input type="search" id="search-input" placeholder="Search items, brands or models — e.g. “Casio calculator”"
+          <input type="search" id="search-input" data-i18n-ph="sb_search_ph" placeholder="Search items, brands or models — e.g. “Casio calculator”"
             aria-label="Search borrowing items by keyword">
         </div>
         <button type="button" class="btn-smart" id="smart-search-btn" title="Interpret a natural language request">
@@ -133,7 +133,7 @@
       <div class="qb-section__head">
         <div>
           <h2 class="qb-section__title">Browse items</h2>
-          <p class="qb-section__hint">Everything here is free to borrow. Tap a card for condition, rules and duration.</p>
+          <p class="qb-section__hint" data-i18n="sb_browse_hint">Everything here is free to borrow. Tap a card for condition, rules and duration.</p>
         </div>
         <p class="result-line"><strong id="result-count">0</strong> items found</p>
       </div>
@@ -198,7 +198,7 @@
         <div class="qb-form">
           <div class="qb-field">
             <label for="qb-item" data-i18n="sb_qb_item">Required item</label>
-            <input type="text" id="qb-item" placeholder="e.g. power bank, raincoat, HDMI cable">
+            <input type="text" id="qb-item" data-i18n-ph="sb_qb_item_ph" placeholder="e.g. power bank, raincoat, HDMI cable">
           </div>
           <div class="qb-field">
             <label for="qb-location" data-i18n="sb_qb_location">Current campus location</label>
@@ -212,7 +212,7 @@
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
               stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            Find matches
+            <span data-i18n="sb_qb_find">Find matches</span>
           </button>
         </div>
         <div class="qb-results" id="qb-results" aria-live="polite"></div>
@@ -220,7 +220,7 @@
     </section>
 
     <!-- Post a Request entry point -->
-    <p class="qb-footnote">
+    <p class="qb-footnote" data-i18n="sb_footnote">
       SAPE PUNYA · Module 2 Smart Borrowing demo. Borrowing and lending are always free —
       no deposits, no fees, no point deductions. Owners approve every request and set the maximum duration.
       Sample catalogue entries are mock data with original generated placeholder images (SVG).
@@ -866,5 +866,6 @@
       });
     });
   </script>
+  <script src="js/chat-launcher.js?v=1"></script>
 </body>
 </html>

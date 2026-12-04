@@ -65,8 +65,13 @@ const I18N = {
     sb_qb_none_hint: "Try a broader keyword, or post a request so nearby owners can respond.",
     sb_browse_title: "Browse Items",
     sb_browse_hint: "Everything here is free to borrow. Tap a card for condition, rules and duration.",
+    sb_search_ph: "Search items, brands or models — e.g. “Casio calculator”",
+    sb_qb_item_ph: "e.g. power bank, raincoat, HDMI cable",
+    sb_all_locations: "All locations",
+    sb_footnote: "SAPE PUNYA · Module 2 Smart Borrowing demo. Borrowing and lending are always free — no deposits, no fees, no point deductions. Owners approve every request and set the maximum duration. Sample catalogue entries are mock data with original generated placeholder images (SVG).",
     sb_filter_category: "Category",
     sb_filter_sub: "Subcategory",
+    sb_all_subcategories: "All subcategories",
     sb_filter_area: "Campus area",
     sb_filter_avail: "Availability",
     sb_filter_brand: "Brand",
@@ -446,8 +451,13 @@ const I18N = {
     sb_qb_none_hint: "Cuba kata kunci yang lebih luas, atau hantar permintaan supaya pemilik berdekatan dapat respons.",
     sb_browse_title: "Lihat Item",
     sb_browse_hint: "Semua item di sini percuma untuk dipinjam. Ketik kad untuk keadaan, peraturan dan tempoh.",
+    sb_search_ph: "Cari item, jenama atau model — cth. “Kalkulator Casio”",
+    sb_qb_item_ph: "cth. power bank, baju hujan, kabel HDMI",
+    sb_all_locations: "Semua lokasi",
+    sb_footnote: "SAPE PUNYA · Demo Pinjaman Pintar Modul 2. Meminjam dan meminjamkan sentiasa percuma — tiada deposit, tiada yuran, tiada potongan mata. Pemilik meluluskan setiap permintaan dan menetapkan tempoh maksimum. Entri katalog contoh ialah data olok-olok dengan imej placeholder janaan asli (SVG).",
     sb_filter_category: "Kategori",
     sb_filter_sub: "Subkategori",
+    sb_all_subcategories: "Semua subkategori",
     sb_filter_area: "Kawasan kampus",
     sb_filter_avail: "Ketersediaan",
     sb_filter_brand: "Jenama",
@@ -812,8 +822,13 @@ const I18N = {
     sb_qb_none_hint: "尝试更广泛的关键词，或发布请求让附近的物主回应。",
     sb_browse_title: "浏览物品",
     sb_browse_hint: "所有物品均可免费借用。点击卡片查看状况、规则与期限。",
+    sb_search_ph: "搜索物品、品牌或型号 — 例如 “Casio 计算器”",
+    sb_qb_item_ph: "例如：充电宝、雨衣、HDMI 线",
+    sb_all_locations: "全部地点",
+    sb_footnote: "SAPE PUNYA · 模块2智能借用演示。借用与出借完全免费 — 无押金、无费用、不扣积分。物主批准每个请求并设定最长期限。示例目录条目为模拟数据，配原创生成的占位图片（SVG）。",
     sb_filter_category: "类别",
     sb_filter_sub: "子类别",
+    sb_all_subcategories: "全部子类别",
     sb_filter_area: "校园区域",
     sb_filter_avail: "可用性",
     sb_filter_brand: "品牌",
@@ -1045,6 +1060,7 @@ const LANG_KEY = "sape_punya_lang";
 const LANGS = [
   { code: "en", label: "EN", name: "English" },
   { code: "bm", label: "BM", name: "Bahasa Melayu" },
+  { code: "zh", label: "中文", name: "Chinese" },
 ];
 
 function getLang() {
@@ -2660,7 +2676,10 @@ function stampToday() {
 
 function renderStamps() {
   const row = document.getElementById("stamp-row");
-  if (!row) { const d=document.createElement("div"); d.id="js-error"; d.textContent="renderStamps: no #stamp-row"; document.body.appendChild(d); return; }
+  // stamp-row only exists on the Rewards page; other pages (e.g. Smart
+  // Borrowing) legitimately lack it, so exit quietly instead of appending
+  // on-screen debug output (which accumulated on every language switch).
+  if (!row) return;
   const data = Store.load();
   const streak = currentStreak(data);
   const claimedToday = data.checkins.includes(malaysiaToday());

@@ -277,7 +277,7 @@ const BorrowModule = {
     const el = document.querySelector(sel);
     if (!el) return;
     const cat = BORROW_CATEGORIES.find((c) => c.id === catId);
-    el.innerHTML = (withPlaceholder ? `<option value="">Choose a subcategory…</option>` : `<option value="">All subcategories</option>`) +
+    el.innerHTML = (withPlaceholder ? `<option value="">${t("sb_all_subcategories")}</option>` : `<option value="">${t("sb_all_subcategories")}</option>`) +
       (cat ? cat.subs.map((s) => `<option value="${s}">${s}</option>`).join("") : "");
   },
 
@@ -403,7 +403,7 @@ const BorrowModule = {
         const subSel = document.getElementById("filter-sub-new");
         if (subSel) {
           const cat = BORROW_CATEGORIES.find((c) => c.id === v);
-          subSel.innerHTML = "<option value=\"\">All subcategories</option>" +
+          subSel.innerHTML = `<option value="">${t("sb_all_subcategories")}</option>` +
             (cat ? cat.subs.map((x) => `<option value="${x}">${x}</option>`).join("") : "");
         }
         this.selectedSubs = new Set();
@@ -433,13 +433,13 @@ const BorrowModule = {
       subSel.dataset.built = "1";
       const allSubs = [];
       BORROW_CATEGORIES.forEach((c) => c.subs.forEach((x) => allSubs.push(x)));
-      subSel.innerHTML = "<option value=\"\">All subcategories</option>" +
+      subSel.innerHTML = `<option value="">${t("sb_all_subcategories")}</option>` +
         allSubs.map((x) => `<option value="${x}">${x}</option>`).join("");
     }
     const areaSel = document.getElementById("filter-area-new");
     if (areaSel && !areaSel.dataset.built) {
       areaSel.dataset.built = "1";
-      areaSel.innerHTML = "<option value=\"\">All locations</option>" +
+      areaSel.innerHTML = `<option value="">${t("sb_all_locations")}</option>` +
         borrowAreaList().map((a) => `<option value="${a}">${a}</option>`).join("");
     }
   },
@@ -520,7 +520,7 @@ const BorrowModule = {
             </button>
             <div class="flip-front__info">
               <h3 class="item-card__name">${item.name}</h3>
-              <p class="flip-front__hint">Tap to view details</p>
+              <p class="flip-front__hint" data-i18n="sb_flip_hint">${t("sb_flip_hint")}</p>
             </div>
           </div>
           <div class="flip-face flip-face--back">
@@ -537,7 +537,7 @@ const BorrowModule = {
               <p class="flip-back__row">by ${owner.name}${own ? " (you)" : ""} · ★ ${owner.rating}</p>
               <div class="flip-back__actions">
                 <button type="button" class="btn-borrow" data-borrow="${item.id}" ${avail && !own ? "" : "disabled"}>
-                  ${own ? "Your listing" : avail ? "Borrow" : "Unavailable"}
+                  ${own ? t("sb_card_own") : avail ? t("sb_card_borrow") : t("sb_card_unavailable")}
                 </button>
                 <button type="button" class="flip-back__details" data-details="${item.id}">View Details</button>
               </div>
