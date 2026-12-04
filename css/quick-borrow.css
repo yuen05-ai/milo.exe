@@ -131,7 +131,7 @@
 [data-theme="dark"] .qb-page .bento-card-entry__title { color: var(--ink); }
 [data-theme="dark"] .qb-page .bento-card-entry__icon { color: var(--gold); }
 [data-theme="dark"] .qb-page .modnav__link { color: var(--ink-soft); }
-[data-theme="dark"] .qb-page .modnav__link.is-active { background: var(--brand); color: #fff; }
+[data-theme="dark"] .qb-page .modnav__link.is-active { background: #2E5AA7; color: #fff; }
 [data-theme="dark"] .qb-page .search-shell__field,
 [data-theme="dark"] .qb-page .qb-field input,
 [data-theme="dark"] .qb-page .qb-field select,
@@ -189,6 +189,8 @@
   transition: background 0.15s ease, color 0.15s ease;
 }
 .modnav__link:hover { background: rgba(128, 197, 255, 0.16); color: var(--qb-ink); }
+.modnav__link.is-active { background: #2E5AA7; color: #fff; }
+.modnav__link.is-active:hover { background: #2E5AA7; color: #fff; }
 .modnav__link--soon { color: var(--qb-slate); cursor: help; }
 .modnav__soon {
   font-size: 0.62rem;
