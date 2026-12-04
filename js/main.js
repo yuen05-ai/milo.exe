@@ -177,7 +177,7 @@ const I18N = {
     ci_next: "Next claim available in",
     ci_myt: "Malaysia time",
     ci_streak: "Current streak",
-    ci_milestone: "Every 7 consecutive days earns +{pts} pts. Next milestone in {days} day(s).",
+    ci_milestone: "Streak bonus: every 7 days in a row earns +{pts} pts. {days} more day(s) to your next bonus.",
     store_out: "Out of stock",
     store_redeem: "Redeem",
     store_need: "Need",
@@ -225,10 +225,10 @@ const I18N = {
     stamp_next_today: "Come back tomorrow for the next stamp!",
     stamp_next_done: "Next stamp available in",
     stamp_streak: "{n}-day streak",
-    stamp_day: "Day",
+    stamp_day: "Day {n}",
     stamp_today: "Today",
-    stamp_checked: "Checked in today",
-    stamp_next_midnight: "Next stamp at midnight (Malaysia time).",
+    stamp_checked: "Today's stamp collected",
+    stamp_next_midnight: "Come back after midnight for your next stamp.",
     stamp_bonus: "+20 pts",
     spin_modal_title: "Spin the Wheel!",
     spin_won: "You won",
@@ -236,6 +236,182 @@ const I18N = {
     invitecard_desc: "You and your friend can earn 80 points each.",
     invitecard_btn: "Invite Friends",
     invitecard_history: "View referral history →",
+    // account menu + Reset Demo
+    menu_profile: "Profile",
+    menu_reset_demo: "Reset Demo",
+    reset_title: "Reset demo?",
+    reset_message: "This will reset everything for this account: your pet and its care progress, points balance and history, vouchers, check-ins, referrals, notifications, activity, reviews and profile fields — so you can try the whole demo from scratch.",
+    reset_cancel: "Cancel",
+    reset_confirm: "Reset everything",
+    reset_done: "Demo reset — everything is fresh again! 🐾",
+    // adoption flow
+    pet_hint: "Choose a companion, give it a name, then adopt!",
+    pet_name_label: "Pet name",
+    pet_name_ph: "e.g. Mochi, Milo",
+    pet_name_rule: "Letters, numbers and spaces only.",
+    adopt_btn: "Adopt pet",
+    pick_first: "Pick a pet above to continue.",
+    name_first: "Give your pet a name to continue.",
+    all_set: "All set — {species} is ready to be adopted!",
+    choose_first: "Please choose a pet first.",
+    name_blank: "Please give your pet a name — it cannot be blank.",
+    name_invalid: "Pet name must use English letters, numbers and spaces only.",
+    pet_waiting: "Your {species} is waiting for you…",
+    pet_preview_ph: "Pick an animal above to preview it here.",
+    // Account settings tab (profile.html static markup)
+    acct_settings_title: "Account settings",
+    acct_settings_desc: "Update your display name, faculty and preferred campus area, or manage your session.",
+    acct_edit: "Edit profile",
+    acct_logout: "Log out",
+    acct_privacy_title: "Privacy rules in effect",
+    acct_privacy_public: "✅ Public profiles show: display name, campus area, badges, reputation summary.",
+    acct_privacy_private: "🔒 Always private: email, phone number, private address, dorm room number, ownership verification evidence.",
+    acct_privacy_note: "Frontend-only demo: privacy is enforced in the UI (public view renders a filtered subset). With a backend, it must also be enforced in the API.",
+    acct_rewards_title: "Rewards",
+    acct_rewards_desc: "Your points balance comes from the same ledger as Rewards & History.",
+    acct_rewards_btn: "Open Rewards & History →",
+    // Profile page shell + tab labels
+    pf_title: "Profile",
+    pf_sub_signedin: "Your campus account, activity, reputation and notifications.",
+    pf_sub_signedout: "Sign in with your university email to access your campus profile.",
+    pf_tab_overview: "Overview",
+    pf_tab_activity: "My Activity",
+    pf_tab_reviews: "Trust & Reviews",
+    pf_tab_notifications: "Notifications",
+    pf_tab_account: "Account",
+    pf_tab_pet: "My Pet",
+    pet_page_sub: "Your campus companion — feed, clean and play daily to earn reward points.",
+    // Overview dashboard (renderOverview)
+    ov_verified: "Verified ✓",
+    ov_unverified: "Unverified",
+    ov_campus_notset: "Campus area not set",
+    ov_uum_student: "UUM student",
+    ov_edit_profile: "Edit profile",
+    ov_next_voucher: "Next voucher: {name} ({cost} pts)",
+    ov_tile_points: "Rewards Points",
+    ov_tile_points_hint: "View rewards & history →",
+    ov_tile_activity: "My Activity",
+    ov_tile_activity_hint: "Active items & deadlines →",
+    ov_tile_activity_empty: "No activity yet — explore campus services →",
+    ov_tile_reviews: "Trust & Reviews",
+    ov_tile_reviews_hint: "{n} review(s) →",
+    ov_tile_reviews_empty: "No reviews yet →",
+    // sign-in prompts per tab
+    pf_signin_profile: "Sign in to see this profile.",
+    pf_signin_activity: "Sign in to see your activity.",
+    pf_signin_reviews: "Sign in to see reviews.",
+    pf_signin_notifs: "Sign in to see your notifications.",
+    // My Activity tab
+    act_item: "Item",
+    act_demo_note: "Demo data — Modules 1 & 2 are not connected yet. These records will come from Lost & Found and Borrowing when integrated.",
+    act_lost: "My Lost Items",
+    act_lost_empty: "No lost items posted.",
+    act_ai: "AI Matching Results",
+    act_ai_empty: "No AI matches yet.",
+    act_lending: "My Lending Items",
+    act_lending_empty: "You are not lending anything.",
+    act_borrowing: "Active Borrowing",
+    act_borrowing_empty: "No active borrowing.",
+    act_pending: "Pending Requests",
+    act_pending_empty: "No pending requests.",
+    act_deadlines: "Upcoming Return Deadlines",
+    act_deadlines_empty: "No upcoming deadlines.",
+    act_view: "View",
+    act_items_label: "item(s)",
+    // Notifications tab
+    nt_open: "Open",
+    nt_mark_read: "Mark read",
+    nt_empty: "No notifications.",
+    nt_demo_note: "Demo notifications — AI matches, claims, borrowing requests, accept/reject, return reminders, overdue notices, points and achievements.",
+    nt_unread_count: "{n} unread",
+    nt_all_read: "all read",
+    nt_mark_all: "Mark all as read",
+    nt_marked_all: "All notifications marked as read.",
+    nt_rewards_link: "Rewards & full points history →",
+    // Trust & Reviews tab
+    tr_returns: "Successful returns",
+    tr_returns_hint: "Lost items marked Returned",
+    tr_ontime: "On-time rate",
+    tr_ontime_hint: "Lending & borrowing",
+    tr_rating: "Rating",
+    tr_rating_hint: "{n} review(s) received",
+    tr_ratings_title: "Ratings & Reviews",
+    tr_total: "{n} total",
+    tr_by: "by {who}",
+    tr_tx: "transaction",
+    tr_empty_title: "No reviews yet",
+    tr_empty_text: "Reviews appear here after you complete lending or borrowing transactions.",
+    tr_leave_title: "Leave a Review (demo)",
+    tr_leave_rule: "One review per completed transaction per reviewer",
+    tr_ph_tx: "Transaction ID (e.g. bo-1)",
+    tr_ph_about: "About email (e.g. aisyah@student.uum.edu.my)",
+    tr_r5: "Excellent",
+    tr_r4: "Good",
+    tr_r3: "OK",
+    tr_ph_text: "How was the transaction?",
+    tr_submit: "Submit review",
+    tr_ok: "Review submitted ✓",
+    tr_err_required: "Transaction ID and about-email are required.",
+    tr_err_blocked: "You have blocked this user — unblock them before interacting again.",
+    tr_err_dup: "You already reviewed this transaction — one review per transaction per reviewer.",
+    // Public profile view
+    pv_badges: "Achievement Badges",
+    pv_no_badges: "No badges yet.",
+    pv_trust: "Trust & Reputation",
+    pv_rep_returns: "Successful lost-item returns",
+    pv_rep_lends: "Completed lending transactions",
+    pv_rep_ontime: "On-time return rate",
+    pv_rep_overdue: "Confirmed overdue / violations",
+    pv_rep_rating: "User rating",
+    pv_rep_empty: "Not enough history — no completed returns or lending yet.",
+    pv_actions: "Actions",
+    pv_report: "Report User",
+    pv_block: "Block User",
+    pv_limited: "You are viewing a limited public profile",
+    // demo notification messages (structured, translated at render time)
+    dn_match: "AI found a possible match for {item} ({score})",
+    dn_claim: "Someone submitted a claim for your found {item}",
+    dn_request: "New borrowing request: {item}",
+    dn_accepted: "Your {item} request was accepted",
+    dn_rejected: "Your {item} request was rejected (unavailable)",
+    dn_reminder: "Reminder: return {item} by {due}",
+    dn_overdue: "Overdue: {item} was due {due}",
+    dn_points: "Daily check-in: +{pts} points",
+    dn_achievement: "🏆 Achievement unlocked: {name}",
+    adopt_title: "Adopt a {species}!",
+    // ledger reasons (structured, translated at render time)
+    reason_streak_n: "{n}-day check-in streak milestone",
+    reason_refsuccess: "Successful referral: {name}",
+    reason_redeem_item: "Redeemed reward: {name}",
+    reason_spin_pts: "Daily Spin Wheel: +{pts} pts",
+    reason_scratch_pts: "Daily Scratch Card: +{pts} pts",
+    reason_refjoined_code: "Referral joined: welcome bonus ({code})",
+    reason_invite_pts: "Invite Friends: earned +{pts} pts ({email})",
+    // activity demo statuses (structured, translated at render time)
+    st_returned: "Returned",
+    st_searching: "Searching",
+    st_lent_due: "Lent out · due {due}",
+    st_borrowing_due: "Borrowing · due {due}",
+    st_waiting_reply: "Waiting for lender reply",
+    st_match_reason: "Similar colour & category found at {place}",
+    item_student_card: "Student Card",
+    item_black_umbrella: "Black Umbrella",
+    item_calculator: "Casio fx-570 Calculator",
+    item_hdmi: "HDMI Cable",
+    item_racket: "Badminton Racket",
+    item_hdmi_return: "HDMI Cable return",
+    // voucher store
+    filter_fnb: "Food & Beverage",
+    filter_service: "Services",
+    filter_stationery: "Stationery",
+    filter_printing: "Printing",
+    filter_merch: "Campus Merchandise",
+    filter_partner: "Partner Rewards",
+    filter_grocery: "Grocery",
+    store_stock: "Stock remaining",
+    vcard_hint_details: "Tap card for details ⟳",
+    vcard_hint_back: "Tap card to flip back ⟳",
+    vcard_terms_title: "Details & terms",
   },
   bm: {
     nav_home: "Utama",
@@ -381,7 +557,7 @@ const I18N = {
     ci_next: "Tuntutan seterusnya dalam",
     ci_myt: "waktu Malaysia",
     ci_streak: "Streak semasa",
-    ci_milestone: "Setiap 7 hari berturut-turut memberi +{pts} mata. Pencapaian seterusnya dalam {days} hari.",
+    ci_milestone: "Bonus streak: setiap 7 hari berturut-turut memberi +{pts} mata. {days} hari lagi untuk bonus seterusnya.",
     store_out: "Kehabisan stok",
     store_redeem: "Tebus",
     store_need: "Perlu",
@@ -429,10 +605,10 @@ const I18N = {
     stamp_next_today: "Jumpa esok untuk stem seterusnya!",
     stamp_next_done: "Stem seterusnya dalam",
     stamp_streak: "streak {n} hari",
-    stamp_day: "Hari",
+    stamp_day: "Hari {n}",
     stamp_today: "Hari ini",
-    stamp_checked: "Telah mendaftar hari ini",
-    stamp_next_midnight: "Stem seterusnya pada tengah malam (waktu Malaysia).",
+    stamp_checked: "Stem hari ini telah dikutip",
+    stamp_next_midnight: "Kembali selepas tengah malam untuk stem seterusnya.",
     stamp_bonus: "+20 mata",
     spin_modal_title: "Putar Rodanya!",
     spin_won: "Anda menang",
@@ -440,6 +616,168 @@ const I18N = {
     invitecard_desc: "Anda dan rakan anda boleh mendapatkan 80 mata setiap seorang.",
     invitecard_btn: "Jemput Rakan",
     invitecard_history: "Lihat sejarah rujukan →",
+    menu_profile: "Profil",
+    menu_reset_demo: "Set Semula Demo",
+    reset_title: "Set semula demo?",
+    reset_message: "Ini akan menetapkan semula semua perkara untuk akaun ini: haiwan anda dan kemajuan penjagaannya, baki mata dan sejarah, baucar, daftar harian, rujukan, pemberitahuan, aktiviti, ulasan dan medan profil — supaya anda boleh cuba seluruh demo dari permulaan.",
+    reset_cancel: "Batal",
+    reset_confirm: "Set semula semua",
+    reset_done: "Demo telah diset semula — semuanya baharu semula! 🐾",
+    pet_hint: "Pilih rakan, berikan nama, kemudian bela!",
+    pet_name_label: "Nama haiwan",
+    pet_name_ph: "cth. Mochi, Milo",
+    pet_name_rule: "Huruf, nombor dan ruang sahaja.",
+    adopt_btn: "Pilih Haiwan Anda",
+    pick_first: "Pilih haiwan di atas untuk teruskan.",
+    name_first: "Beri nama haiwan anda untuk teruskan.",
+    all_set: "Semua sedia — {species} sedia untuk diadopsi!",
+    choose_first: "Sila pilih haiwan dahulu.",
+    name_blank: "Sila beri nama haiwan anda — nama tidak boleh kosong.",
+    name_invalid: "Nama haiwan mesti menggunakan huruf Inggeris, nombor dan ruang sahaja.",
+    pet_waiting: "{species} anda sedang menunggu anda…",
+    pet_preview_ph: "Pilih haiwan di atas untuk pratonton di sini.",
+    acct_settings_title: "Tetapan akaun",
+    acct_settings_desc: "Kemaskini nama paparan, fakulti dan kawasan kampus pilihan anda, atau urus sesi anda.",
+    acct_edit: "Sunting profil",
+    acct_logout: "Log keluar",
+    acct_privacy_title: "Peraturan privasi yang berkuat kuasa",
+    acct_privacy_public: "✅ Profil awam memaparkan: nama paparan, kawasan kampus, lencana, ringkasan reputasi.",
+    acct_privacy_private: "🔒 Sentiasa sulit: e-mel, nombor telefon, alamat peribadi, bilik asrama, bukti pemilikan.",
+    acct_privacy_note: "Demo frontend sahaja: privasi dikuatkuasakan dalam UI (paparan awam menunjukkan subset). Dengan backend, ia juga mesti dikuatkuasakan dalam API.",
+    acct_rewards_title: "Ganjaran",
+    acct_rewards_desc: "Baki mata anda datang daripada lejar yang sama seperti Ganjaran & Sejarah.",
+    acct_rewards_btn: "Buka Ganjaran & Sejarah →",
+    pf_title: "Profil",
+    pf_sub_signedin: "Akaun kampus, aktiviti, reputasi dan pemberitahuan anda.",
+    pf_sub_signedout: "Log masuk dengan e-mel universiti anda untuk akses profil kampus anda.",
+    pf_tab_overview: "Ringkasan",
+    pf_tab_activity: "Aktiviti Saya",
+    pf_tab_reviews: "Kepercayaan & Ulasan",
+    pf_tab_notifications: "Pemberitahuan",
+    pf_tab_account: "Akaun",
+    pf_tab_pet: "Haiwan Saya",
+    pet_page_sub: "Rakan kampus anda — beri makan, bersihkan dan bermain setiap hari untuk mendapat mata ganjaran.",
+    ov_verified: "Disahkan ✓",
+    ov_unverified: "Tidak disahkan",
+    ov_campus_notset: "Kawasan kampus belum ditetapkan",
+    ov_uum_student: "Pelajar UUM",
+    ov_edit_profile: "Sunting profil",
+    ov_next_voucher: "Baucher seterusnya: {name} ({cost} mata)",
+    ov_tile_points: "Mata Ganjaran",
+    ov_tile_points_hint: "Lihat ganjaran & sejarah →",
+    ov_tile_activity: "Aktiviti Saya",
+    ov_tile_activity_hint: "Item aktif & tarikh akhir →",
+    ov_tile_activity_empty: "Tiada aktiviti lagi — terokai perkhidmatan kampus →",
+    ov_tile_reviews: "Kepercayaan & Ulasan",
+    ov_tile_reviews_hint: "{n} ulasan →",
+    ov_tile_reviews_empty: "Tiada ulasan lagi →",
+    pf_signin_profile: "Log masuk untuk melihat profil ini.",
+    pf_signin_activity: "Log masuk untuk melihat aktiviti anda.",
+    pf_signin_reviews: "Log masuk untuk melihat ulasan.",
+    pf_signin_notifs: "Log masuk untuk melihat pemberitahuan anda.",
+    act_item: "Item",
+    act_demo_note: "Data demo — Modul 1 & 2 belum disambungkan. Rekod ini akan datang dari Hilang & Dijumpai dan Peminjaman apabila diintegrasikan.",
+    act_lost: "Barang Hilang Saya",
+    act_lost_empty: "Tiada barang hilang dilaporkan.",
+    act_ai: "Hasil Padanan AI",
+    act_ai_empty: "Tiada padanan AI lagi.",
+    act_lending: "Barang Pinjaman Saya",
+    act_lending_empty: "Anda tidak meminjamkan apa-apa.",
+    act_borrowing: "Peminjaman Aktif",
+    act_borrowing_empty: "Tiada peminjaman aktif.",
+    act_pending: "Permintaan Menunggu",
+    act_pending_empty: "Tiada permintaan menunggu.",
+    act_deadlines: "Tarikh Akhir Pemulangan",
+    act_deadlines_empty: "Tiada tarikh akhir akan datang.",
+    act_view: "Lihat",
+    act_items_label: "item",
+    nt_open: "Buka",
+    nt_mark_read: "Tandakan dibaca",
+    nt_empty: "Tiada pemberitahuan.",
+    nt_demo_note: "Pemberitahuan demo — padanan AI, tuntutan, permintaan pinjaman, terima/tolak, peringkat pemulangan, notis lewat, mata dan pencapaian.",
+    nt_unread_count: "{n} belum dibaca",
+    nt_all_read: "semua dibaca",
+    nt_mark_all: "Tandakan semua dibaca",
+    nt_marked_all: "Semua pemberitahuan ditandakan dibaca.",
+    nt_rewards_link: "Ganjaran & sejarah mata penuh →",
+    tr_returns: "Pemulangan berjaya",
+    tr_returns_hint: "Barang hilang ditandakan Dipulangkan",
+    tr_ontime: "Kadar tepi masa",
+    tr_ontime_hint: "Peminjaman & meminjam",
+    tr_rating: "Penilaian",
+    tr_rating_hint: "{n} ulasan diterima",
+    tr_ratings_title: "Penilaian & Ulasan",
+    tr_total: "{n} jumlah",
+    tr_by: "oleh {who}",
+    tr_tx: "transaksi",
+    tr_empty_title: "Tiada ulasan lagi",
+    tr_empty_text: "Ulasan akan muncul di sini selepas anda melengkapkan transaksi peminjaman.",
+    tr_leave_title: "Beri Ulasan (demo)",
+    tr_leave_rule: "Satu ulasan setiap transaksi selesai bagi setiap pengulas",
+    tr_ph_tx: "ID Transaksi (cth. bo-1)",
+    tr_ph_about: "E-mel berkenaan (cth. aisyah@student.uum.edu.my)",
+    tr_r5: "Cemerlang",
+    tr_r4: "Baik",
+    tr_r3: "OK",
+    tr_ph_text: "Bagaimanakah transaksi tersebut?",
+    tr_submit: "Hantar ulasan",
+    tr_ok: "Ulasan dihantar ✓",
+    tr_err_required: "ID Transaksi dan e-mel berkenaan diperlukan.",
+    tr_err_blocked: "Anda telah menyekat pengguna ini — nyahsekat sebelum berinteraksi lagi.",
+    tr_err_dup: "Anda telah mengulas transaksi ini — satu ulasan setiap transaksi bagi setiap pengulas.",
+    pv_badges: "Lencana Pencapaian",
+    pv_no_badges: "Tiada lencana lagi.",
+    pv_trust: "Kepercayaan & Reputasi",
+    pv_rep_returns: "Pemulangan barang hilang berjaya",
+    pv_rep_lends: "Transaksi peminjaman selesai",
+    pv_rep_ontime: "Kadar pemulangan tepi masa",
+    pv_rep_overdue: "Kes Lewat / pelanggaran disahkan",
+    pv_rep_rating: "Penilaian pengguna",
+    pv_rep_empty: "Sejarah tidak mencukupi — tiada pemulangan atau peminjaman selesai lagi.",
+    pv_actions: "Tindakan",
+    pv_report: "Laporkan Pengguna",
+    pv_block: "Sekat Pengguna",
+    pv_limited: "Anda sedang melihat profil awam terhad",
+    dn_match: "AI menjumpai padanan mungkin untuk {item} ({score})",
+    dn_claim: "Seseorang menghantar tuntutan untuk {item} anda yang dijumpai",
+    dn_request: "Permintaan pinjaman baharu: {item}",
+    dn_accepted: "Permintaan {item} anda diterima",
+    dn_rejected: "Permintaan {item} anda ditolak (tiada stok)",
+    dn_reminder: "Peringatan: pulangkan {item} sebelum {due}",
+    dn_overdue: "Lewat: {item} sepatutnya dipulangkan {due}",
+    dn_points: "Daftar harian: +{pts} mata",
+    dn_achievement: "🏆 Pencapaian dibuka: {name}",
+    adopt_title: "Adopsi {species}!",
+    reason_streak_n: "Pencapaian streak daftar harian {n} hari",
+    reason_refsuccess: "Rujukan berjaya: {name}",
+    reason_redeem_item: "Ganjaran ditebus: {name}",
+    reason_spin_pts: "Roda Putar Harian: +{pts} mata",
+    reason_scratch_pts: "Kad Garu Harian: +{pts} mata",
+    reason_refjoined_code: "Rujukan menyertai: bonus selamat datang ({code})",
+    reason_invite_pts: "Jemput Rakan: memperoleh +{pts} mata ({email})",
+    st_returned: "Dipulangkan",
+    st_searching: "Sedang dicari",
+    st_lent_due: "Dipinjamkan · tarikh akhir {due}",
+    st_borrowing_due: "Sedang dipinjam · tarikh akhir {due}",
+    st_waiting_reply: "Menunggu balasan pemberi pinjam",
+    st_match_reason: "Warna & kategori serupa dijumpai di {place}",
+    item_student_card: "Kad Pelajar",
+    item_black_umbrella: "Payung Hitam",
+    item_calculator: "Kalkulator Casio fx-570",
+    item_hdmi: "Kabel HDMI",
+    item_racket: "Raket Badminton",
+    item_hdmi_return: "Pemulangan Kabel HDMI",
+    filter_fnb: "Makanan & Minuman",
+    filter_service: "Perkhidmatan",
+    filter_stationery: "Alat Tulis",
+    filter_printing: "Percetakan",
+    filter_merch: "Barangan Kampus",
+    filter_partner: "Ganjaran Rakan Kongsi",
+    filter_grocery: "Barangan Runcit",
+    store_stock: "Stok berbaki",
+    vcard_hint_details: "Ketuk kad untuk maklumat ⟳",
+    vcard_hint_back: "Ketuk kad untuk kembali ⟳",
+    vcard_terms_title: "Maklumat & terma",
   },
   zh: {
     nav_home: "首页",
@@ -585,7 +923,7 @@ const I18N = {
     ci_next: "下次可领取时间：",
     ci_myt: "马来西亚时间",
     ci_streak: "当前连续天数",
-    ci_milestone: "每连续 7 天可获得 +{pts} 积分。距下一成就还有 {days} 天。",
+    ci_milestone: "连续签到奖励：每连续 7 天可获得 +{pts} 积分。还差 {days} 天即可获得下一个奖励。",
     store_out: "已售完",
     store_redeem: "兑换",
     store_need: "还差",
@@ -635,8 +973,8 @@ const I18N = {
     stamp_streak: "已连续 {n} 天",
     stamp_day: "第 {n} 天",
     stamp_today: "今天",
-    stamp_checked: "今日已签到",
-    stamp_next_midnight: "下一个印章在午夜（马来西亚时间）。",
+    stamp_checked: "今日印章已领取",
+    stamp_next_midnight: "午夜后回来领取下一个印章。",
     stamp_bonus: "+20 积分",
     spin_modal_title: "转动幸运转盘！",
     spin_won: "你获得了",
@@ -644,19 +982,74 @@ const I18N = {
     invitecard_desc: "你和你的朋友各得 80 积分。",
     invitecard_btn: "邀请好友",
     invitecard_history: "查看推荐历史 →",
+    menu_profile: "个人资料",
+    menu_reset_demo: "重置演示",
+    reset_title: "重置演示？",
+    reset_message: "这将重置此账户的所有内容：宠物与照顾进度、积分余额与历史、优惠券、每日签到、推荐、通知、活动、评价和资料字段 — 让你从头体验整个演示。",
+    reset_cancel: "取消",
+    reset_confirm: "重置全部",
+    reset_done: "演示已重置 — 一切恢复初始！🐾",
+    pet_hint: "选择一个伙伴，给它起个名字，然后领养！",
+    pet_name_label: "宠物名字",
+    pet_name_ph: "例如 Mochi、Milo",
+    pet_name_rule: "只能使用英文字母、数字和空格。",
+    adopt_btn: "领养宠物",
+    pick_first: "请先在上 方选择一只宠物。",
+    name_first: "请给宠物起个名字再继续。",
+    all_set: "一切就绪 — {species} 可以领养了！",
+    choose_first: "请先选择一只宠物。",
+    name_blank: "请给宠物起个名字 — 名字不能为空。",
+    name_invalid: "宠物名字只能使用英文字母、数字和空格。",
+    pet_waiting: "你的{species}正在等你…",
+    pet_preview_ph: "在上方选择一只动物即可在此预览。",
+    acct_settings_title: "账户设置",
+    acct_settings_desc: "更新你的显示名称、学院和偏好的校园区域，或管理你的登录会话。",
+    acct_edit: "编辑资料",
+    acct_logout: "退出登录",
+    acct_privacy_title: "生效中的隐私规则",
+    acct_privacy_public: "✅ 公开资料显示：显示名称、校园区域、徽章、信誉摘要。",
+    acct_privacy_private: "🔒 始终保密：电子邮件、电话号码、私人地址、宿舍房号、所有权验证证据。",
+    acct_privacy_note: "仅前端演示：隐私在界面层执行（公开视图只显示部分字段）。接入后端后，也必须在 API 层执行。",
+    acct_rewards_title: "奖励",
+    acct_rewards_desc: "你的积分余额与奖励及历史记录使用同一账本。",
+    acct_rewards_btn: "打开奖励与历史 →",
+    pf_title: "个人资料",
+    pf_sub_signedin: "你的校园账户、活动、信誉与通知。",
+    pf_sub_signedout: "使用你的大学电子邮件登录以访问校园个人资料。",
+    pf_tab_overview: "概览",
+    pf_tab_activity: "我的活动",
+    pf_tab_reviews: "信誉与评价",
+    pf_tab_notifications: "通知",
+    pf_tab_account: "账户",
+    pf_tab_pet: "我的宠物",
+    ov_verified: "已认证 ✓",
+    ov_unverified: "未认证",
+    ov_campus_notset: "未设置校园区域",
+    ov_uum_student: "UUM 学生",
+    ov_edit_profile: "编辑资料",
+    ov_next_voucher: "下一张优惠券：{name}（{cost} 积分）",
+    ov_tile_points: "奖励积分",
+    ov_tile_points_hint: "查看奖励与历史 →",
+    ov_tile_activity: "我的活动",
+    ov_tile_activity_hint: "进行中的项目与截止日期 →",
+    ov_tile_activity_empty: "暂无活动 — 探索校园服务 →",
+    ov_tile_reviews: "信誉与评价",
+    ov_tile_reviews_hint: "{n} 条评价 →",
+    ov_tile_reviews_empty: "暂无评价 →",
   },
 };
 
 const LANG_KEY = "sape_punya_lang";
+// Language switcher offers English & Bahasa Melayu only (Mandarin removed).
+// A saved "zh" preference falls back to English.
 const LANGS = [
   { code: "en", label: "EN", name: "English" },
   { code: "bm", label: "BM", name: "Bahasa Melayu" },
-  { code: "zh", label: "中文", name: "Mandarin" },
 ];
 
 function getLang() {
   const v = localStorage.getItem(LANG_KEY);
-  return I18N[v] ? v : "en";
+  return I18N[v] && LANGS.some((l) => l.code === v) ? v : "en";
 }
 
 function t(key) {
@@ -664,7 +1057,7 @@ function t(key) {
 }
 
 function setLang(lang) {
-  if (!I18N[lang]) return;
+  if (!LANGS.some((l) => l.code === lang) || !I18N[lang]) return;
   localStorage.setItem(LANG_KEY, lang);
   applyLanguage();
   // re-render dynamic content so generated strings (history suffixes, buttons,
@@ -816,11 +1209,46 @@ const Store = {
       "Daily Lucky Spin": "legacy-spin",
       "Daily Scratch Card": "legacy-scratch",
     };
-    data.transactions.forEach((t) => {
-      if (!t.source) {
-        t.source = "other";
+    // (d) legacy entries saved with plain-English reasons: map known texts to
+    // structured reasonMsg so the history follows the UI language.
+    const legacyReasons = [
+      { match: /^New account registration/, key: "src_registration" },
+      { match: /^Daily check-in$/, key: "reason_checkin" },
+      { match: /day check-in streak milestone$/, key: "reason_streak_n", numFromStart: true },
+      { match: /^Successful referral: /, key: "reason_refsuccess", param: "name" },
+      { match: /^Redeemed reward: /, key: "reason_redeem_item", param: "name" },
+      { match: /^Daily Spin Wheel: /, key: "reason_spin_pts", numFromEnd: true },
+      { match: /^Daily Scratch Card: /, key: "reason_scratch_pts", numFromEnd: true },
+      { match: /^Referral joined: welcome bonus /, key: "reason_refjoined_code", param: "code", parens: true },
+      { match: /^Invite Friends: earned/, key: "reason_invite_pts", parens: true },
+    ];
+    data.transactions.forEach((tx) => {
+      if (!tx.source) {
+        tx.source = "other";
         for (const [prefix, src] of Object.entries(legacySource)) {
-          if ((t.reason || "").startsWith(prefix)) { t.source = src; break; }
+          if ((tx.reason || "").startsWith(prefix)) { tx.source = src; break; }
+        }
+      }
+      if (!tx.reasonMsg && tx.reason) {
+        for (const rule of legacyReasons) {
+          const m = tx.reason.match(rule.match);
+          if (!m) continue;
+          const params = {};
+          if (rule.param) {
+            params[rule.param] = rule.parens
+              ? (tx.reason.match(/\(([^)]+)\)/)?.[1] || "").replace(/^:\s*/, "")
+              : tx.reason.slice(m[0].length).trim();
+            if (rule.key === "reason_refjoined_code") params.code = params[rule.param];
+          }
+          if (rule.numFromEnd) {
+            const num = tx.reason.match(/(\d+)/g);
+            params.pts = num ? num[num.length - 1] : 0;
+          }
+          if (rule.numFromStart) {
+            params.n = parseInt(m[0], 10) || 7;
+          }
+          tx.reasonMsg = { key: rule.key, params };
+          break;
         }
       }
     });
@@ -859,13 +1287,17 @@ const Store = {
   },
 
   // Core ledger write. points is signed; type derived from sign.
-  addTransaction(points, reason, source) {
+  // reasonMsg is optional structured i18n: { key, params } — when present the
+  // history renders t(key) with params substituted, so old entries follow the
+  // UI language instead of freezing the text at creation time.
+  addTransaction(points, reason, source, reasonMsg) {
     const data = this.load();
     const tx = {
       id: "tx-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8),
       type: points >= 0 ? "earn" : "spend",
       points,
       reason,
+      reasonMsg: reasonMsg || null,
       source,
       date: new Date().toISOString(),
     };
@@ -926,6 +1358,18 @@ function fmtCountdown(ms) {
 
 /* ---------- Header injection (shared across all pages) ---------- */
 
+// Minimal session reader for pages that don't load profile.js: mirrors
+// Account.current() using the same localStorage keys.
+function readSessionAccount() {
+  try {
+    const raw = localStorage.getItem("sape_punya_session");
+    if (!raw) return null;
+    const { email } = JSON.parse(raw);
+    const list = JSON.parse(localStorage.getItem("sape_punya_accounts") || "[]");
+    return list.find((a) => a.email.toLowerCase() === email.toLowerCase()) || null;
+  } catch (e) { return null; }
+}
+
 function buildHeader() {
   const host = document.getElementById("site-header");
   if (!host) return;
@@ -940,6 +1384,26 @@ function buildHeader() {
   const langButtons = LANGS.map((l) =>
     `<button class="lang-btn ${getLang() === l.code ? "is-active" : ""}" data-lang-btn="${l.code}"
        aria-pressed="${getLang() === l.code}" title="${l.name}">${l.label}</button>`).join("");
+
+  // header avatar shows the signed-in user's initials (falls back to "SP").
+  // profile.js (which defines Account/ProfileStore) is not loaded on every
+  // page, so read the same localStorage stores directly as a fallback.
+  const headerMe = (typeof Account !== "undefined" && Account.current()) || readSessionAccount() || null;
+  const headerInitials = headerMe
+    ? String(headerMe.name || "?").split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase()
+    : "SP";
+
+  // custom avatar: emoji + colour chosen in Edit Profile (per account).
+  // ProfileStore only exists on pages that load profile.js — guard for that.
+  let avatarEmoji = "";
+  let avatarColor = "";
+  if (headerMe && typeof ProfileStore !== "undefined") {
+    const prof = ProfileStore.getProfile(headerMe.email);
+    avatarEmoji = typeof prof.avatarEmoji === "string" ? prof.avatarEmoji : "";
+    avatarColor = typeof prof.avatarColor === "string" ? prof.avatarColor : "";
+  }
+  const avatarInner = avatarEmoji || headerInitials;
+  const avatarStyle = avatarColor ? ` style="background:${avatarColor}"` : "";
 
   host.innerHTML = `
     <header class="site-header">
@@ -967,9 +1431,17 @@ function buildHeader() {
           <a class="notif-bell" href="profile.html#notifications" aria-label="Notifications" title="Notifications">
             <span class="notif-bell__icon">🔔</span>
             <span class="notif-bell__badge" data-notif-badge hidden></span>
-          </a>          <a class="profile-avatar" href="profile.html" aria-label="Open Profile" title="Profile">
-            <span class="profile-avatar__inner">SP</span>
           </a>
+          <div class="account-menu">
+            <button class="profile-avatar account-menu__trigger" aria-label="Account menu" title="Account menu"
+              aria-haspopup="true" aria-expanded="false"${avatarStyle}>
+              <span class="profile-avatar__inner">${avatarInner}</span>
+            </button>
+            <div class="account-menu__dropdown" hidden>
+              <a class="account-menu__item" href="profile.html" data-i18n="menu_profile">${t("menu_profile")}</a>
+              <button class="account-menu__item account-menu__item--danger" id="reset-demo-btn" data-i18n="menu_reset_demo">${t("menu_reset_demo")}</button>
+            </div>
+          </div>
         </div>
       </div>
     </header>
@@ -991,6 +1463,32 @@ function buildHeader() {
     b.addEventListener("click", () => setLang(b.dataset.langBtn));
   });
 
+  // Account menu (profile avatar dropdown): toggle + close on outside click / Escape
+  const menuBtn = host.querySelector(".account-menu__trigger");
+  const menuDrop = host.querySelector(".account-menu__dropdown");
+  if (menuBtn && menuDrop) {
+    const closeMenu = () => {
+      menuDrop.hidden = true;
+      menuBtn.setAttribute("aria-expanded", "false");
+    };
+    menuBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const open = menuDrop.hidden;
+      menuDrop.hidden = !open;
+      menuBtn.setAttribute("aria-expanded", String(open));
+    });
+    document.addEventListener("click", (e) => {
+      if (!menuDrop.hidden && !host.querySelector(".account-menu").contains(e.target)) closeMenu();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeMenu();
+    });
+    menuDrop.querySelector("#reset-demo-btn")?.addEventListener("click", () => {
+      closeMenu();
+      openResetDemoModal();
+    });
+  }
+
   applyLanguage();
 
   renderPoints();
@@ -999,13 +1497,27 @@ function buildHeader() {
   document.addEventListener("profile:changed", renderNotifBadge);
 }
 
-// Unread notification count in the header. The count comes from profile.js's
-// window.sapeUnreadCount hook when present (profile page owns the store);
-// other pages report 0 since the demo store is per-page-session.
+// Unread notification count in the header. profile.js provides the exact
+// count via window.sapeUnreadCount when loaded; other pages read the same
+// localStorage store ("sape_punya_notifications") directly.
+function readUnreadCount() {
+  if (typeof window.sapeUnreadCount === "function") return window.sapeUnreadCount();
+  const me = readSessionAccount();
+  if (!me) return 0;
+  try {
+    const raw = localStorage.getItem("sape_punya_notifications");
+    const all = raw ? JSON.parse(raw) : {};
+    const entry = all[me.email];
+    // store format: { _v3: true, list: [...] } (current) or a plain array (legacy)
+    const list = Array.isArray(entry) ? entry : (entry && Array.isArray(entry.list) ? entry.list : []);
+    return list.filter((n) => !n.read).length;
+  } catch (e) { return 0; }
+}
+
 function renderNotifBadge() {
   const badge = document.querySelector("[data-notif-badge]");
   if (!badge) return;
-  const count = typeof window.sapeUnreadCount === "function" ? window.sapeUnreadCount() : 0;
+  const count = readUnreadCount();
   badge.hidden = count <= 0;
   badge.textContent = count > 99 ? "99+" : String(count);
 }
@@ -1021,6 +1533,89 @@ function renderPoints() {
     void pill.offsetWidth;
     pill.classList.add("points-pill--bump");
   }
+}
+
+/* ---------- Reset Demo (account menu) ----------
+ * Full demo reset for the signed-in account: removes the pet and care
+ * progress AND all demo data (points ledger, vouchers, check-in history,
+ * referrals, notifications, activity, reviews, profile fields, daily games)
+ * so every feature can be tried from scratch. Other accounts are untouched. */
+function openResetDemoModal() {
+  let modal = document.getElementById("reset-demo-modal");
+  if (!modal) {
+    modal = document.createElement("div");
+    modal.className = "modal-backdrop";
+    modal.id = "reset-demo-modal";
+    modal.hidden = true;
+    modal.innerHTML = `
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="reset-demo-title">
+        <h3 id="reset-demo-title">${t("reset_title")}</h3>
+        <div class="modal__body"><p>${t("reset_message")}</p></div>
+        <div class="modal__actions">
+          <button class="btn-secondary" id="reset-demo-cancel">${t("reset_cancel")}</button>
+          <button class="btn-danger" id="reset-demo-confirm">${t("reset_confirm")}</button>
+        </div>
+      </div>`;
+    document.body.appendChild(modal);
+    modal.querySelector("#reset-demo-cancel").addEventListener("click", () => { modal.hidden = true; });
+    modal.addEventListener("click", (e) => { if (e.target === modal) modal.hidden = true; });
+  } else {
+    // re-render text so the dialog follows the active language
+    modal.querySelector("#reset-demo-title").textContent = t("reset_title");
+    modal.querySelector(".modal__body p").textContent = t("reset_message");
+    modal.querySelector("#reset-demo-cancel").textContent = t("reset_cancel");
+    modal.querySelector("#reset-demo-confirm").textContent = t("reset_confirm");
+  }
+  modal.hidden = false;
+  modal.querySelector("#reset-demo-confirm").onclick = () => {
+    modal.hidden = true;
+    const me = (typeof Account !== "undefined" && Account.current()) || null;
+    if (!me) { showToast("Sign in first."); return; }
+    const email = me.email;
+
+    // 1. Pet + care progress
+    if (typeof PetStore !== "undefined" && PetStore.reset) PetStore.reset(petAccountId(me));
+
+    // 2. Points ledger: vouchers, check-ins, streaks, referrals, history
+    localStorage.removeItem(Store.KEY);
+
+    // 3. Per-account profile demo stores
+    ["sape_punya_notifications", "sape_punya_activity", "sape_punya_reviews",
+     "sape_punya_profile"].forEach((key) => {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return;
+        const all = JSON.parse(raw);
+        // stores are keyed by email (or wrapped objects keyed by email)
+        delete all[email];
+        localStorage.setItem(key, JSON.stringify(all));
+      } catch (e) { /* ignore malformed */ }
+    });
+
+    // 4. Daily games (spin/scratch limits) keyed per account
+    try {
+      const raw = localStorage.getItem(DAILY_GAMES_KEY);
+      if (raw) {
+        const all = JSON.parse(raw);
+        if (all[email]) { delete all[email]; localStorage.setItem(DAILY_GAMES_KEY, JSON.stringify(all)); }
+      }
+    } catch (e) { /* ignore */ }
+
+    // 5. Referrals store: drop this account's referral records
+    try {
+      if (typeof saveReferrals === "function" && typeof referralsAll === "function") {
+        const d = referralsAll();
+        delete d.claimedBy[email];
+        saveReferrals(d);
+      }
+    } catch (e) { /* ignore */ }
+
+    showToast(t("reset_done"));
+    document.dispatchEvent(new CustomEvent("pet:reset"));
+    document.dispatchEvent(new CustomEvent("rewards:changed"));
+    document.dispatchEvent(new CustomEvent("profile:changed"));
+    if (typeof renderAll === "function") renderAll();
+  };
 }
 
 /* ---------- Toast + modal helpers ---------- */
@@ -1181,16 +1776,7 @@ const VOUCHERS = [
     terms: "Demo voucher — RM4 off a Nasi Kerabu set at the Campus Cafeteria Malay stall (placeholder store). One redemption per student per day. Show the voucher code before ordering.",
     image: "images/voucher-nasikerabu.png",
   },
-  {
-    id: "lanyard-uum", name: "UUM Lanyard (UMCL-01/02)", cost: 40, cat: "merch",
-    desc: "Official UUM lanyard — two designs (UMCL-01 / UMCL-02), Universiti Utara Malaysia. Perfect for your student card and keys.",
-    valid: "Valid until 31 Dec 2026", expiry: "2026-12-31", stock: 100,
-    pickup: "Student Centre, Counter B",
-    terms: "Design subject to availability (UMCL-01 or UMCL-02). Collect in person with your student ID.",
-    image: "images/voucher-lanyard.png",
-    imgClass: "voucher-card__photo-wrap--tall",
-  },
-  {
+ {
     // EDIT ME: store name, voucher value (RM) and points cost below.
     // Labelled "Demo voucher" until a real store partner is confirmed.
     id: "grocery-rm5", name: "RM5 Grocery Voucher", cost: 100, cat: "grocery",    desc: "Get RM5 off groceries at the Campus Mini Mart.",
@@ -1206,6 +1792,110 @@ function voucherExpiryIso(v) {
     return new Date(Date.now() + v.expiryDays * 86400e3).toISOString().slice(0, 10);
   }
   return v.expiry;
+}
+
+/* Bahasa Melayu text for the voucher catalog, keyed by voucher id.
+   Missing fields fall back to the English catalog entry. */
+const VOUCHERS_BM = {
+  "caf-10": {
+    name: "Baucar Diskaun Kafeteria",
+    desc: "Jimat untuk makanan seterusnya di mana-mana gerai kafeteria kampus.",
+    valid: "Sah sehingga 31 Dis 2026",
+    terms: "Satu penebusan setiap pelajar setiap hari. Tunjukkan kod baucar di kaunter gerai.",
+  },
+  "drink": {
+    name: "Minuman Percuma (Kafe Kampus)",
+    desc: "Tebus mana-mana minuman saiz biasa di kaunter Kafe Kampus.",
+    valid: "Sah sehingga 31 Dis 2026",
+    terms: "Minuman saiz biasa sahaja. Tidak boleh digunakan dengan promosi lain.",
+  },
+  "print": {
+    name: "Kredit Percetakan ×10",
+    desc: "10 muka surat hitam-putih di kiosk percetakan perpustakaan.",
+    valid: "Sah selama 30 hari selepas penebusan",
+    terms: "Kredit tamat 30 hari selepas penebusan. Tidak boleh dikembalikan.",
+  },
+  "stationery": {
+    name: "Diskaun Alat Tulis 15%",
+    desc: "Diskaun 15% untuk alat tulis di kedai buku kampus.",
+    valid: "Sah sehingga 31 Jan 2027",
+    terms: "Diskaun untuk alat tulis sahaja. Tidak termasuk buku teks.",
+  },
+  "uum-totebag": {
+    name: "Koleksi Beg Tote UUM",
+    desc: "Beg tote UUM edisi terhad — tiga reka bentuk (biru/merah UUM 1984 atau motif Take-It-Easy). Kutip di kaunter merch.",
+    valid: "Sah sehingga 31 Dis 2026",
+    pickup: "Pusat Pelajar, Kaunter B",
+    terms: "Reka bentuk tertakluk kepada ketersediaan. Kutip secara peribadi dengan ID pelajar anda.",
+  },
+  "uum-tshirt": {
+    name: "Baju-T UniUtama UUM",
+    desc: "Baju-T berkolar rasmi UUM UniUtama Northern (krim/biru/emas). Kutip di kaunter merch.",
+    valid: "Sah sehingga 31 Dis 2026",
+    pickup: "Pusat Pelajar, Kaunter B",
+    terms: "Saiz S–XL, tertakluk kepada ketersediaan. Kutip secara peribadi dengan ID pelajar anda.",
+  },
+  "merch": {
+    name: "Beg Tote Merchandise Kampus",
+    desc: "Beg tote milo.exe edisi terhad di pusat pelajar.",
+    valid: "Stok terhad · Sah sehingga 31 Dis 2026",
+    pickup: "Pusat Pelajar, Kaunter B",
+    terms: "Kutip secara peribadi di lokasi kutipan dengan ID pelajar anda.",
+  },
+  "tumbler": {
+    name: "Tumbler Merchandise Kampus",
+    desc: "Tumbler kampus keluli tahan karat dalam warna perak, merah atau biru.",
+    valid: "Stok terhad · Sah sehingga 31 Dis 2026",
+    pickup: "Pusat Pelajar, Kaunter B",
+    terms: "Warna tertakluk kepada ketersediaan. Kutip secara peribadi dengan ID pelajar anda.",
+  },
+  "partner-bubble": {
+    name: "Rakan Kongsi: Diskaun 20% Bubble Tea",
+    desc: "Diskaun 20% untuk mana-mana minuman di kedai bubble tea luar kampus yang menyertai.",
+    valid: "Sah sehingga 30 Jun 2027",
+    terms: "Gerai yang menyertai sahaja. Tunjukkan kod baucar sebelum membuat pesanan.",
+  },
+  "dobi-rm5": {
+    name: "Baucar Dobi RM5",
+    desc: "Diskaun RM5 untuk mana-mana basuhan di Campus Dobi (dobi layan diri).",
+    valid: "Baucar demo · Sah sehingga 31 Dis 2026",
+    pickup: "Campus Dobi, Blok C",
+    terms: "Baucar demo — diskaun RM5 untuk mana-mana basuhan mesin basuh di Campus Dobi (kedai placeholder). Satu penebusan setiap pelajar setiap hari. Tunjukkan kod baucar di kaunter.",
+  },
+  "panmee-rm3": {
+    name: "Baucar Pan Mee RM3",
+    desc: "Diskaun RM3 untuk mana-mana mangkuk Pan Mee di gerai mi Kafeteria Kampus.",
+    valid: "Baucar demo · Sah sehingga 31 Dis 2026",
+    terms: "Baucar demo — diskaun RM3 untuk mana-mana mangkuk Pan Mee di gerai mi Kafeteria Kampus (kedai placeholder). Satu penebusan setiap pelajar setiap hari. Tunjukkan kod baucar sebelum membuat pesanan.",
+  },
+  "nasikerabu-rm4": {
+    name: "Baucar Nasi Kerabu RM4",
+    desc: "Diskaun RM4 untuk set Nasi Kerabu di gerai Melayu Kafeteria Kampus.",
+    valid: "Baucar demo · Sah sehingga 31 Dis 2026",
+    terms: "Baucar demo — diskaun RM4 untuk set Nasi Kerabu di gerai Melayu Kafeteria Kampus (kedai placeholder). Satu penebusan setiap pelajar setiap hari. Tunjukkan kod baucar sebelum membuat pesanan.",
+  },
+  "grocery-rm5": {
+    name: "Baucar Runcit RM5",
+    desc: "Diskaun RM5 untuk barangan runcit di Campus Mini Mart.",
+    valid: "Baucar demo · Sah sehingga 31 Dis 2026",
+    pickup: "Campus Mini Mart, Kaunter A",
+    terms: "Baucar demo — diskaun RM5 untuk barangan runcit di Campus Mini Mart (kedai placeholder). Satu penebusan setiap pelajar setiap hari. Tunjukkan kod baucar di kaunter.",
+  },
+};
+
+// Localized voucher field: uses VOUCHERS_BM in BM mode, falls back to English.
+function vField(v, field) {
+  if (getLang() === "bm") {
+    const bm = VOUCHERS_BM[v.id];
+    if (bm && bm[field]) return bm[field];
+  }
+  return v[field];
+}
+
+// HTML-escape helper (mirrors the one in profile.js so store/history templates
+// are safe on pages that don't load profile.js).
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
 function getStock(data, v) {
@@ -1369,13 +2059,15 @@ function claimCheckin() {
   Store.save(data);
 
   const streak = currentStreak(data);
-  Store.addTransaction(Store.RULES.CHECKIN, `${t("reason_checkin")}`, "checkin");
+  Store.addTransaction(Store.RULES.CHECKIN, t("reason_checkin"), "checkin",
+    { key: "reason_checkin" });
 
   // Seven-day milestone: awarded once per completed streak length.
   if (streak > 0 && streak % 7 === 0 && !data.milestonesClaimed.includes(streak)) {
     data.milestonesClaimed.push(streak);
     Store.save(data);
-    Store.addTransaction(Store.RULES.STREAK_MILESTONE, `${streak} ${t("reason_streak")}`, "streak");
+    Store.addTransaction(Store.RULES.STREAK_MILESTONE, `${streak} ${t("reason_streak")}`, "streak",
+      { key: "reason_streak", params: { n: streak } });
     showToast(`📅 +${Store.RULES.CHECKIN} pts! 🏆 ${streak}-day streak milestone +${Store.RULES.STREAK_MILESTONE} pts!`);
   } else {
     showToast(`📅 Check-in claimed: +${Store.RULES.CHECKIN} points!`);
@@ -1448,7 +2140,8 @@ function renderInvite() {
       if (!ref || ref.status !== "claimable") return; // already claimed or invalid
       ref.status = "claimed";
       Store.save(d);
-      Store.addTransaction(Store.RULES.REFERRAL, `Successful referral: ${ref.name}`, "referral");
+      Store.addTransaction(Store.RULES.REFERRAL, `Successful referral: ${ref.name}`, "referral",
+        { key: "reason_refsuccess", params: { name: ref.name } });
       showToast(`🤝 Referral claimed: +${Store.RULES.REFERRAL} points!`);
       renderAll();
     });
@@ -1500,28 +2193,60 @@ function renderStore() {
         ? `<button class="voucher__redeem" data-voucher="${v.id}">${t("store_redeem")} · ${v.cost} ${t("pts")}</button>`
         : `<button class="voucher__redeem" disabled>${t("store_need")} ${v.cost - balance} ${t("pts")}</button>`;
     return `
-      <article class="voucher-card">
-        <div class="voucher-card__photo-wrap ${v.imgClass || ""}">
-          <img class="voucher-card__photo" src="${v.image}" alt="${v.name}"
-               style="${v.imgStyle || "object-position: 50% 50%;"}"
-               onerror="this.onerror=null;this.src='images/voucher-fallback.svg'">
-        </div>
-        <div class="voucher-card__body">
-          <div class="voucher-card__top">
-            <h3 class="voucher-card__name">${v.name}</h3>
-            <span class="voucher-card__cost">${v.cost} pts</span>
+      <article class="voucher-card vcard" tabindex="0" aria-label="${esc(vField(v, "name"))} — click to flip for details">
+        <div class="vcard__inner">
+          <div class="vcard__face vcard__front">
+            <div class="voucher-card__photo-wrap ${v.imgClass || ""}">
+              <img class="voucher-card__photo" src="${v.image}" alt="${esc(vField(v, "name"))}"
+                   style="${v.imgStyle || "object-position: 50% 50%;"}"
+                   onerror="this.onerror=null;this.src='images/voucher-fallback.svg'">
+            </div>
+            <div class="voucher-card__body">
+              <div class="voucher-card__top">
+                <h3 class="voucher-card__name">${esc(vField(v, "name"))}</h3>
+                <span class="voucher-card__cost">${v.cost} ${t("pts")}</span>
+              </div>
+              <p class="voucher-card__valid"><strong>${esc(vField(v, "valid"))}</strong></p>
+              ${btn}
+              <span class="vcard__hint">${t("vcard_hint_details")}</span>
+            </div>
           </div>
-          <p class="voucher-card__desc">${v.desc}</p>
-          <p class="voucher-card__valid">${v.valid} · Stock: ${stock}</p>
-          ${v.pickup ? `<p class="voucher-card__valid">📍 Pickup: ${v.pickup}</p>` : ""}
-          <details class="voucher-card__terms">
-            <summary>Details &amp; terms</summary>
-            <p>${v.terms}</p>
-          </details>
-          ${btn}
+          <div class="vcard__face vcard__back">
+            <div class="voucher-card__body">
+              <div class="voucher-card__top">
+                <h3 class="voucher-card__name">${esc(vField(v, "name"))}</h3>
+                <span class="voucher-card__cost">${v.cost} ${t("pts")}</span>
+              </div>
+              <p class="voucher-card__desc">${esc(vField(v, "desc"))}</p>
+              <p class="voucher-card__valid">${esc(vField(v, "valid"))}</p>
+              <p class="voucher-card__valid">${t("store_stock")}: ${stock}</p>
+              ${v.pickup ? `<p class="voucher-card__valid">📍 ${t("mr_pickup")}: ${esc(vField(v, "pickup"))}</p>` : ""}
+              <div class="vcard__terms-box">
+                <h4>${t("vcard_terms_title")}</h4>
+                <p>${esc(vField(v, "terms"))}</p>
+              </div>
+              <span class="vcard__hint">${t("vcard_hint_back")}</span>
+            </div>
+          </div>
         </div>
       </article>`;
   }).join("");
+
+  // Flip on click / Enter. The redeem button keeps its own handler and must
+  // not trigger the flip.
+  list.querySelectorAll(".vcard").forEach((card) => {
+    const flip = () => card.classList.toggle("is-flipped");
+    card.addEventListener("click", (e) => {
+      if (e.target.closest("[data-voucher]")) return;
+      flip();
+    });
+    card.addEventListener("keydown", (e) => {
+      if ((e.key === "Enter" || e.key === " ") && e.target === card) {
+        e.preventDefault();
+        flip();
+      }
+    });
+  });
 
   list.querySelectorAll("[data-voucher]").forEach((btn) => {
     btn.addEventListener("click", () => openRedeemModal(btn.dataset.voucher));
@@ -1550,11 +2275,11 @@ function openRedeemModal(voucherId) {
   }
 
   document.getElementById("redeem-modal-body").innerHTML = `
-    <p><strong>${v.name}</strong> — ${v.cost} ${t("pts")}</p>
-    <p>${v.desc}</p>
-    <p>${v.valid}${v.pickup ? ` · 📍 Pickup: ${v.pickup}` : ""}</p>
+    <p><strong>${esc(vField(v, "name"))}</strong> — ${v.cost} ${t("pts")}</p>
+    <p>${esc(vField(v, "desc"))}</p>
+    <p>${esc(vField(v, "valid"))}${v.pickup ? ` · 📍 ${t("mr_pickup")}: ${esc(vField(v, "pickup"))}` : ""}</p>
     <p class="modal__balance">${t("your_balance")} <strong>${balance} ${t("pts")}</strong> → ${t("after_redemption")} <strong>${balance - v.cost} ${t("pts")}</strong></p>
-    <p class="modal__terms">${v.terms}</p>
+    <p class="modal__terms">${esc(vField(v, "terms"))}</p>
   `;
   const confirmBtn = document.getElementById("redeem-confirm");
   const blocked = balance < v.cost || stock <= 0 || malaysiaToday() > voucherExpiryIso(v);
@@ -1597,7 +2322,8 @@ function confirmRedeem() {
   // Deduct points, reduce stock, create the redeemed reward atomically.
   const code = "MILO-" + v.id.toUpperCase().replace(/[^A-Z0-9]/g, "") + "-" + Date.now().toString(36).toUpperCase().slice(-6);
   const expiry = voucherExpiryIso(v);
-  Store.addTransaction(-v.cost, `${t("reason_redeem")}: ${v.name}`, "redeem");
+  Store.addTransaction(-v.cost, `${t("reason_redeem")}: ${v.name}`, "redeem",
+    { key: "reason_redeem_item", params: { name: v.name } });
 
   const d = Store.load();
   d.voucherStock[v.id] = stock - 1;
@@ -1677,11 +2403,14 @@ function renderMyRewards() {
     // match the redeemed voucher back to its store item (by rewardId/voucherId)
     // so the card shows the same photo as the Voucher Store listing.
     const storeItem = VOUCHERS.find((v) => v.id === r.rewardId || v.id === r.voucherId);
+    // display name follows the UI language when the reward maps to a catalog item
+    const displayName = storeItem ? vField(storeItem, "name") : r.name;
+    const displayPickup = storeItem ? vField(storeItem, "pickup") : r.pickup;
     const photo = storeItem
-      ? `<div class="voucher-card__photo-wrap"><img class="voucher-card__photo" src="${storeItem.image}" alt="${r.name}"
+      ? `<div class="voucher-card__photo-wrap"><img class="voucher-card__photo" src="${storeItem.image}" alt="${esc(displayName)}"
            style="${storeItem.imgStyle || "object-position: 50% 50%;"}"
            onerror="this.onerror=null;this.src='images/voucher-fallback.svg'"></div>`
-      : `<div class="voucher-card__photo-wrap voucher-card__photo-wrap--fallback"><img class="voucher-card__photo" src="images/voucher-fallback.svg" alt="${r.name}"></div>`;
+      : `<div class="voucher-card__photo-wrap voucher-card__photo-wrap--fallback"><img class="voucher-card__photo" src="images/voucher-fallback.svg" alt="${esc(displayName)}"></div>`;
 
     // actions: Active cards can be used/collected; Used/Past show no actions
     let action = "";
@@ -1699,12 +2428,12 @@ function renderMyRewards() {
         </div>
         <div class="voucher-card__body">
           <div class="voucher-card__top">
-            <h3 class="voucher-card__name">${r.name}</h3>
+            <h3 class="voucher-card__name">${esc(displayName)}</h3>
             <span class="voucher-card__cost">${r.cost} ${t("pts")}</span>
           </div>
           <p class="reward-code">${t("mr_code")}: <strong>${r.code}</strong></p>
           <p class="voucher-card__valid">${t("mr_redeemed")}: ${new Date(r.date).toLocaleDateString()} · ${dateLine}</p>
-          ${r.pickup ? `<p class="voucher-card__valid">📍 ${t("mr_pickup")}: ${r.pickup}</p>` : ""}
+          ${displayPickup ? `<p class="voucher-card__valid">📍 ${t("mr_pickup")}: ${esc(displayPickup)}</p>` : ""}
           ${action}
         </div>
       </article>`;
@@ -1737,6 +2466,19 @@ function renderMyRewards() {
 // source label, signed points (e.g. "+5", "-30") or balance text.
 let historySearchText = "";
 
+// Reason text for display: structured reasonMsg (translated live) if present,
+// otherwise the stored plain-text reason (legacy entries).
+function txReasonText(tx) {
+  if (tx.reasonMsg && tx.reasonMsg.key) {
+    let s = t(tx.reasonMsg.key);
+    for (const [k, v] of Object.entries(tx.reasonMsg.params || {})) {
+      s = s.replaceAll("{" + k + "}", String(v));
+    }
+    return s;
+  }
+  return tx.reason || "";
+}
+
 function renderHistory() {
   const body = document.getElementById("history-body");
   if (!body) return;
@@ -1747,6 +2489,7 @@ function renderHistory() {
     if (!q) return true;
     const signed = (t.points >= 0 ? "+" : "-") + Math.abs(t.points);
     const haystack = [
+      txReasonText(t),
       t.reason || "",
       sourceLabel(t.source),
       signed,
@@ -1760,7 +2503,7 @@ function renderHistory() {
     .map((t) => `
       <tr>
         <td>${new Date(t.date).toLocaleString()}</td>
-        <td>${t.reason}<span class="history-src">${sourceLabel(t.source)}</span></td>
+        <td>${esc(txReasonText(t))}<span class="history-src">${sourceLabel(t.source)}</span></td>
         <td class="num ${t.points >= 0 ? "is-earn" : "is-spend"}">${t.points >= 0 ? "+" : "−"}${Math.abs(t.points)}</td>
         <td class="num">${t.balanceAfter ?? "—"}</td>
       </tr>`)
@@ -1902,54 +2645,6 @@ function weightedSpinPick() {
  * streak + milestone rules; no reward changes. */
 const STAMP_ICONS = ["check", "book", "pencil", "cup", "bike", "gradcap", "gift"];
 
-function stampIconSVG(icon) {
-  const defs = {
-    check: `
-      <defs><radialGradient id="g-check" cx="35%" cy="30%" r="80%"><stop offset="0%" stop-color="#6fa6f2"/><stop offset="100%" stop-color="#2E5AA7"/></radialGradient></defs>
-      <circle cx="24" cy="25" r="18" fill="url(#g-check)"/>
-      <ellipse cx="18" cy="16" rx="9" ry="6" fill="#80C5FF" opacity=".7"/>
-      <path d="M15 24 l6.5 6.5 L33 17" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-      <ellipse cx="24" cy="41" rx="13" ry="2.5" fill="#14243d" opacity=".12"/>`,
-    book: `
-      <path d="M8 12 h13 a4 4 0 0 1 4 4 v22 a6 6 0 0 0-6-4 H8 Z" fill="#2E5AA7"/>
-      <path d="M40 12 H27 a4 4 0 0 0-4 4 v22 a6 6 0 0 1 6-4 h11 Z" fill="#FFA62B"/>
-      <path d="M8 12 h13 a4 4 0 0 1 4 4 v4 H8 Z" fill="#3d6ec4"/>
-      <path d="M40 12 H27 a4 4 0 0 0-4 4 v4 h17 Z" fill="#ffba4d"/>
-      <ellipse cx="24" cy="42" rx="14" ry="2.5" fill="#14243d" opacity=".12"/>`,
-    pencil: `
-      <g transform="rotate(35 24 24)">
-        <rect x="18" y="6" width="12" height="24" rx="2" fill="#FFA62B"/>
-        <rect x="18" y="6" width="12" height="6" rx="2" fill="#2E5AA7"/>
-        <path d="M18 30 h12 l-6 9 Z" fill="#ffe3b3"/>
-        <path d="M23 34 l3 5 -6 0 Z" fill="#14243d"/>
-        <ellipse cx="24" cy="42" rx="12" ry="2.5" fill="#14243d" opacity=".12"/>
-      </g>`,
-    cup: `
-      <ellipse cx="20" cy="40" rx="14" ry="3.5" fill="#FFA62B"/>
-      <path d="M8 14 h24 v14 a10 10 0 0 1-24 0 Z" fill="#2E5AA7"/>
-      <path d="M10 14 h20 v6 H10 Z" fill="#80C5FF" opacity=".6"/>
-      <path d="M32 16 h5 a5 5 0 0 1 0 10 h-4" fill="none" stroke="#2E5AA7" stroke-width="4"/>
-      <ellipse cx="15" cy="19" rx="6" ry="2.5" fill="#80C5FF" opacity=".7"/>`,
-    bike: `
-      <circle cx="11" cy="32" r="8" fill="none" stroke="#2E5AA7" stroke-width="4"/>
-      <circle cx="37" cy="32" r="8" fill="none" stroke="#FFA62B" stroke-width="4"/>
-      <path d="M11 32 L20 16 h9 l8 16 M20 16 h9" fill="none" stroke="#14243d" stroke-width="3.5" stroke-linecap="round"/>
-      <ellipse cx="24" cy="42" rx="16" ry="2.5" fill="#14243d" opacity=".12"/>`,
-    gradcap: `
-      <path d="M4 20 L24 10 l20 10 -20 10 Z" fill="#2E5AA7"/>
-      <path d="M24 12 l16 8 -16 8 -16-8 Z" fill="#3d6ec4"/>
-      <path d="M14 26 v10 q10 7 20 0 v-10" fill="none" stroke="#2E5AA7" stroke-width="4"/>
-      <path d="M40 22 v11" stroke="#FFA62B" stroke-width="3.5" stroke-linecap="round"/>
-      <circle cx="40" cy="35" r="2.5" fill="#FFA62B"/>`,
-    gift: `
-      <rect x="7" y="20" width="34" height="22" rx="5" fill="#FFA62B"/>
-      <rect x="7" y="20" width="34" height="9" rx="4" fill="#2E5AA7"/>
-      <rect x="19" y="20" width="10" height="22" fill="#2E5AA7"/>
-      <path d="M24 18 c-9 0-11-11-3-11 4 0 3 7 3 7 s1-7 3-7 c8 0 6 11-3 11 Z" fill="#FFA62B"/>
-      <path d="M15 8 l3 7 M9 12 l6 5 M33 8 l-3 7 M39 12 l-6 5" stroke="#FFA62B" stroke-width="3" stroke-linecap="round"/>`,
-  };
-  return `<svg viewBox="0 0 48 48">${defs[icon] || ""}</svg>`;
-}
 
 /* Stamping animation on today's stamp after a successful check-in */
 function stampToday() {
@@ -1981,10 +2676,16 @@ function renderStamps() {
   }
   const statusLine = document.getElementById("checkin-status-line");
   const next = document.getElementById("checkin-next");
+  // The button itself reads "Checked in today" when claimed, so the status
+  // line would just repeat it — hide it and keep only the next-stamp note.
   if (statusLine) {
-    statusLine.textContent = claimedToday ? "✓ " + t("stamp_checked") : "";
-    statusLine.classList.toggle("stampcard__checked--show", claimedToday);
+    // `hidden` alone won't hide it — .stampcard__checked sets display:flex,
+    // which overrides the attribute and still reserves its ::before width.
+    statusLine.style.display = "none";
+    statusLine.textContent = "";
   }
+  const divider = row.closest(".stampcard")?.querySelector(".stampcard__divider");
+  if (divider) divider.style.display = "none";
   if (next) {
     next.textContent = claimedToday ? t("stamp_next_midnight") : t("stamp_next_today");
   }
@@ -1996,8 +2697,8 @@ function renderStamps() {
     const dayLabel = t("stamp_day").replace("{n}", n);
     html += `
       <div class="stamp ${filled ? "stamp--filled" : ""} ${isNext ? "stamp--today" : ""} ${isGold ? "stamp--gold" : ""}" aria-label="${dayLabel}">
-        <span class="stamp__day">Day ${n}</span>
-        <span class="stamp__icon">${stampIconSVG(STAMP_ICONS[n - 1])}</span>
+        <span class="stamp__day">${dayLabel}</span>
+        <span class="stamp__icon"><img alt="" src="images/checkin/${STAMP_ICONS[n - 1]}.png"></span>
         ${isGold ? `<span class="stamp__bonus">+20 pts</span>` : ""}
         ${isNext ? `<span class="stamp__today">${t("stamp_today")}</span>` : ""}
       </div>` + (n < 7 ? `<span class="stamp-dot"></span>` : "");
@@ -2081,32 +2782,36 @@ function spinWheel() {
   games.spinDate = today;
   games.spinPoints = prize.points;
   saveDailyGames(email, games);
-  spinning = true;
-  const wheel = document.getElementById("spin-wheel-big");
-  if (wheel) {
-    wheel.style.transition = "none";
-    wheel.style.transform = "rotate(0deg)";
-    void wheel.getBoundingClientRect(); // flush
-    wheel.style.transition = "transform 2.8s cubic-bezier(0.16, 1, 0.3, 1)";
-    wheel.style.transform = `rotate(${target}deg)`;
-  }
-
-  setTimeout(() => {
-    const g = dailyGamesFor(email);
-    if (g.spinDate === today && !g.spinPaid) {
-      g.spinPaid = true;
-      saveDailyGames(email, g);
-      Store.addTransaction(prize.points, `${t("reason_spin")}: +${prize.points} ${t("pts")}`, "achievement");
+    spinning = true;
+    const wheel = document.getElementById("spin-wheel-big");
+    if (wheel) {
+      wheel.style.transition = "none";
+      wheel.style.transform = "rotate(0deg)";
+      void wheel.getBoundingClientRect(); // flush
+      wheel.style.transition = "transform 2.8s cubic-bezier(0.16, 1, 0.3, 1)";
+      wheel.style.transform = `rotate(${target}deg)`;
     }
-    // highlight the winning slice under the pointer
-    const winPath = wheel?.querySelector(`[data-seg="${segIndex}"]`);
-    if (winPath) winPath.classList.add("spin-seg--win");
-    const res = document.getElementById("spin-result");
-    if (res) res.textContent = `${t("spin_won")} +${prize.points} ${t("pts")}!`;
-    spinning = false;
-    renderAll();
-  }, 2900);
-}
+
+    setTimeout(() => {
+      const g = dailyGamesFor(email);
+      if (g.spinDate === today && !g.spinPaid) {
+        g.spinPaid = true;
+        saveDailyGames(email, g);
+        Store.addTransaction(prize.points, `${t("reason_spin")}: +${prize.points} ${t("pts")}`, "achievement",
+          { key: "reason_spin_pts", params: { pts: prize.points } });
+      }
+      // highlight the winning slice under the pointer
+      const winPath = wheel?.querySelector(`[data-seg="${segIndex}"]`);
+      if (winPath) winPath.classList.add("spin-seg--win");
+      const res = document.getElementById("spin-result");
+      if (res) res.textContent = `${t("spin_won")} +${prize.points} ${t("pts")}!`;
+      // the day's spin is used: the modal button must not invite another click
+      const goBtn = document.getElementById("spin-go-btn");
+      if (goBtn) { goBtn.disabled = true; goBtn.textContent = t("spin_done"); }
+      spinning = false;
+      renderAll();
+    }, 2900);
+  }
 
 function closeSpinModal() {
   document.getElementById("spin-overlay").hidden = true;
@@ -2224,7 +2929,8 @@ function revealScratch() {
   games.scratchDate = today;
   games.scratchPoints = pts;
   saveDailyGames(email, games);
-  Store.addTransaction(pts, `${t("reason_scratch")}: +${pts} ${t("pts")}`, "achievement");
+  Store.addTransaction(pts, `${t("reason_scratch")}: +${pts} ${t("pts")}`, "achievement",
+    { key: "reason_scratch_pts", params: { pts } });
   showToast(`🎫 Scratch Card: +${pts} points!`);
   document.getElementById("scratch-close").textContent = "Collect ✓";
   renderAll();
@@ -2309,9 +3015,11 @@ function payReferralReward(newEmail, refCode) {
   // Demo: single shared ledger. Pay the newcomer; if the referrer is a
   // different demo account, grant their +80 too (labelled with their email).
   Store.addTransaction(REFERRAL_REWARD,
-    `${t("reason_refjoined")} (${refCode})`, "referral");
+    `${t("reason_refjoined")} (${refCode})`, "referral",
+    { key: "reason_refjoined_code", params: { code: refCode } });
   Store.addTransaction(REFERRAL_REWARD,
-    `${t("reason_invite")} +${REFERRAL_REWARD} ${t("pts")} (${newEmail})`, "referral");
+    `${t("reason_invite")} +${REFERRAL_REWARD} ${t("pts")} (${newEmail})`, "referral",
+    { key: "reason_invite_pts", params: { pts: REFERRAL_REWARD, email: newEmail } });
 }
 
 /* ---------- Boot ---------- */

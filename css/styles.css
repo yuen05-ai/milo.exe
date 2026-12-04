@@ -224,6 +224,51 @@ body {
 
 .profile-avatar--large .profile-avatar__inner { font-size: 1.5rem; }
 
+/* Account menu: profile avatar as trigger for a small dropdown */
+.account-menu { position: relative; flex: none; }
+
+.account-menu__trigger {
+  border: none;
+  cursor: pointer;
+}
+
+.account-menu__dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 180px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+  padding: 6px;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+}
+
+.account-menu__dropdown[hidden] { display: none; }
+
+.account-menu__item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  padding: 9px 12px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.account-menu__item:hover { background: var(--bg); }
+
+.account-menu__item--danger { color: var(--danger, #c0392b); }
+
 /* Notification bell with unread badge (links to profile.html#notifications) */
 .notif-bell {
   position: relative;
@@ -594,6 +639,7 @@ body {
   border: 1px solid var(--line);
   background: var(--surface);
   color: var(--ink-soft);
+  font-family: inherit;   /* <button> doesn't inherit the page font by default */
   font-weight: 600;
   font-size: 0.92rem;
   padding: 9px 16px;
@@ -603,6 +649,9 @@ body {
 }
 
 .rewards-tab:hover { color: var(--brand); background: var(--brand-soft); }
+
+/* My Pet is an <a> among button tabs — strip default link styling */
+a.rewards-tab { text-decoration: none; display: inline-block; }
 
 .rewards-tab.is-active {
   background: var(--brand);
@@ -900,6 +949,183 @@ body {
 .voucher-card__terms summary { cursor: pointer; font-weight: 600; color: var(--brand-deep); }
 
 .voucher-card__terms p { margin: 6px 0 0; }
+
+/* ---------- My Activity tab ----------
+   Matches the Lost & Found card style: plain white cards with dark titles,
+   each row led by a soft-tinted icon tile, and semantic status pills. */
+.act-card { padding: 20px 22px 8px; }
+
+.act-card__title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.act-list {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+}
+
+.act-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 0;
+  border-top: 1px solid var(--line);
+}
+
+.act-row:first-child { border-top: none; }
+
+.act-row__icon {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  border-radius: 12px;
+  background: var(--surface-soft, #f6f8fb);
+}
+
+.act-row__main { flex: 1; min-width: 0; }
+
+.act-row__name {
+  margin: 0;
+  font-weight: 800;
+  font-size: 0.95rem;
+  color: var(--ink);
+}
+
+.act-row__date {
+  margin: 3px 0 0;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+
+.act-row__status {
+  flex: none;
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8rem;
+  font-weight: 800;
+  border-radius: 999px;
+  padding: 6px 14px;
+}
+
+/* semantic status colours (matching Lost & Found badges) */
+.act-row__status--ok    { color: #15803d; background: #dcfce7; }
+.act-row__status--info  { color: #4f46e5; background: #e0e7ff; }
+.act-row__status--prog  { color: #1d4ed8; background: #dbeafe; }
+.act-row__status--wait  { color: #b45309; background: #fef3c7; }
+.act-row__status--muted { color: #64748b; background: #f1f5f9; }
+
+[data-theme="dark"] .act-row__status--ok    { color: #86efac; background: #14532d; }
+[data-theme="dark"] .act-row__status--info  { color: #c7d2fe; background: #312e81; }
+[data-theme="dark"] .act-row__status--prog  { color: #bfdbfe; background: #1e3a8a; }
+[data-theme="dark"] .act-row__status--wait  { color: #fde68a; background: #78350f; }
+[data-theme="dark"] .act-row__status--muted { color: #cbd5e1; background: #334155; }
+
+[data-theme="dark"] .act-row__icon { background: var(--brand-soft); }
+
+.act-row__link {
+  flex: none;
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: var(--brand-deep);
+  text-decoration: none;
+}
+
+.act-row__link:hover { text-decoration: underline; }
+
+.act-empty {
+  padding: 18px 0;
+  text-align: center;
+  font-size: 0.86rem;
+  color: var(--ink-soft);
+}
+
+/* ---------- Flip card (voucher store) ----------
+   Front: photo + summary. Back: details & terms. Click toggles .is-flipped.
+   Both faces are stacked in the same grid cell so the whole card — photo,
+   body and button — rotates as one unit, and the back always matches the
+   card's full size. */
+.vcard { perspective: 1200px; cursor: pointer; }
+
+/* strip the static white card chrome off the article — the rotating faces
+   carry the border/background so the whole card visually flips */
+.vcard {
+  border: none !important;
+  background: none !important;
+  overflow: visible !important;
+  border-radius: 0 !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+.vcard__inner {
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform 0.5s ease;
+}
+
+/* both faces share grid cell 1/1; card height = the taller face */
+.vcard__face { grid-area: 1 / 1; }
+
+.vcard.is-flipped .vcard__inner { transform: rotateY(180deg); }
+
+.vcard__face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.vcard__back {
+  transform: rotateY(180deg);
+  overflow-y: auto;
+}
+
+/* faces carry the card look (border/background moved off the article) */
+.vcard__face {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.vcard__front { display: flex; flex-direction: column; }
+
+.vcard__terms-box {
+  margin-top: 4px;
+  padding: 10px 12px;
+  background: var(--brand-soft);
+  border-radius: 10px;
+  min-height: 0;
+}
+
+.vcard__terms-box h4 {
+  margin: 0 0 4px;
+  font-size: 0.8rem;
+  color: var(--brand-deep);
+}
+
+.vcard__terms-box p { margin: 0; font-size: 0.78rem; color: var(--ink-soft); }
+
+.vcard__hint {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--brand-deep);
+  opacity: 0.75;
+  margin: 8px 0 0 auto;   /* bottom-right corner, under the redeem button */
+  text-align: right;
+  align-self: flex-end;
+}
+
+/* dedicated adoption page (?pet=species) heading */
+.pet-preview__title { margin: 0 0 10px; font-size: 1.3rem; color: var(--ink); }
 
 .voucher__redeem {
   margin-top: auto;
@@ -1902,6 +2128,156 @@ input.auth-input:focus-visible {
   margin-bottom: 20px;
 }
 
+/* Profile hero banner: gradient header with identity, chips and points progress */
+.profile-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: linear-gradient(120deg, #3c6dbd 0%, #4c7ccb 55%, #5c8ad8 100%);
+  color: #fff;
+  padding: 30px 28px 26px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
+}
+
+.profile-hero::after {
+  /* soft decorative circles */
+  content: "";
+  position: absolute;
+  right: -70px;
+  top: -90px;
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.profile-hero::before {
+  content: "";
+  position: absolute;
+  right: 120px;
+  bottom: -110px;
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.profile-hero__top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.profile-hero__identity {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.profile-hero .profile-avatar {
+  width: 68px;
+  height: 68px;
+  background: rgba(255, 255, 255, 0.22);
+  border: 2px solid rgba(255, 255, 255, 0.6);
+}
+
+.profile-hero .profile-avatar__inner { font-size: 1.45rem; }
+
+.profile-hero__name {
+  margin: 0;
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.profile-hero__badge {
+  background: rgba(255, 255, 255, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  color: #fff;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.profile-hero__badge--unverified {
+  background: rgba(214, 69, 69, 0.35);
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+.profile-hero__chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+.profile-hero__chip {
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+.profile-hero__edit {
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--brand-deep);
+  border: none;
+  border-radius: 999px;
+  padding: 9px 18px;
+  font-weight: 700;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.profile-hero__edit:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+}
+
+.profile-hero__progress {
+  position: relative;
+  z-index: 1;
+  margin-top: 20px;
+  max-width: 480px;
+}
+
+.profile-hero__progress-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.profile-hero__bar {
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.25);
+  overflow: hidden;
+}
+
+.profile-hero__bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #FFA62B, #ffc46a);
+  transition: width 0.4s ease;
+}
+
 .dashboard-header__actions { display: flex; gap: 10px; }
 
 .summary-grid {
@@ -1911,7 +2287,303 @@ input.auth-input:focus-visible {
   margin-bottom: 24px;
 }
 
+/* Profile palette: clean white tiles with Amalfi Tile / Cream Gelato accents */
+.profile-page .summary-tile {
+  position: relative;
+  background: var(--surface);
+  border-color: var(--line);
+  border-radius: 18px;
+  padding: 18px 18px 16px;
+  overflow: hidden;
+}
+
+.profile-page .summary-tile::before {
+  /* soft Sea Breeze accent bar along the top */
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #80C5FF, #b9dcff);
+}
+
+.profile-page .summary-tile:hover {
+  border-color: #2E5AA7;
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(46, 90, 167, 0.18);
+}
+
+.profile-page .summary-tile__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #2E5AA7;
+  font-size: 0.76rem;
+  letter-spacing: 0.6px;
+}
+
+.profile-page .summary-tile__label::before {
+  /* icon dot for each tile */
+  content: "◆";
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #2E5AA7;
+  color: #fff;
+  font-size: 0.7rem;
+}
+
+.profile-page .summary-tile--points .summary-tile__label::before { content: "★"; background: #FFA62B; }
+.profile-page .summary-tile:nth-child(2) .summary-tile__label::before { content: "🗂"; background: #2E5AA7; }
+.profile-page .summary-tile:nth-child(3) .summary-tile__label::before { content: "✓"; background: #80C5FF; color: #1d3f7a; }
+
+.profile-page .summary-tile__value {
+  color: #2E5AA7;
+  font-size: 1.9rem;
+  font-weight: 800;
+  margin: 10px 0 4px;
+}
+
+.profile-page .summary-tile__value--gold { color: #2E5AA7; }
+
+.profile-page .summary-tile__value span { font-size: 1rem; font-weight: 700; }
+
+.profile-page .summary-tile__hint {
+  display: inline-block;
+  background: #FBE6AD;
+  color: #7a5c1e;
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.profile-page .summary-tile:hover .summary-tile__hint { background: rgba(46, 90, 167, 0.12); color: #1d3f7a; }
+
+/* Profile palette: apply the same design to all cards on the profile page */
+.profile-page .card {
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+.profile-page .card::before {
+  /* soft Sea Breeze accent bar along the card top */
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #80C5FF, #b9dcff);
+}
+
+.profile-page .card__head { padding-top: 8px; }
+
+/* space between stacked cards (reviews, notifications, activity grids) */
+.profile-page .view > .card { margin-bottom: 20px; }
+.profile-page .view > .card:last-child { margin-bottom: 0; }
+
+.profile-page .card__title {
+  color: #2E5AA7;
+  font-size: 1.05rem;
+}
+
+.profile-page .tx-link { color: #2E5AA7; font-weight: 700; }
+
+.profile-page .tx-link:hover { color: #1d3f7a; text-decoration: underline; }
+
+.profile-page .badge {
+  background: #FBE6AD;
+  color: #7a5c1e;
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+.profile-page .badge--verified { background: #FBE6AD; color: #7a5c1e; }
+
+.profile-page .tx__amount { color: #2E5AA7; }
+
+.profile-page .activity-demo-note {
+  background: #FBE6AD;
+  border-color: #f0d694;
+  color: #7a5c1e;
+  font-weight: 600;
+}
+
+.profile-page .demo-accounts__list { color: var(--ink); }
+
+/* Avatar emoji + colour pickers (Edit Profile dialog) */
+.avatar-emoji-picker,
+.avatar-color-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0 12px;
+}
+
+.avatar-emoji-option {
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  font-size: 1.15rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.12s ease, transform 0.12s ease;
+}
+
+.avatar-color-option {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+
+.avatar-emoji-option:hover,
+.avatar-color-option:hover { transform: scale(1.1); }
+
+.avatar-emoji-option.is-selected,
+.avatar-color-option.is-selected {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 2px var(--brand-soft);
+}
+
+.profile-avatar__inner { pointer-events: none; }
+
+/* dark mode: cards go back to surface tone, keep blue accents readable */
+[data-theme="dark"] .profile-page .card__title { color: #80C5FF; }
+[data-theme="dark"] .profile-page .tx-link,
+[data-theme="dark"] .profile-page .tx__amount { color: #80C5FF; }
+[data-theme="dark"] .profile-page .summary-tile__label,
+[data-theme="dark"] .profile-page .summary-tile__value { color: #80C5FF; }
+[data-theme="dark"] .profile-page .summary-tile__value--gold { color: #80C5FF; }
+[data-theme="dark"] .profile-page .summary-tile__hint { background: rgba(128, 197, 255, 0.15); color: #bcd9f5; }
+
 .summary-grid--narrow { margin-bottom: 20px; }
+
+/* ---------- Trust & Reviews tab redesign ----------
+   Three stat tiles with distinct accent colours (green returns, blue
+   on-time, amber rating) + friendly empty state + tidy review form. */
+.trust-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+@media (max-width: 760px) { .trust-grid { grid-template-columns: 1fr; } }
+
+.trust-tile {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  padding: 18px 20px 16px;
+  border: 1px solid transparent;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.trust-tile:hover { transform: translateY(-3px); box-shadow: 0 8px 22px rgba(30, 43, 58, 0.12); }
+
+.trust-tile__icon {
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  border-radius: 12px;
+  margin-bottom: 10px;
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.trust-tile__num { font-size: 2rem; font-weight: 800; line-height: 1.1; }
+
+.trust-tile__label { margin-top: 2px; font-weight: 800; font-size: 0.92rem; text-transform: uppercase; letter-spacing: 0.04em; }
+
+.trust-tile__hint {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 0.76rem;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+/* green — successful returns */
+.trust-tile--returns {
+  background: linear-gradient(150deg, #e7f7ec, #d3efdd);
+  border-color: #b3dfc1;
+  color: #1d6a3d;
+}
+.trust-tile--returns .trust-tile__icon { background: #ffffff; }
+
+/* blue — on-time rate */
+.trust-tile--ontime {
+  background: linear-gradient(150deg, #e6efff, #d3e3fb);
+  border-color: #b8d0f2;
+  color: #1d4fc4;
+}
+.trust-tile--ontime .trust-tile__icon { background: #ffffff; }
+
+/* amber — rating */
+.trust-tile--rating {
+  background: linear-gradient(150deg, #fff6df, #ffedb8);
+  border-color: #f2d48f;
+  color: #8a5b00;
+}
+.trust-tile--rating .trust-tile__icon { background: #ffffff; }
+
+/* reviews list */
+.trust-review__stars { font-size: 0.95rem; letter-spacing: 0.08em; }
+
+.trust-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 34px 16px;
+  text-align: center;
+  list-style: none;
+}
+
+.trust-empty__icon { font-size: 2rem; }
+
+.trust-empty__title { margin: 0; font-weight: 800; color: var(--ink); }
+
+.trust-empty__text { margin: 0; font-size: 0.88rem; color: var(--ink-soft); max-width: 420px; }
+
+/* review form: paired fields on wide screens */
+.review-form__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+@media (max-width: 640px) { .review-form__row { grid-template-columns: 1fr; } }
+
+.review-form__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.review-form__actions .auth-result { margin: 0; }
+
+[data-theme="dark"] .trust-tile { background: var(--brand-soft); color: #bcd9f5; }
+[data-theme="dark"] .trust-tile__icon { background: rgba(255,255,255,0.08); }
+[data-theme="dark"] .trust-tile__hint { background: rgba(255,255,255,0.08); color: #bcd9f5; }
+[data-theme="dark"] .trust-tile__num { color: #e8edf4; }
+
 
 .summary-tile {
   display: block;
@@ -2007,8 +2679,7 @@ input.auth-input:focus-visible {
   .summary-tile__value { font-size: 1.4rem; }
 }
 
-/* My Pet highlight pill in the profile tab row */
-.rewards-tab--pet { color: var(--brand-deep); font-weight: 700; }
+/* My Pet tab: same look as the other tabs (no special colour/weight) */
 
 /* ---------- My Pet page ---------- */
 .pet-card__hint {
@@ -2536,7 +3207,12 @@ input.auth-input:focus-visible {
 
 .stamp__icon svg { width: 100%; height: 100%; display: block; }
 
-.stamp--filled { border-color: var(--line); }
+/* day already checked in — soft blue fill so past days stand out
+   from upcoming (plain white) ones */
+.stamp--filled {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+}
 
 .stamp--filled .stamp__icon { filter: saturate(1.1); }
 

@@ -1,0 +1,86 @@
+.companion-page{max-width:1180px}
+.companion-page .pet-card{padding:clamp(14px,2vw,28px);border-radius:24px}
+.pet-preview,.pet-preview--adopted{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(220px,1fr);padding:0;gap:clamp(16px,3vw,44px)}
+.pet-preview .pet-art{width:100%}
+.pet-stage.companion{display:grid;place-items:center;position:relative;isolation:isolate;overflow:hidden;border:0;border-radius:22px;background:linear-gradient(155deg,#f3edff,#e4d8fb);aspect-ratio:1.45}
+.companion-motion{position:relative;display:grid;place-items:center;width:84%;height:85%;transform-origin:50% 95%}
+.companion-motion img{grid-area:1/1;width:100%;height:100%;position:absolute;object-fit:contain;filter:drop-shadow(0 5px 2px #58447b18)}
+.companion .blink-frame{opacity:0}
+.pet-art .companion-motion,.pet-signedout .companion-motion{animation:pet-breathe 3s ease-in-out infinite}
+.pet-art .blink-frame,.pet-signedout .blink-frame{animation:pet-blink 5s steps(1,end) infinite}
+.pet-art .companion--goldfish .companion-motion{animation:pet-swim 3s ease-in-out infinite alternate}
+@keyframes pet-breathe{50%{transform:scale(1.012,.982)}}
+@keyframes pet-blink{94%,98%{opacity:0}95%{opacity:1}}
+@keyframes pet-swim{to{transform:translate(4%,-4%) rotate(3deg)}}
+.pet-name{font-size:clamp(1.7rem,3vw,2.8rem);font-weight:800}
+.pet-picker{padding:0;margin:12px 0 20px;grid-template-columns:repeat(5,minmax(0,1fr))}
+.pet-choice{padding:5px;border-radius:16px}
+.pet-choice .companion{aspect-ratio:1.9}
+.pet-choice[aria-checked=true]{border-color:#2e5aa7}
+.pet-preview__side{min-width:0}
+.care-label,.care-buttons{display:flex;align-items:center;gap:8px}
+.care-label{justify-content:space-between;margin:18px 0 4px}
+#care-progress{width:100%;accent-color:#2e5aa7}
+.care-buttons{list-style:none;padding:0;flex-wrap:wrap}
+.care-button{cursor:pointer;background:#294eb7;color:white;border:0;padding:10px 14px;border-radius:12px;font:inherit;font-weight:700}
+.care-button small{margin-left:6px}
+.care-play{background:#ffd24c;color:#142444}
+.care-clean{background:#d8ecff;color:#183969}
+.care-button:disabled{opacity:.62;cursor:default}
+.pet-signedout__art{width:min(100%,420px);margin:auto}
+[data-theme=dark] .companion{background:linear-gradient(155deg,#37334f,#514269)}
+@media(max-width:700px){.pet-preview{grid-template-columns:1fr}.pet-picker{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.companion .companion-motion,.companion .blink-frame{animation:none!important}}
+
+.companion .idle-frame {display:none}
+@media (prefers-reduced-motion:no-preference){
+:is(.pet-art,.pet-signedout__art) .idle-frame {display:block}
+:is(.pet-art,.pet-signedout__art) .companion-motion:has(.idle-frame) >img:first-child{visibility:hidden}
+.pet-art .companion--kitten.anim-feed .companion-motion {animation:kitten-lap 0.36s ease-in-out 4}
+@keyframes kitten-lap {50%{transform:translateY(2%) rotate(3deg)}}
+.pet-art .companion--kitten.anim-feed::after {content:"🥛"}
+.pet-art .companion--kitten.anim-clean .companion-motion {animation:kitten-groom 0.36s ease-in-out 4}
+@keyframes kitten-groom {50%{transform:rotate(-7deg) scaleY(.97)}}
+.pet-art .companion--kitten.anim-clean::after {content:"🫧"}
+.pet-art .companion--kitten.anim-play .companion-motion {animation:kitten-pounce 0.5s ease-in-out 3}
+@keyframes kitten-pounce {50%{transform:translate(6%,-7%) rotate(6deg)}}
+.pet-art .companion--kitten.anim-play::after {content:"🧶"}
+.pet-art .companion--puppy.anim-feed .companion-motion {animation:puppy-gobble 0.36s ease-in-out 4}
+@keyframes puppy-gobble {50%{transform:scale(.98,.92) rotate(-3deg)}}
+.pet-art .companion--puppy.anim-feed::after {content:"🦴"}
+.pet-art .companion--puppy.anim-clean .companion-motion {animation:puppy-shake 0.36s ease-in-out 4}
+@keyframes puppy-shake {50%{transform:rotate(6deg) skewX(-3deg)}}
+.pet-art .companion--puppy.anim-clean::after {content:"💦"}
+.pet-art .companion--puppy.anim-play .companion-motion {animation:puppy-fetch 0.5s ease-in-out 3}
+@keyframes puppy-fetch {50%{transform:translate(9%,-3%) rotate(8deg)}}
+.pet-art .companion--puppy.anim-play::after {content:"🎾"}
+.pet-art .companion--bunny.anim-feed .companion-motion {animation:bunny-nibble 0.36s ease-in-out 4}
+@keyframes bunny-nibble {50%{transform:scale(1.025,.96)}}
+.pet-art .companion--bunny.anim-feed::after {content:"🥕"}
+.pet-art .companion--bunny.anim-clean .companion-motion {animation:bunny-wash 0.36s ease-in-out 4}
+@keyframes bunny-wash {50%{transform:translateY(-2%) rotate(-4deg)}}
+.pet-art .companion--bunny.anim-clean::after {content:"🫧"}
+.pet-art .companion--bunny.anim-play .companion-motion {animation:bunny-hop 0.5s ease-in-out 3}
+@keyframes bunny-hop {50%{transform:translate(4%,-10%) scale(.97,1.04)}}
+.pet-art .companion--bunny.anim-play::after {content:"🌼"}
+.pet-art .companion--fox.anim-feed .companion-motion {animation:fox-sniff 0.36s ease-in-out 4}
+@keyframes fox-sniff {50%{transform:translate(-4%,2%) rotate(-5deg)}}
+.pet-art .companion--fox.anim-feed::after {content:"🫐"}
+.pet-art .companion--fox.anim-clean .companion-motion {animation:fox-preen 0.36s ease-in-out 4}
+@keyframes fox-preen {50%{transform:rotate(8deg) scaleX(.96)}}
+.pet-art .companion--fox.anim-clean::after {content:"✨"}
+.pet-art .companion--fox.anim-play .companion-motion {animation:fox-dig 0.5s ease-in-out 3}
+@keyframes fox-dig {50%{transform:translate(2%,4%) rotate(-8deg)}}
+.pet-art .companion--fox.anim-play::after {content:"🍂"}
+.pet-art .companion--goldfish.anim-feed .companion-motion {animation:goldfish-surface 0.36s ease-in-out 4}
+@keyframes goldfish-surface {50%{transform:translate(-5%,-8%) rotate(12deg)}}
+.pet-art .companion--goldfish.anim-feed::after {content:"🫧"}
+.pet-art .companion--goldfish.anim-clean .companion-motion {animation:goldfish-splash 0.36s ease-in-out 4}
+@keyframes goldfish-splash {50%{transform:translateY(-5%) rotate(-13deg)}}
+.pet-art .companion--goldfish.anim-clean::after {content:"💧"}
+.pet-art .companion--goldfish.anim-play .companion-motion {animation:goldfish-dart 0.5s ease-in-out 3}
+@keyframes goldfish-dart {50%{transform:translate(-10%,-3%) rotate(5deg)}}
+.pet-art .companion--goldfish.anim-play::after {content:"🫧"}
+.pet-art .companion::after{position:absolute;right:15%;bottom:25%;font-size:clamp(22px,3vw,40px);pointer-events:none;animation:care-prop .8s ease-in-out infinite alternate}
+@keyframes care-prop{to{transform:translateY(-12px) rotate(10deg)}}
+}
