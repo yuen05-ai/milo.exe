@@ -1,0 +1,31 @@
+/* Illustrated rewards share the existing theme and account state. */
+#view-checkin .stampcard, #view-checkin .bento-card, #view-checkin .invite-card {
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 4px 14px rgb(46 90 167 / 12%);
+}
+.stamp-row { align-items:center; }
+.stamp-row .stamp { min-height:clamp(105px,10vw,155px); border-radius:21px; background:linear-gradient(155deg,var(--surface) 30%,rgb(128 197 255 / 18%)); }
+.stamp-row .stamp--gold { min-height:clamp(124px,12vw,180px); background:linear-gradient(145deg,#fff9e9,#fbe6ad); color:#14294e; }
+.stamp__day {font-size:clamp(.9rem,1.4vw,1.3rem);}
+.stamp__icon {display:block;width:85%;height:clamp(58px,6.4vw,98px);}
+.stamp__icon img,.reward-art {width:100%;height:100%;object-fit:contain;display:block;}
+.stamp--filled {box-shadow:inset 0 0 0 2px #80c5ff;}
+.stamp--filled:not(:first-child)::after {content:'✓';position:absolute;bottom:4px;right:6px;color:#2e5aa7;background:#fff;border-radius:50%;padding:0 3px;}
+.stamp-dot {width:clamp(8px,1.5vw,24px);}
+.stamp-dot::before {width:100%;height:4px;border-radius:0;background:radial-gradient(circle,#8caadc 1.6px,transparent 2px) left center/7px 4px repeat-x;}
+.stampcard__streak--show {background:#fff0c6;color:#183260;border-radius:30px;padding:4px 16px;}
+#view-checkin .bento-card__art {height:clamp(130px,13vw,195px);display:flex;justify-content:center;}
+.bento-card__art .reward-art {max-width:300px;filter:drop-shadow(0 4px 2px rgb(46 90 167 / 12%));}
+#view-checkin .bento-card__note {text-align:center;}
+#view-checkin .invite-card__art {width:clamp(90px,13vw,190px);}
+#view-checkin .btn-bento:not(:disabled):not([hidden]),#invite-open-btn,.rewards-tab.is-active {background:linear-gradient(#179eff,#0868ed);color:white;}
+#view-checkin .btn-bento--reveal:not(:disabled):not([hidden]) {background:linear-gradient(#ffca50,#ffa62b);color:#362600;}
+@media(max-width:700px){
+ .stamp-row {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;}
+ .stamp-row .stamp {min-height:96px;padding:8px 2px;}
+ .stamp-dot {display:none;}
+ .stamp__icon {height:42px;}
+ .stamp__day {font-size:.8rem;}
+ .stamp-row .stamp--gold {min-height:100px;}
+}

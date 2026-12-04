@@ -147,32 +147,34 @@ const ProfileStore = {
   },
 
   // DEMO activity data — replace with real Module 1/2 queries when connected.
+  // Statuses and item names are stored as { msgKey } and translated at render
+  // time (_v3 forces a reseed of data saved before names were structured).
   activity(email) {
     const raw = localStorage.getItem(this.ACTIVITY);
     const all = raw ? JSON.parse(raw) : {};
-    if (all[email]) return all[email];
+    if (all[email] && all[email]._v3) return all[email].data;
     const demo = {
       lostItems: [
-        { id: "li-1", name: "Student Card", status: "Returned", date: "2026-11-20", link: "lost-found.html" },
-        { id: "li-2", name: "Black Umbrella", status: "Searching", date: "2026-11-28", link: "lost-found.html" },
+        { id: "li-1", nameKey: "item_student_card", statusKey: "st_returned", date: "2026-11-20", link: "lost-found.html" },
+        { id: "li-2", nameKey: "item_black_umbrella", statusKey: "st_searching", date: "2026-11-28", link: "lost-found.html" },
       ],
       aiMatches: [
-        { id: "am-1", item: "Black Umbrella", score: "87%", reason: "Similar colour & category found at Library", link: "lost-found.html" },
+        { id: "am-1", nameKey: "item_black_umbrella", score: "87%", reasonKey: "st_match_reason", params: { place: "Library" }, link: "lost-found.html" },
       ],
       lending: [
-        { id: "ln-1", name: "Casio fx-570 Calculator", status: "Lent out · due 3 Dec", date: "2026-11-30", link: "quick-borrow.html" },
+        { id: "ln-1", nameKey: "item_calculator", statusKey: "st_lent_due", params: { due: "3 Dec" }, date: "2026-11-30", link: "quick-borrow.html" },
       ],
       borrowing: [
-        { id: "bo-1", name: "HDMI Cable", status: "Borrowing · due 5 Dec", date: "2026-12-01", link: "quick-borrow.html" },
+        { id: "bo-1", nameKey: "item_hdmi", statusKey: "st_borrowing_due", params: { due: "5 Dec" }, date: "2026-12-01", link: "quick-borrow.html" },
       ],
       pendingRequests: [
-        { id: "pr-1", name: "Badminton Racket", status: "Waiting for lender reply", date: "2026-12-01", link: "quick-borrow.html" },
+        { id: "pr-1", nameKey: "item_racket", statusKey: "st_waiting_reply", date: "2026-12-01", link: "quick-borrow.html" },
       ],
       deadlines: [
-        { id: "dl-1", name: "HDMI Cable return", due: "2026-12-05", link: "quick-borrow.html" },
+        { id: "dl-1", nameKey: "item_hdmi_return", due: "2026-12-05", link: "quick-borrow.html" },
       ],
     };
-    all[email] = demo;
+    all[email] = { _v3: true, data: demo };
     localStorage.setItem(this.ACTIVITY, JSON.stringify(all));
     return demo;
   },
@@ -180,9 +182,12 @@ const ProfileStore = {
   // Reputation: derived from the demo activity records. Confirmed records only.
   reputation(email) {
     const a = this.activity(email);
-    const returns = a.lostItems.filter((x) => x.status === "Returned").length;
-    const lends = a.lending.filter((x) => (x.status || "").startsWith("Lent out")).length;
-    const overdue = a.borrowing.filter((x) => (x.status || "").includes("Overdue")).length;
+    // statuses are structured { statusKey } now; count by key, with a legacy
+    // plain-text fallback
+    const st = (x) => x.statusKey || x.status || "";
+    const returns = a.lostItems.filter((x) => st(x) === "st_returned" || st(x) === "Returned").length;
+    const lends = a.lending.filter((x) => st(x).startsWith("st_lent") || st(x).startsWith("Lent out")).length;
+    const overdue = a.borrowing.filter((x) => st(x).includes("st_overdue") || st(x).includes("Overdue")).length;
     const reviews = this.reviewsFor(email);
     const avg = reviews.length
       ? (reviews.reduce((s, r) => s + r.rating, 0) / reviews.length).toFixed(1)
@@ -218,20 +223,23 @@ const ProfileStore = {
   notifications(email) {
     const raw = localStorage.getItem(this.NOTIFS);
     const all = raw ? JSON.parse(raw) : {};
-    if (all[email]) return all[email];
-    // DEMO seed covering all notification types from the spec
+    if (all[email] && all[email]._v === 2) return all[email].list;
+    // DEMO seed covering all notification types from the spec.
+    // Stored as structured { msgKey, params } so the text is translated at
+    // render time — switching language re-renders notifications in that
+    // language. _v forces a reseed for users who have the old English seeds.
     const demo = [
-      { id: "n1", type: "match", text: "AI found a possible match for Black Umbrella (87%)", date: "2026-12-01T09:12:00", read: false, link: "lost-found.html" },
-      { id: "n2", type: "claim", text: "Someone submitted a claim for your found Student Card", date: "2026-12-01T10:02:00", read: false, link: "lost-found.html" },
-      { id: "n3", type: "request", text: "New borrowing request: Badminton Racket", date: "2026-12-01T11:30:00", read: false, link: "quick-borrow.html" },
-      { id: "n4", type: "accepted", text: "Your HDMI Cable request was accepted", date: "2026-11-30T16:45:00", read: true, link: "quick-borrow.html" },
-      { id: "n5", type: "rejected", text: "Your Umbrella request was rejected (unavailable)", date: "2026-11-29T08:20:00", read: true, link: "quick-borrow.html" },
-      { id: "n6", type: "reminder", text: "Reminder: return HDMI Cable by 5 Dec", date: "2026-12-01T07:00:00", read: false, link: "quick-borrow.html" },
-      { id: "n7", type: "overdue", text: "Overdue: Casio Calculator was due 3 Dec", date: "2026-12-02T08:00:00", read: false, link: "quick-borrow.html" },
-      { id: "n8", type: "points", text: "Daily check-in: +5 points", date: "2026-12-02T08:05:00", read: false, link: "rewards.html" },
-      { id: "n9", type: "achievement", text: "🏆 Achievement unlocked: First Time Helper", date: "2026-11-20T18:00:00", read: true, link: "rewards.html" },
+      { id: "n1", type: "match", msgKey: "dn_match", params: { item: "Black Umbrella", score: "87%" }, date: "2026-12-01T09:12:00", read: false, link: "lost-found.html" },
+      { id: "n2", type: "claim", msgKey: "dn_claim", params: { item: "Student Card" }, date: "2026-12-01T10:02:00", read: false, link: "lost-found.html" },
+      { id: "n3", type: "request", msgKey: "dn_request", params: { item: "Badminton Racket" }, date: "2026-12-01T11:30:00", read: false, link: "quick-borrow.html" },
+      { id: "n4", type: "accepted", msgKey: "dn_accepted", params: { item: "HDMI Cable" }, date: "2026-11-30T16:45:00", read: true, link: "quick-borrow.html" },
+      { id: "n5", type: "rejected", msgKey: "dn_rejected", params: { item: "Umbrella" }, date: "2026-11-29T08:20:00", read: true, link: "quick-borrow.html" },
+      { id: "n6", type: "reminder", msgKey: "dn_reminder", params: { item: "HDMI Cable", due: "5 Dec" }, date: "2026-12-01T07:00:00", read: false, link: "quick-borrow.html" },
+      { id: "n7", type: "overdue", msgKey: "dn_overdue", params: { item: "Casio Calculator", due: "3 Dec" }, date: "2026-12-02T08:00:00", read: false, link: "quick-borrow.html" },
+      { id: "n8", type: "points", msgKey: "dn_points", params: { pts: 5 }, date: "2026-12-02T08:05:00", read: false, link: "rewards.html" },
+      { id: "n9", type: "achievement", msgKey: "dn_achievement", params: { name: "First Time Helper" }, date: "2026-11-20T18:00:00", read: true, link: "rewards.html" },
     ];
-    all[email] = demo;
+    all[email] = { _v: 2, list: demo };
     localStorage.setItem(this.NOTIFS, JSON.stringify(all));
     return demo;
   },
@@ -459,11 +467,11 @@ function doSignin(area) {
     location.href = back;
     return;
   }
+  if (typeof buildHeader === "function") buildHeader();
   renderAll();
 }
 
-function doRegister(area) {
-  const email = area.querySelector("#reg-email").value.trim();
+function doRegister(area) {  const email = area.querySelector("#reg-email").value.trim();
   const name = area.querySelector("#reg-name").value.trim() || "New Student";
   const out = area.querySelector("#reg-result");
   out.classList.remove("auth-result--error");
@@ -528,7 +536,7 @@ function renderOverview() {
   const wrap = document.getElementById("pview-overview");
   if (!wrap) return;
   const me = publicViewEmail ? Account.find(publicViewEmail) : Account.current();
-  if (!me) { wrap.innerHTML = `<p class="tx-empty">Sign in to see this profile.</p>`; return; }
+  if (!me) { wrap.innerHTML = `<p class="tx-empty">${t("pf_signin_profile")}</p>`; return; }
 
   const prof = ProfileStore.getProfile(me.email);
   const balance = Store.balance(Store.load());
@@ -545,121 +553,105 @@ function renderOverview() {
           <div class="profile-avatar profile-avatar--large"><span class="profile-avatar__inner">${esc(initialsOf(me.name))}</span></div>
           <div>
             <h2 class="profile-name">${esc(me.name)}
-              ${me.verified ? '<span class="badge badge--verified">Verified ✓</span>' : ""}</h2>
-            <p class="profile-meta">📍 ${esc(prof.location || "Campus")}</p>
+              ${me.verified ? `<span class="badge badge--verified">${t("ov_verified")}</span>` : ""}</h2>
+            <p class="profile-meta">📍 ${esc(prof.location || t("ov_campus_notset"))}</p>
           </div>
         </div>
       </section>
       <section class="card">
-        <div class="card__head"><h2 class="card__title">Achievement Badges</h2></div>
+        <div class="card__head"><h2 class="card__title">${t("pv_badges")}</h2></div>
         <ul class="tx-list">
           ${(me.badges || []).length ? me.badges.map((b) => `<li class="tx"><span class="tx__icon">🏅</span><div class="tx__meta"><p class="tx__desc">${esc(b)}</p></div></li>`).join("")
-            : `<li class="tx-empty">No badges yet.</li>`}
+            : `<li class="tx-empty">${t("pv_no_badges")}</li>`}
         </ul>
       </section>
       <section class="card">
-        <div class="card__head"><h2 class="card__title">Trust &amp; Reputation</h2></div>
+        <div class="card__head"><h2 class="card__title">${t("pv_trust")}</h2></div>
         <div class="rep-box">
           ${rep.enoughHistory ? `
-            <p class="rep-row"><span>Successful lost-item returns</span><strong>${rep.returns}</strong></p>
-            <p class="rep-row"><span>Completed lending transactions</span><strong>${rep.lends}</strong></p>
-            <p class="rep-row"><span>On-time return rate</span><strong>${rep.onTimeRate === null ? "—" : rep.onTimeRate + "%"}</strong></p>
-            <p class="rep-row"><span>Confirmed overdue / violations</span><strong>${rep.overdue}</strong></p>
-            <p class="rep-row"><span>User rating</span><strong>${rep.avg ? stars(rep.avg) + " " + rep.avg : "—"}</strong></p>`
-          : `<p class="tx-empty">Not enough history — no completed returns or lending yet.</p>`}
+            <p class="rep-row"><span>${t("pv_rep_returns")}</span><strong>${rep.returns}</strong></p>
+            <p class="rep-row"><span>${t("pv_rep_lends")}</span><strong>${rep.lends}</strong></p>
+            <p class="rep-row"><span>${t("pv_rep_ontime")}</span><strong>${rep.onTimeRate === null ? "—" : rep.onTimeRate + "%"}</strong></p>
+            <p class="rep-row"><span>${t("pv_rep_overdue")}</span><strong>${rep.overdue}</strong></p>
+            <p class="rep-row"><span>${t("pv_rep_rating")}</span><strong>${rep.avg ? stars(rep.avg) + " " + rep.avg : "—"}</strong></p>`
+          : `<p class="tx-empty">${t("pv_rep_empty")}</p>`}
         </div>
       </section>
       <section class="card">
-        <div class="card__head"><h2 class="card__title">Actions</h2></div>
+        <div class="card__head"><h2 class="card__title">${t("pv_actions")}</h2></div>
         <div class="appearance-box public-actions">
-          <button class="btn-secondary btn-small" id="public-report-btn">🚩 Report User</button>
-          <button class="btn-danger btn-small" id="public-block-btn">⛔ Block User</button>
-          <span class="privacy-tag">You are viewing a limited public profile</span>
+          <button class="btn-secondary btn-small" id="public-report-btn">🚩 ${t("pv_report")}</button>
+          <button class="btn-danger btn-small" id="public-block-btn">⛔ ${t("pv_block")}</button>
+          <span class="privacy-tag">${t("pv_limited")}</span>
         </div>
       </section>`;
     renderPublicActions(me);
     return;
   }
 
-  // Signed-in dashboard: compact header + summary tiles + My Pet shortcut.
+  // Signed-in dashboard: hero banner + summary tiles.
   const unread = ProfileStore.unreadCount(me.email);
   const activity = ProfileStore.activity(me.email);
   const activityCount =
     activity.lostItems.length + activity.lending.length + activity.borrowing.length;
   const pet = typeof PetStore !== "undefined" ? PetStore.load(me.email) : null;
-  const petCard = pet ? `
-    <a class="summary-tile summary-tile--pet" href="my-pet.html">
-      <div class="summary-tile__petart">${typeof PET_ART !== "undefined" && PET_ART[pet.species] ? PET_ART[pet.species] : "🐾"}</div>
-      <div>
-        <p class="summary-tile__label">My Pet</p>
-        <p class="summary-tile__value">${esc(pet.name)}</p>
-        <p class="summary-tile__hint">${esc(petSpeciesLabel(pet.species))} · say hello! 🐾</p>
+
+  // Points progress toward the next voucher (cheapest unredeemed one).
+  const nextVoucher = (typeof VOUCHERS !== "undefined" && typeof Store !== "undefined")
+    ? VOUCHERS.filter((v) => malaysiaToday() <= voucherExpiryIso(v))
+        .sort((a, b) => a.cost - b.cost)
+        .find((v) => balance < v.cost)
+    : null;
+  const heroProgress = nextVoucher ? `
+    <div class="profile-hero__progress">
+      <div class="profile-hero__progress-label">
+        <span>${t("ov_next_voucher").replace("{name}", nextVoucher.name).replace("{cost}", nextVoucher.cost)}</span>
+        <span>${balance} / ${nextVoucher.cost}</span>
       </div>
-    </a>` : `
-    <a class="summary-tile summary-tile--pet summary-tile--empty" href="my-pet.html">
-      <span class="summary-tile__emptyart">🐾</span>
-      <div>
-        <p class="summary-tile__label">My Pet</p>
-        <p class="summary-tile__value">Choose your pet</p>
-        <p class="summary-tile__hint">Adopt a companion and earn daily points</p>
+      <div class="profile-hero__bar">
+        <div class="profile-hero__bar-fill" style="width:${Math.min(100, Math.round((balance / nextVoucher.cost) * 100))}%"></div>
       </div>
-    </a>`;
+    </div>` : "";
 
   wrap.innerHTML = `
-    <section class="card dashboard-header">
-      <div class="profile-card__identity">
-        <div class="profile-avatar profile-avatar--large"><span class="profile-avatar__inner">${esc(initialsOf(me.name))}</span></div>
-        <div>
-          <h2 class="profile-name">${esc(me.name)}
-            ${me.verified ? '<span class="badge badge--verified">Verified ✓</span>' : ""}</h2>
-          <p class="profile-meta">📍 ${esc(prof.location || "Campus area not set")}</p>
+    <section class="profile-hero">
+      <div class="profile-hero__top">
+        <div class="profile-hero__identity">
+            <div class="profile-avatar"${prof.avatarColor ? ` style="background:${prof.avatarColor}"` : ""}><span class="profile-avatar__inner">${prof.avatarEmoji || esc(initialsOf(me.name))}</span></div>
+            <div>
+            <h2 class="profile-hero__name">${esc(me.name)}
+              <span class="profile-hero__badge ${me.verified ? "" : "profile-hero__badge--unverified"}">${me.verified ? t("ov_verified") : t("ov_unverified")}</span>
+            </h2>
+            <div class="profile-hero__chips">
+              <span class="profile-hero__chip">📍 ${esc(prof.location || t("ov_campus_notset"))}</span>
+              <span class="profile-hero__chip">🎓 ${esc(prof.faculty || t("ov_uum_student"))}</span>
+              <span class="profile-hero__chip">★ ${balance} ${t("pts")}</span>
+            </div>
+          </div>
         </div>
+        <button class="profile-hero__edit" id="edit-profile-btn">${t("ov_edit_profile")}</button>
       </div>
-      <div class="dashboard-header__actions">
-        <button class="btn-secondary btn-small" id="edit-profile-btn">Edit profile</button>
-      </div>
+      ${heroProgress}
     </section>
 
     <div class="summary-grid">
       <a class="summary-tile summary-tile--points" href="rewards.html">
-        <p class="summary-tile__label">Rewards Points</p>
-        <p class="summary-tile__value summary-tile__value--gold">${balance} <span>pts</span></p>
-        <p class="summary-tile__hint">View rewards &amp; history →</p>
+        <p class="summary-tile__label">${t("ov_tile_points")}</p>
+        <p class="summary-tile__value summary-tile__value--gold">${balance} <span>${t("pts")}</span></p>
+        <p class="summary-tile__hint">${t("ov_tile_points_hint")}</p>
       </a>
       <a class="summary-tile" href="#" data-goto-tab="activity">
-        <p class="summary-tile__label">My Activity</p>
+        <p class="summary-tile__label">${t("ov_tile_activity")}</p>
         <p class="summary-tile__value">${activityCount}</p>
-        <p class="summary-tile__hint">${activityCount ? "Active items & deadlines →" : "No activity yet — explore campus services →"}</p>
+        <p class="summary-tile__hint">${activityCount ? t("ov_tile_activity_hint") : t("ov_tile_activity_empty")}</p>
       </a>
       <a class="summary-tile" href="#" data-goto-tab="reviews">
-        <p class="summary-tile__label">Trust &amp; Reviews</p>
+        <p class="summary-tile__label">${t("ov_tile_reviews")}</p>
         <p class="summary-tile__value">${rep.avg ? "★ " + rep.avg : "—"}</p>
-        <p class="summary-tile__hint">${rep.avg ? rep.reviews.length + " review" + (rep.reviews.length > 1 ? "s" : "") + " →" : "No reviews yet →"}</p>
+        <p class="summary-tile__hint">${rep.avg ? t("ov_tile_reviews_hint").replace("{n}", rep.reviews.length) : t("ov_tile_reviews_empty")}</p>
       </a>
-      <a class="summary-tile" href="#" data-goto-tab="notifications">
-        <p class="summary-tile__label">Notifications</p>
-        <p class="summary-tile__value">${unread}</p>
-        <p class="summary-tile__hint">${unread ? unread + " unread →" : "All read →"}</p>
-      </a>
-      ${petCard}
     </div>
-
-    <section class="card">
-      <div class="card__head"><h2 class="card__title">Recent notifications</h2>
-        <a href="#" data-goto-tab="notifications" class="tx-link">See all</a></div>
-      <ul class="tx-list tx-list--short" id="timeline"></ul>
-    </section>
   `;
-
-  // timeline: recent notifications
-  const tl = document.getElementById("timeline");
-  const notifs = ProfileStore.notifications(me.email).slice(0, 5);
-  tl.innerHTML = notifs.map((n) => `
-    <li class="tx tx--earn">
-      <span class="tx__icon">${NOTIF_ICONS[n.type] || "•"}</span>
-      <div class="tx__meta"><p class="tx__desc">${esc(n.text)}</p><p class="tx__date">${new Date(n.date).toLocaleString()}</p></div>
-      ${n.link ? `<a class="tx__amount tx-link" href="${n.link}">Open</a>` : ""}
-    </li>`).join("") || `<li class="tx-empty">No recent activity.</li>`;
 
   wrap.querySelectorAll("[data-goto-tab]").forEach((a) => {
     a.addEventListener("click", (e) => {
@@ -671,17 +663,30 @@ function renderOverview() {
 }
 
 // Shared notification list markup (used on Overview and Notifications tabs).
+// Notification text is stored as { msgKey, params } and translated at render
+// time, so the list follows the UI language.
+function notifText(n) {
+  if (n.msgKey && typeof t === "function") {
+    let s = t(n.msgKey);
+    for (const [k, v] of Object.entries(n.params || {})) {
+      s = s.replaceAll("{" + k + "}", String(v));
+    }
+    return s;
+  }
+  return n.text || ""; // legacy entries saved before the structured format
+}
+
 function notifListHtml(list) {
   return list.map((n) => `
     <li class="tx ${n.read ? "" : "notif--unread"}">
       <span class="tx__icon">${NOTIF_ICONS[n.type] || "•"}</span>
       <div class="tx__meta">
-        <p class="tx__desc">${esc(n.text)}</p>
+        <p class="tx__desc">${esc(notifText(n))}</p>
         <p class="tx__date">${new Date(n.date).toLocaleString()}</p>
       </div>
-      ${n.link ? `<a class="tx__amount tx-link" href="${n.link}">Open</a>` : ""}
-      ${n.read ? "" : `<button class="btn-secondary btn-small" data-read="${n.id}">Mark read</button>`}
-    </li>`).join("") || `<li class="tx-empty">No notifications.</li>`;
+      ${n.link ? `<a class="tx__amount tx-link" href="${n.link}">${t("nt_open")}</a>` : ""}
+      ${n.read ? "" : `<button class="btn-secondary btn-small" data-read="${n.id}">${t("nt_mark_read")}</button>`}
+    </li>`).join("") || `<li class="tx-empty">${t("nt_empty")}</li>`;
 }
 
 function wireNotifActions(container, me) {
@@ -702,69 +707,111 @@ function renderNotifTab() {
   if (!wrap) return;
   const me = Account.current();
   if (!me) {
-    wrap.innerHTML = `<p class="tx-empty">Sign in to see your notifications.</p>`;
+    wrap.innerHTML = `<p class="tx-empty">${t("pf_signin_notifs")}</p>`;
     return;
   }
   const list = ProfileStore.notifications(me.email);
   const unread = ProfileStore.unreadCount(me.email);
   wrap.innerHTML = `
-    <p class="activity-demo-note">Demo notifications — AI matches, claims, borrowing requests, accept/reject, return reminders, overdue notices, points and achievements.</p>
+    <p class="activity-demo-note">${t("nt_demo_note")}</p>
     <section class="card">
       <div class="card__head">
-        <h2 class="card__title">Notifications <span class="notif-count">${unread ? `${unread} unread` : "all read"}</span></h2>
-        <button class="btn-secondary btn-small" id="tab-mark-all-read">Mark all as read</button>
+        <h2 class="card__title">${t("pf_tab_notifications")} <span class="notif-count">${unread ? t("nt_unread_count").replace("{n}", unread) : t("nt_all_read")}</span></h2>
+        <button class="btn-secondary btn-small" id="tab-mark-all-read">${t("nt_mark_all")}</button>
       </div>
       <ul class="tx-list" id="tab-notif-list">${notifListHtml(list)}</ul>
     </section>
-    <a class="btn-primary" href="rewards.html">Rewards &amp; full points history →</a>`;
+    <a class="btn-primary" href="rewards.html">${t("nt_rewards_link")}</a>`;
   wireNotifActions(wrap.querySelector("#tab-notif-list"), me);
   wrap.querySelector("#tab-mark-all-read").addEventListener("click", () => {
     const list = ProfileStore.notifications(me.email);
     list.forEach((n) => (n.read = true));
     ProfileStore.saveNotifications(me.email, list);
-    showToast("All notifications marked as read.");
+    showToast(t("nt_marked_all"));
     renderAll();
   });
 }
 
 /* ---------- My Activity ---------- */
 
+// Translates a structured { msgKey, params } field; falls back to plain text.
+function actText(field) {
+  if (field && typeof field === "object" && field.msgKey && typeof t === "function") {
+    let s = t(field.msgKey);
+    for (const [k, v] of Object.entries(field.params || {})) {
+      s = s.replaceAll("{" + k + "}", String(v));
+    }
+    return s;
+  }
+  return typeof field === "string" ? field : "";
+}
+
 function renderActivity() {
   const wrap = document.getElementById("pview-activity");
   if (!wrap) return;
   const me = Account.current();
-  if (!me) { wrap.innerHTML = `<p class="tx-empty">Sign in to see your activity.</p>`; return; }
+  if (!me) { wrap.innerHTML = `<p class="tx-empty">${t("pf_signin_activity")}</p>`; return; }
   const a = ProfileStore.activity(me.email);
 
-  const section = (title, items, icon, emptyText, linkLabel) => `
-    <section class="card">
-      <div class="card__head"><h2 class="card__title">${icon} ${title}</h2></div>
-      <ul class="tx-list">
+  // Item display name: structured nameKey (translated) or plain-text name.
+  const itemName = (x) => actText(x.nameKey ? { msgKey: x.nameKey } : (x.name || x.item || ""));
+
+  // Per-row icon emoji from the item's semantic state.
+  function actRowIcon(x) {
+    const key = x.statusKey || "";
+    if (key === "st_returned") return "✅";
+    if (key === "st_searching") return "🔎";
+    if (key === "st_lent_due" || key === "st_borrowing_due") return "📦";
+    if (key === "st_waiting_reply") return "⏳";
+    if (x.due) return "⏰";
+    return "📄";
+  }
+
+  // Status pill colour by semantic state (green done, indigo info,
+  // blue in-progress, amber waiting, grey deadline).
+  function actStatusTone(x) {
+    const key = x.statusKey || "";
+    if (key === "st_returned") return "ok";
+    if (key === "st_searching") return "info";
+    if (key === "st_lent_due" || key === "st_borrowing_due") return "prog";
+    if (key === "st_waiting_reply") return "wait";
+    return "muted";
+  }
+
+  const section = (title, items, tone, emptyText, linkLabel) => `
+    <section class="card act-card">
+      <div class="card__head">
+        <h2 class="card__title act-card__title">${title}</h2>
+      </div>
+      <ul class="act-list">
         ${items.length ? items.map((x) => `
-          <li class="tx">
-            <div class="tx__meta">
-              <p class="tx__desc">${esc(x.name || x.item || x.due ? (x.name || x.item) : "Item")} <span class="badge">${esc(x.status || "")}</span></p>
-              <p class="tx__date">${esc(x.reason || x.date || x.due || "")}</p>
+          <li class="act-row">
+            <span class="act-row__icon">${actRowIcon(x)}</span>
+            <div class="act-row__main">
+              <p class="act-row__name">${esc(itemName(x))}</p>
+              <p class="act-row__date">${esc(x.date || x.due || "")}</p>
             </div>
-            ${x.link ? `<a class="tx__amount tx-link" href="${x.link}">${linkLabel || "Open"}</a>` : ""}
+            ${(x.statusKey || x.reasonKey || x.status || x.reason)
+              ? `<span class="act-row__status act-row__status--${actStatusTone(x)}">${esc(actText(x.statusKey ? { msgKey: x.statusKey, params: x.params } : (x.reasonKey ? { msgKey: x.reasonKey, params: x.params } : (x.status || x.reason))))}</span>` : ""}
+            ${x.link ? `<a class="act-row__link" href="${x.link}">${linkLabel || t("nt_open")} →</a>` : ""}
           </li>`).join("")
-        : `<li class="tx-empty">${emptyText}</li>`}
+        : `<li class="act-empty">${emptyText}</li>`}
       </ul>
     </section>`;
 
   wrap.innerHTML = `
-    <p class="activity-demo-note">Demo data — Modules 1 &amp; 2 are not connected yet. These records will come from Lost &amp; Found and Borrowing when integrated.</p>
+    <p class="activity-demo-note">${t("act_demo_note")}</p>
     <div class="checkin-grid">
-      ${section("My Lost Items", a.lostItems, "🔎", "No lost items posted.")}
-      ${section("AI Matching Results", a.aiMatches, "🤖", "No AI matches yet.")}
+      ${section(t("act_lost"), a.lostItems, null, t("act_lost_empty"))}
+      ${section(t("act_ai"), a.aiMatches, null, t("act_ai_empty"))}
     </div>
     <div class="checkin-grid">
-      ${section("My Lending Items", a.lending, "🤝", "You are not lending anything.")}
-      ${section("Active Borrowing", a.borrowing, "📦", "No active borrowing.")}
+      ${section(t("act_lending"), a.lending, null, t("act_lending_empty"))}
+      ${section(t("act_borrowing"), a.borrowing, null, t("act_borrowing_empty"))}
     </div>
     <div class="checkin-grid">
-      ${section("Pending Requests", a.pendingRequests, "⏳", "No pending requests.")}
-      ${section("Upcoming Return Deadlines", a.deadlines, "⏰", "No upcoming deadlines.", "View")}
+      ${section(t("act_pending"), a.pendingRequests, null, t("act_pending_empty"))}
+      ${section(t("act_deadlines"), a.deadlines, null, t("act_deadlines_empty"), t("act_view"))}
     </div>`;
 }
 
@@ -774,58 +821,72 @@ function renderReviews() {
   const wrap = document.getElementById("pview-reviews");
   if (!wrap) return;
   const me = publicViewEmail ? Account.find(publicViewEmail) : Account.current();
-  if (!me) { wrap.innerHTML = `<p class="tx-empty">Sign in to see reviews.</p>`; return; }
+  if (!me) { wrap.innerHTML = `<p class="tx-empty">${t("pf_signin_reviews")}</p>`; return; }
   const rep = ProfileStore.reputation(me.email);
   const isOwner = !publicViewEmail;
 
   wrap.innerHTML = `
     ${isOwner ? `
-    <div class="summary-grid summary-grid--narrow">
-      <div class="summary-tile">
-        <p class="summary-tile__label">Successful returns</p>
-        <p class="summary-tile__value">${rep.returns}</p>
-        <p class="summary-tile__hint">Lost items marked Returned</p>
+    <div class="trust-grid">
+      <div class="trust-tile trust-tile--returns">
+        <div class="trust-tile__icon">🔄</div>
+        <div class="trust-tile__num">${rep.returns}</div>
+        <div class="trust-tile__label">${t("tr_returns")}</div>
+        <div class="trust-tile__hint">${t("tr_returns_hint")}</div>
       </div>
-      <div class="summary-tile">
-        <p class="summary-tile__label">On-time rate</p>
-        <p class="summary-tile__value">${rep.onTimeRate === null ? "—" : rep.onTimeRate + "%"}</p>
-        <p class="summary-tile__hint">Lending &amp; borrowing</p>
+      <div class="trust-tile trust-tile--ontime">
+        <div class="trust-tile__icon">⏱️</div>
+        <div class="trust-tile__num">${rep.onTimeRate === null ? "—" : rep.onTimeRate + "%"}</div>
+        <div class="trust-tile__label">${t("tr_ontime")}</div>
+        <div class="trust-tile__hint">${t("tr_ontime_hint")}</div>
       </div>
-      <div class="summary-tile">
-        <p class="summary-tile__label">Rating</p>
-        <p class="summary-tile__value summary-tile__value--gold">${rep.avg ? rep.avg : "—"}</p>
-        <p class="summary-tile__hint">${rep.reviews.length} review${rep.reviews.length === 1 ? "" : "s"}</p>
+      <div class="trust-tile trust-tile--rating">
+        <div class="trust-tile__icon">⭐</div>
+        <div class="trust-tile__num">${rep.avg ? rep.avg : "—"}</div>
+        <div class="trust-tile__label">${t("tr_rating")}</div>
+        <div class="trust-tile__hint">${t("tr_rating_hint").replace("{n}", rep.reviews.length)}</div>
       </div>
     </div>` : ""}
     <section class="card">
-      <div class="card__head"><h2 class="card__title">Ratings &amp; Reviews</h2></div>
+      <div class="card__head"><h2 class="card__title">${t("tr_ratings_title")}</h2>
+        <span class="card__hint">${rep.reviews.length ? t("tr_total").replace("{n}", rep.reviews.length) : ""}</span></div>
       <ul class="tx-list">
         ${rep.reviews.length ? rep.reviews.map((r) => `
           <li class="tx">
-            <span class="tx__icon">${stars(r.rating)}</span>
+            <span class="tx__icon trust-review__stars">${stars(r.rating)}</span>
             <div class="tx__meta">
               <p class="tx__desc">${esc(r.text)}</p>
-              <p class="tx__date">by ${esc(r.reviewer)} · ${new Date(r.date).toLocaleDateString()} · transaction ${esc(r.txId)}</p>
+              <p class="tx__date">${t("tr_by").replace("{who}", esc(r.reviewer))} · ${new Date(r.date).toLocaleDateString()} · ${t("tr_tx")} ${esc(r.txId)}</p>
             </div>
           </li>`).join("")
-        : `<li class="tx-empty">Not enough history — no reviews yet. Reviews appear after completed transactions.</li>`}
+        : `<li class="trust-empty">
+             <span class="trust-empty__icon">💬</span>
+             <p class="trust-empty__title">${t("tr_empty_title")}</p>
+             <p class="trust-empty__text">${t("tr_empty_text")}</p>
+           </li>`}
       </ul>
     </section>
     ${isOwner ? `
     <section class="card">
-      <div class="card__head"><h2 class="card__title">Leave a Review (demo)</h2>
-        <span class="card__hint">One review per completed transaction per reviewer</span></div>
-      <div class="appearance-box">
-        <input class="auth-input" id="review-tx" placeholder="Transaction ID (e.g. bo-1)">
-        <input class="auth-input" id="review-about" placeholder="About email (e.g. aisyah@student.uum.edu.my)">
-        <select class="auth-input" id="review-rating">
-          <option value="5">★★★★★ Excellent</option>
-          <option value="4">★★★★ Good</option>
-          <option value="3">★★★ OK</option>
-        </select>
-        <input class="auth-input" id="review-text" placeholder="How was the transaction?">
-        <button class="btn-primary btn-small" id="review-submit">Submit review</button>
-        <div id="review-result" class="auth-result"></div>
+      <div class="card__head"><h2 class="card__title">${t("tr_leave_title")}</h2>
+        <span class="card__hint">${t("tr_leave_rule")}</span></div>
+      <div class="appearance-box review-form">
+        <div class="review-form__row">
+          <input class="auth-input" id="review-tx" placeholder="${t("tr_ph_tx")}">
+          <input class="auth-input" id="review-about" placeholder="${t("tr_ph_about")}">
+        </div>
+        <div class="review-form__row">
+          <select class="auth-input" id="review-rating">
+            <option value="5">★★★★★ ${t("tr_r5")}</option>
+            <option value="4">★★★★ ${t("tr_r4")}</option>
+            <option value="3">★★★ ${t("tr_r3")}</option>
+          </select>
+          <input class="auth-input" id="review-text" placeholder="${t("tr_ph_text")}">
+        </div>
+        <div class="review-form__actions">
+          <button class="btn-primary btn-small" id="review-submit">${t("tr_submit")}</button>
+          <div id="review-result" class="auth-result"></div>
+        </div>
       </div>
     </section>` : ""}`;
 
@@ -836,15 +897,15 @@ function renderReviews() {
       const rating = Number(wrap.querySelector("#review-rating").value);
       const text = wrap.querySelector("#review-text").value.trim() || "No comment.";
       const out = wrap.querySelector("#review-result");
-      if (!txId || !about) { out.textContent = "Transaction ID and about-email are required."; return; }
+      if (!txId || !about) { out.textContent = t("tr_err_required"); return; }
       // Block enforcement (demo): a blocked student cannot receive new reviews
       // from you. A backend must enforce the same rule on its API.
       if (ProfileStore.blocked(me.email).includes(about.toLowerCase())) {
-        out.textContent = "You have blocked this user — unblock them before interacting again.";
+        out.textContent = t("tr_err_blocked");
         return;
       }
       const ok = ProfileStore.addReview(about, txId, me.name, rating, text);
-      out.textContent = ok ? "Review submitted ✓" : "You already reviewed this transaction — one review per transaction per reviewer.";
+      out.textContent = ok ? t("tr_ok") : t("tr_err_dup");
       if (ok) renderAll();
     });
   }
@@ -859,22 +920,57 @@ function openEditModal(me, prof) {
     <input class="auth-input" id="edit-name" value="${esc(me.name)}">
     <p class="appearance-row"><span class="appearance-label">University</span></p>
     <input class="auth-input" id="edit-university" value="${esc(prof.university || "Universiti Utara Malaysia")}">
-    <p class="appearance-row"><span class="appearance-label">Faculty</span></p>
-    <input class="auth-input" id="edit-faculty" value="${esc(prof.faculty || "")}">
+    <p class="appearance-row"><span class="appearance-label">College</span></p>
+    <select class="auth-input" id="edit-faculty">
+      ${["College of Arts and Sciences (CAS)", "College of Business (COB)", "College of Law, Government and International Studies (COLGIS)"].map((l) =>
+        `<option ${prof.faculty === l ? "selected" : ""}>${l}</option>`).join("")}
+    </select>
+    <p class="appearance-row"><span class="appearance-label">Avatar emoji <span class="privacy-tag">optional</span></span></p>
+    <div class="avatar-emoji-picker" id="avatar-emoji-picker">
+      ${["", "🐱", "🐶", "🦊", "🐰", "🐠", "🦉", "🌟", "🚀", "🎧", "📚", "⚽"].map((e) =>
+        `<button type="button" class="avatar-emoji-option ${prof.avatarEmoji === e ? "is-selected" : ""}" data-avatar-emoji="${e}"
+          aria-label="${e ? "Emoji " + e : "Default initials"}">${e || initialsOf(me.name)}</button>`).join("")}
+    </div>
+    <p class="appearance-row"><span class="appearance-label">Avatar colour</span></p>
+    <div class="avatar-color-picker" id="avatar-color-picker">
+      ${["", "#2E5AA7", "#FFA62B", "#80C5FF", "#2e9e5b", "#d64545", "#7c5cbf", "#1e2b3a"].map((c) =>
+        `<button type="button" class="avatar-color-option ${prof.avatarColor === c ? "is-selected" : ""}" data-avatar-color="${c}"
+          aria-label="${c ? "Colour " + c : "Default colour"}" style="background:${c || "linear-gradient(135deg, var(--brand), var(--brand-deep))"}"></button>`).join("")}
+    </div>
     <p class="appearance-row"><span class="appearance-label">Preferred campus location</span></p>
     <select class="auth-input" id="edit-location">
       ${["Library", "Cafeteria", "Lecture Hall", "Faculty Building", "Residential College", "Student Centre", "Sports Centre"].map((l) =>
         `<option ${prof.location === l ? "selected" : ""}>${l}</option>`).join("")}
     </select>
     <p class="appearance-note">Email, phone and dorm room are private and cannot be made public.</p>`;
-  modal.hidden = false;
+    modal.hidden = false;
 
-  document.getElementById("edit-save").onclick = () => {
+    // avatar pickers: single-select emoji + colour
+    let pickedEmoji = prof.avatarEmoji || "";
+    let pickedColor = prof.avatarColor || "";
+    document.getElementById("avatar-emoji-picker").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-avatar-emoji]");
+      if (!btn) return;
+      pickedEmoji = btn.dataset.avatarEmoji;
+      document.querySelectorAll("#avatar-emoji-picker .avatar-emoji-option").forEach((b) =>
+        b.classList.toggle("is-selected", b === btn));
+    });
+    document.getElementById("avatar-color-picker").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-avatar-color]");
+      if (!btn) return;
+      pickedColor = btn.dataset.avatarColor;
+      document.querySelectorAll("#avatar-color-picker .avatar-color-option").forEach((b) =>
+        b.classList.toggle("is-selected", b === btn));
+    });
+
+    document.getElementById("edit-save").onclick = () => {
     const name = document.getElementById("edit-name").value.trim() || me.name;
     ProfileStore.setProfile(me.email, {
       university: document.getElementById("edit-university").value.trim(),
-      faculty: document.getElementById("edit-faculty").value.trim(),
+      faculty: document.getElementById("edit-faculty").value,
       location: document.getElementById("edit-location").value,
+      avatarEmoji: pickedEmoji,
+      avatarColor: pickedColor,
     });
     const list = Account.load();
     const acc = list.find((a) => a.email === me.email);
@@ -882,6 +978,7 @@ function openEditModal(me, prof) {
     localStorage.setItem("sape_punya_display_name", name);
     modal.hidden = true;
     showToast("Profile updated ✓");
+    if (typeof buildHeader === "function") buildHeader();
     renderAll();
   };
 }
@@ -920,8 +1017,8 @@ function renderAll() {
     document.getElementById("profile-signed-in").hidden = !me;
     document.getElementById("auth-section").hidden = !!me;
     document.getElementById("profile-subtitle").textContent = me
-      ? "Your campus account, activity, reputation and notifications."
-      : "Sign in with your university email to access your campus profile.";
+      ? (typeof t === "function" ? t("pf_sub_signedin") : "Your campus account, activity, reputation and notifications.")
+      : (typeof t === "function" ? t("pf_sub_signedout") : "Sign in with your university email to access your campus profile.");
     if (!me) { window.__authMode = "signin"; }
 
     renderAuth();
@@ -933,7 +1030,7 @@ function renderAll() {
       const eb = document.getElementById("account-edit-btn");
       const lb = document.getElementById("account-logout-btn");
       if (eb) eb.onclick = () => openEditModal(me, ProfileStore.getProfile(me.email));
-      if (lb) lb.onclick = () => { Account.logout(); showToast("Logged out."); window.__authMode = "signin"; renderAll(); };
+      if (lb) lb.onclick = () => { Account.logout(); showToast("Logged out."); window.__authMode = "signin"; if (typeof buildHeader === "function") buildHeader(); renderAll(); };
     }
   } catch (ex) {
     const d = document.createElement("div");
@@ -964,5 +1061,12 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("edit-cancel")?.addEventListener("click", () => {
     document.getElementById("edit-modal").hidden = true;
   });
+  renderAll();
+});
+
+// Re-render on language switch so dynamic content follows the new language
+// (static markup is translated by applyLanguage's data-i18n pass).
+document.addEventListener("lang:changed", () => {
+  if (!document.getElementById("profile-main")) return; // my-pet.html renders via pets.js
   renderAll();
 });

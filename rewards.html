@@ -4,7 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>sape punya</title>
-  <link rel="stylesheet" href="css/styles.css?v=74">
+  <link rel="stylesheet" href="css/styles.css?v=99">
+  <link rel="stylesheet" href="css/checkin.css">
 </head>
 <body>
   <div id="site-header"></div>
@@ -14,11 +15,6 @@
       <div>
         <h1 class="page__title" data-i18n="page_title">Rewards and History</h1>
         <p class="page__subtitle" data-i18n="page_subtitle">Earn points by helping other students, then redeem them for campus rewards.</p>
-      </div>
-      <div class="balance-chip">
-        <span class="balance-chip__coin">★</span>
-        <span class="balance-chip__value" data-balance>0</span>
-        <span class="balance-chip__unit" data-i18n="pts">pts</span>
       </div>
     </div>
 
@@ -79,39 +75,7 @@
       <!-- Spin Wheel + Scratch Card side by side -->
       <div class="duo-grid">
         <article class="bento-card">
-          <div class="bento-card__art" aria-hidden="true">
-            <svg viewBox="0 0 150 110" class="bento-svg bento-svg--big">
-              <!-- sparkles -->
-              <g stroke="#FFA62B" stroke-width="3" stroke-linecap="round">
-                <path d="M18 30 l6 6 M24 24 l2 10"/>
-                <path d="M128 34 l-6 6 M122 28 l-2 10"/>
-                <path d="M138 66 l-7 4 M22 70 l7 4"/>
-              </g>
-              <ellipse cx="75" cy="102" rx="30" ry="5" fill="#14243d" opacity=".1"/>
-              <!-- stand -->
-              <rect x="68" y="82" width="14" height="14" rx="3" fill="#1d4fc4"/>
-              <rect x="58" y="92" width="34" height="8" rx="4" fill="#2E5AA7"/>
-              <!-- wheel -->
-              <g class="bento-wheel" style="transform-origin:75px 55px">
-                <circle cx="75" cy="55" r="36" fill="#2E5AA7"/>
-                <circle cx="75" cy="55" r="30" fill="#ffffff"/>
-                <path d="M75 55 L75 25 A30 30 0 0 1 101 40 Z" fill="#2E5AA7"/>
-                <path d="M75 55 L101 40 A30 30 0 0 1 101 70 Z" fill="#FFA62B"/>
-                <path d="M75 55 L101 70 A30 30 0 0 1 75 85 Z" fill="#2E5AA7"/>
-                <path d="M75 55 L75 85 A30 30 0 0 1 49 70 Z" fill="#FFA62B"/>
-                <path d="M75 55 L49 70 A30 30 0 0 1 49 40 Z" fill="#2E5AA7"/>
-                <path d="M75 55 L49 40 A30 30 0 0 1 75 25 Z" fill="#FFA62B"/>
-                <g fill="#80C5FF">
-                  <circle cx="75" cy="28" r="2.5"/><circle cx="97" cy="42" r="2.5"/>
-                  <circle cx="97" cy="68" r="2.5"/><circle cx="75" cy="82" r="2.5"/>
-                  <circle cx="53" cy="68" r="2.5"/><circle cx="53" cy="42" r="2.5"/>
-                </g>
-                <circle cx="75" cy="55" r="8" fill="#fff" stroke="#2E5AA7" stroke-width="3"/>
-                <ellipse cx="68" cy="44" rx="7" ry="4.5" fill="#80C5FF" opacity=".55"/>
-              </g>
-              <!-- pointer pointing down at 12 o'clock -->
-              <path d="M67 12 h16 v8 l-8 16 -8-16 Z" fill="#e85d5d" stroke="#b53c3c" stroke-width="1.2"/>
-            </svg>
+          <div class="bento-card__art" aria-hidden="true"><img class="reward-art" alt="" src="images/checkin/wheel.png">
           </div>
           <h3 class="bento-card__title" data-i18n="spin_title">Spin Wheel</h3>
           <p class="bento-card__desc" data-i18n="spin_desc">One free spin per day.</p>
@@ -120,27 +84,7 @@
         </article>
 
         <article class="bento-card">
-          <div class="bento-card__art" aria-hidden="true">
-            <svg viewBox="0 0 150 110" class="bento-svg bento-svg--big">
-              <ellipse cx="75" cy="98" rx="34" ry="5" fill="#14243d" opacity=".1"/>
-              <defs>
-                <linearGradient id="tk-shine" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#80C5FF" stop-opacity=".55"/>
-                  <stop offset="55%" stop-color="#2E5AA7" stop-opacity="0"/>
-                </linearGradient>
-              </defs>
-              <path d="M18 32 h114 a8 8 0 0 1 0 16 a8 8 0 0 0 0 16 a8 8 0 0 1 0 16 H18 a8 8 0 0 1 0-16 a8 8 0 0 0 0-16 a8 8 0 0 1 0-16 Z" fill="#2E5AA7"/>
-              <path d="M18 32 h114 a8 8 0 0 1 0 16 a8 8 0 0 0 0 16 a8 8 0 0 1 0 16 H18 a8 8 0 0 1 0-16 a8 8 0 0 0 0-16 a8 8 0 0 1 0-16 Z" fill="url(#tk-shine)"/>
-              <g fill="#FFA62B">
-                <circle cx="27" cy="36" r="9"/>
-                <circle cx="123" cy="80" r="9"/>
-                <path d="M113 28 a10 10 0 0 1 17 6 l-9 7 Z"/>
-                <path d="M30 76 a10 10 0 0 1 17 6 l-9 7 Z" opacity="0"/>
-              </g>
-              <path d="M40 44 q35 -14 68 2 q6 12 -2 22 q-34 12 -66 0 q-8 -14 0 -24 Z" fill="#cfd6df"/>
-              <path d="M46 48 q30 -10 56 2" fill="none" stroke="#eef1f5" stroke-width="5" stroke-linecap="round"/>
-              <path d="M75 48 l6 12 13 2 -9.5 9 2.3 13 -11.8-6.2 -11.8 6.2 2.3-13 -9.5-9 13-2 Z" fill="#FFA62B" stroke="#e08c00" stroke-width="2"/>
-            </svg>
+          <div class="bento-card__art" aria-hidden="true"><img class="reward-art" alt="" src="images/checkin/scratch.png">
           </div>
           <h3 class="bento-card__title" data-i18n="scratch_title">Scratch Card</h3>
           <p class="bento-card__desc" data-i18n="scratch_desc">One free card per day.</p>
@@ -152,25 +96,7 @@
 
       <!-- Invite a Friend card -->
       <article class="card invite-card">
-        <div class="invite-card__art" aria-hidden="true">
-          <svg viewBox="0 0 120 80" class="invite-buddies">
-            <g class="buddy buddy--blue">
-              <circle cx="42" cy="34" r="20" fill="#2f6fed"/>
-              <circle cx="35" cy="31" r="3.5" fill="#fff"/>
-              <circle cx="49" cy="31" r="3.5" fill="#fff"/>
-              <path d="M36 42 q6 5 12 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
-              <path d="M30 58 q12 -14 24 0 Z" fill="#2f6fed"/>
-              <path d="M22 16 l3 8 M18 22 l6 5" stroke="#f5a623" stroke-width="3" stroke-linecap="round"/>
-            </g>
-            <g class="buddy buddy--gold">
-              <circle cx="76" cy="38" r="17" fill="#f5a623"/>
-              <circle cx="70" cy="35" r="3" fill="#fff"/>
-              <circle cx="82" cy="35" r="3" fill="#fff"/>
-              <path d="M71 45 q5 4 10 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
-              <path d="M66 60 q10 -12 20 0 Z" fill="#f5a623"/>
-              <path d="M95 14 l-3 8 M99 20 l-6 5" stroke="#f5a623" stroke-width="3" stroke-linecap="round"/>
-            </g>
-          </svg>
+        <div class="invite-card__art" aria-hidden="true"><img class="reward-art" alt="" src="images/checkin/friends.png">
         </div>
         <div class="invite-card__body">
           <h2 class="card__title" data-i18n="invitecard_title">Invite a Friend</h2>
@@ -244,13 +170,13 @@
     <section class="view" id="view-store">
       <div class="store-filters" id="store-filters">
         <button class="store-filter is-active" data-cat="all" data-i18n="filter_all">All</button>
-        <button class="store-filter" data-cat="fnb">Food &amp; Beverage</button>
-        <button class="store-filter" data-cat="service">Services</button>
-        <button class="store-filter" data-cat="stationery">Stationery</button>
-        <button class="store-filter" data-cat="printing">Printing</button>
-        <button class="store-filter" data-cat="merch">Campus Merchandise</button>
-        <button class="store-filter" data-cat="partner">Partner Rewards</button>
-        <button class="store-filter" data-cat="grocery">Grocery</button>
+        <button class="store-filter" data-cat="fnb" data-i18n="filter_fnb">Food &amp; Beverage</button>
+        <button class="store-filter" data-cat="service" data-i18n="filter_service">Services</button>
+        <button class="store-filter" data-cat="stationery" data-i18n="filter_stationery">Stationery</button>
+        <button class="store-filter" data-cat="printing" data-i18n="filter_printing">Printing</button>
+        <button class="store-filter" data-cat="merch" data-i18n="filter_merch">Campus Merchandise</button>
+        <button class="store-filter" data-cat="partner" data-i18n="filter_partner">Partner Rewards</button>
+        <button class="store-filter" data-cat="grocery" data-i18n="filter_grocery">Grocery</button>
       </div>
       <div class="voucher-grid" id="voucher-list"></div>
     </section>
@@ -297,6 +223,6 @@
 
   <div class="toast" id="toast" role="status"></div>
 
-  <script src="js/main.js?v=76"></script>
+  <script src="js/main.js?v=98"></script>
 </body>
 </html>
