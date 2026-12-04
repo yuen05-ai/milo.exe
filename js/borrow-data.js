@@ -38,6 +38,47 @@ const BORROW_LOCATIONS = [
   "Other Campus Location",
 ].filter((l) => !l.startsWith("Short semester")); // drop placeholder until needed
 
+/* V2.7: six broad campus areas (aligned with Module 1) + deterministic
+ * mapping from detailed locations. Original detailed values are preserved
+ * on records; ambiguous values map to "Other Campus Location" and require
+ * user confirmation rather than an incorrect guess. */
+const BORROW_AREAS = ["Library", "Lecture Halls", "Cafeteria", "Residential Colleges", "Sports Centre", "Student Centre", "Other Campus Location"];
+
+function borrowAreaFor(location) {
+  const l = String(location || "").toLowerCase();
+  if (/library|psb|perpustakaan/.test(l)) return "Library";
+  if (/inasis|residential|kolej/.test(l)) return "Residential Colleges";
+  if (/cafeteria|kafetaria|mall/.test(l)) return "Cafeteria";
+  if (/sports|sukan/.test(l)) return "Sports Centre";
+  if (/u-assist|student centre|student center/.test(l)) return "Student Centre";
+  if (/lecture|dewan|lecture hall/.test(l)) return "Lecture Halls";
+  return "Other Campus Location";
+}
+
+function borrowAreaList() { return BORROW_AREAS.slice(); }
+
+/* V2.7: build grouped location options — detailed locations preserved,
+ * grouped under their broad campus area. Detailed values remain the actual
+ * option values so existing records never break. */
+function borrowGroupedLocationOptions(selectedValue) {
+  const groups = {};
+  borrowLocationList().forEach((l) => {
+    const area = borrowAreaFor(l);
+    (groups[area] = groups[area] || []).push(l);
+  });
+  let html = "<option value=\"\">All locations</option>";
+  borrowAreaList().forEach((area) => {
+    const items = groups[area] || [];
+    if (!items.length) return;
+    html += `<optgroup label="${area}">`;
+    items.forEach((l) => {
+      html += `<option value="${l}" ${l === selectedValue ? "selected" : ""}>${l}</option>`;
+    });
+    html += "</optgroup>";
+  });
+  return html;
+}
+
 /* ---------- Hierarchical categories ---------- */
 
 const BORROW_CATEGORIES = [
@@ -890,28 +931,14 @@ function borrowLocationList() {
   return BORROW_LOCATIONS.slice();
 }
 
-/* Inline SVG placeholder photo, tinted per item, with a large emoji glyph.
- * Returns a data URI so no external asset is required. */
+/* V2.7.1: product image resolution. Built-in mock items map to original
+ * product-style SVG illustrations in images/borrow-items/ (one per
+ * subcategory, consistent studio style — neutral background, centered
+ * product, no text). User-uploaded photos always take priority. If no
+ * illustration exists for a subcategory, falls back to a neutral generated
+ * placeholder. These are demonstration assets, not verified user photos. */
 function borrowPlaceholderImage(item) {
-  const hue = {
-    stationery: ["#BCD9EB", "#3B7497"],
-    electronics: ["#ADD3EA", "#2c5f80"],
-    clothing: ["#ADD3EA", "#6F8897"],
-    daily: ["#BCD9EB", "#4a89b8"],
-    sports: ["#ADD3EA", "#3B7497"],
-    presentation: ["#BCD9EB", "#2c5f80"],
-    tools: ["#ADD3EA", "#54707f"],
-    others: ["#BCD9EB", "#6F8897"],
-  }[item.category] || ["#BCD9EB", "#3B7497"];
-
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="320" viewBox="0 0 480 320">
-  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="${hue[0]}"/><stop offset="1" stop-color="${hue[1]}"/>
-  </linearGradient></defs>
-  <rect width="480" height="320" fill="url(#g)"/>
-  <circle cx="420" cy="40" r="90" fill="#ffffff" opacity="0.18"/>
-  <circle cx="40" cy="290" r="70" fill="#ffffff" opacity="0.12"/>
-  <text x="240" y="185" font-size="84" text-anchor="middle" opacity="0.92">${item.emoji || "📦"}</text>
-</svg>`;
-  return "data:image/svg+xml," + encodeURIComponent(svg);
+  const slug = String(item.sub || item.category || "")
+    .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return "images/borrow-items/" + slug + ".svg";
 }

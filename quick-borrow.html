@@ -14,87 +14,49 @@
   <div id="site-header"></div>
 
   <main class="page qb-page">
-    <div class="qb-glow qb-glow--a" aria-hidden="true"></div>
-    <div class="qb-glow qb-glow--b" aria-hidden="true"></div>
 
     <!-- Module 2 secondary navigation -->
-    <nav class="modnav" aria-label="Smart Borrowing sections">
+    <nav class="modnav" aria-label="Smart Borrowing sections" id="modnav" hidden>
+      <button type="button" class="modnav__back" id="nav-back-landing" aria-label="Back to Smart Borrowing landing">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg>
+        <span data-i18n="sb_back">Landing</span>
+      </button>
       <div class="modnav__inner" id="borrow-nav"><!-- built by borrow.js --></div>
-      <div class="modnav__side">
-        <button type="button" class="modnav__link modnav__link--gold" id="nav-rewards-history">★ Lending Rewards</button>
-        <div class="notif-bell" id="notif-bell"></div>
-        <div class="notif-panel" id="notif-panel" hidden></div>
-        <div class="uswitch" id="user-switcher"></div>
-      </div>
+      <div class="uswitch" id="user-switcher"></div>
     </nav>
 
-    <!-- Hero: Z-pattern (text left, glass art right) -->
-    <section class="hero">
+    <!-- Landing view: title + two Bento entry cards -->
+    <section class="hero landing-view" id="view-landing" aria-label="Smart Borrowing landing">
       <div class="hero__copy">
-        <p class="hero__eyebrow">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
-            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg>
-          Module 2 · Smart Borrowing · UUM
-        </p>
-        <h1 class="hero__title">Smart borrowing for campus life.</h1>
-        <p class="hero__sub">Borrow what you need — calculators, chargers, umbrellas and more — for free,
-          from students just around your inasis. No deposits, no fees. Owners approve every request.</p>
-        <div class="hero__ctas">
-          <button type="button" class="btn-hero btn-hero--primary" id="cta-quick-borrow">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
-              stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg>
-            Quick Borrow
+        <h1 class="hero__title" data-i18n="sb_title">Smart Borrowing</h1>
+        <p class="hero__sub" data-i18n="sb_subtitle">Find what you need, share what you have.</p>
+        <div class="bento-cards">
+          <button type="button" class="bento-card-entry bento-card-entry--quick" id="bento-quick">
+            <span class="bento-card-entry__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+            </span>
+            <span class="bento-card-entry__title" data-i18n="sb_quick_title">Quick Borrow</span>
+            <span class="bento-card-entry__text" data-i18n="sb_quick_text">Need something urgently? Find suitable items in just a few steps.</span>
+            <span class="bento-card-entry__cta" data-i18n="sb_quick_cta">Get Started</span>
           </button>
-          <button type="button" class="btn-hero btn-hero--ghost" id="cta-browse">Browse Items</button>
+          <button type="button" class="bento-card-entry bento-card-entry--smart" id="bento-smart">
+            <span class="bento-card-entry__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+            </span>
+            <span class="bento-card-entry__title" data-i18n="sb_smart_title">Smart Borrowing</span>
+            <span class="bento-card-entry__text" data-i18n="sb_smart_text">Browse, borrow and lend items within your campus community.</span>
+            <span class="bento-card-entry__cta" data-i18n="sb_smart_cta">Explore Items</span>
+          </button>
         </div>
       </div>
 
-      <div class="hero__art" aria-hidden="true">
-        <svg viewBox="0 0 440 340" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="hgl" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#ADD3EA"/><stop offset="1" stop-color="#5BB4EA"/>
-            </linearGradient>
-            <linearGradient id="hgd" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#3B7497"/><stop offset="1" stop-color="#2a5a7a"/>
-            </linearGradient>
-          </defs>
-          <circle cx="330" cy="60" r="90" fill="url(#hgl)" opacity="0.55"/>
-          <circle cx="70" cy="290" r="70" fill="url(#hgl)" opacity="0.4"/>
-          <rect x="90" y="60" width="260" height="220" rx="34" fill="url(#hgl)" opacity="0.5"/>
-          <rect x="90" y="60" width="260" height="220" rx="34" fill="none" stroke="#ffffff" stroke-opacity="0.8" stroke-width="2"/>
-          <rect x="120" y="96" width="200" height="148" rx="22" fill="#ffffff" opacity="0.55"/>
-          <path d="M150 200 q40 -60 80 -20 t80 -40" fill="none" stroke="url(#hgd)" stroke-width="5" stroke-linecap="round"/>
-          <circle cx="152" cy="126" r="14" fill="#3B7497" opacity="0.85"/>
-        </svg>
-        <div class="hero-float hero-float--1">
-          <span class="hero-float__icon">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg>
-          </span>
-          Free · no deposit
-        </div>
-        <div class="hero-float hero-float--2">
-          <span class="hero-float__icon">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-          </span>
-          Nearby inasis owners
-        </div>
-        <div class="hero-float hero-float--3">
-          <span class="hero-float__icon">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-          </span>
-          Owner-approved handover
-        </div>
-      </div>
     </section>
 
     <!-- Smart search -->
-    <section class="search-wrap" aria-label="Smart search">
+    <div id="view-workspace" hidden><section class="search-wrap" aria-label="Smart search">
       <div class="search-shell">
         <div class="search-shell__field">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
@@ -176,75 +138,74 @@
         <p class="result-line"><strong id="result-count">0</strong> items found</p>
       </div>
 
-      <!-- Hierarchical filter panel -->
-      <div class="filter-shell">
-        <div class="filter-shell__top">
-          <button type="button" class="filter-toggle" id="filter-toggle" aria-expanded="true" aria-controls="filter-grid">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor"
-              stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M4 6h16M7 12h10M10 18h4"/></svg>
-            Filter categories
-          </button>
-          <span class="result-line" style="font-size:.8rem;">Select a category, then pick subcategories</span>
-        </div>
-
-        <div class="filter-grid" id="filter-grid">
-          <ul class="fcat-list" id="fcat-list"><!-- built by borrow.js --></ul>
-
-          <div>
-            <p class="fsub-title" id="fsub-title"></p>
-            <ul class="fsub-list" id="fsub-list"><!-- built by borrow.js --></ul>
-          </div>
-
-          <div class="fquick">
-            <label>Availability
-              <select id="filter-availability">
-                <option value="all">All items</option>
-                <option value="available">Available now</option>
-                <option value="unavailable">On loan</option>
-              </select>
-            </label>
-            <label>Campus location
-              <select id="filter-location"></select>
-            </label>
-            <label>Brand / model
-              <select id="filter-brand"></select>
-            </label>
-            <label>Condition
-              <select id="filter-condition"></select>
-            </label>
-          </div>
-        </div>
-
-        <div class="filter-shell__actions">
-          <button type="button" class="btn-filter btn-filter--clear" id="fclear">Clear</button>
-          <button type="button" class="btn-filter btn-filter--done" id="fdone">Done</button>
-        </div>
+      <!-- V2.7 top filter panel: dropdown-based, replaces old checkbox sidebar -->
+      <div class="filter-bar" role="group" aria-label="Browse filters">
+        <label class="filter-bar__field">
+          <span>Category</span>
+          <select id="filter-category-new"></select>
+        </label>
+        <label class="filter-bar__field">
+          <span>Subcategory</span>
+          <select id="filter-sub-new"></select>
+        </label>
+        <label class="filter-bar__field">
+          <span>Campus area</span>
+          <select id="filter-area-new"></select>
+        </label>
+        <label class="filter-bar__field">
+          <span>Availability</span>
+          <select id="filter-availability">
+            <option value="all">All items</option>
+            <option value="available">Available now</option>
+            <option value="unavailable">On loan</option>
+          </select>
+        </label>
+        <label class="filter-bar__field">
+          <span>Brand</span>
+          <select id="filter-brand"></select>
+        </label>
+        <label class="filter-bar__field">
+          <span>Condition</span>
+          <select id="filter-condition"></select>
+        </label>
+        <label class="filter-bar__field">
+          <span>Sort</span>
+          <select id="filter-sort">
+            <option value="newest">Newest</option>
+            <option value="rating">Highest rating</option>
+            <option value="name">Name A–Z</option>
+          </select>
+        </label>
+        <button type="button" class="btn-filter btn-filter--clear" id="fclear">Clear Filters</button>
       </div>
 
-      <div class="item-grid" id="item-grid"><!-- built by borrow.js --></div>
-    </section>
-
+            <div class="item-grid" id="item-grid"><!-- built by borrow.js --></div>
+    </section></div>
     <!-- Quick Borrow -->
-    <section class="qb-section" id="quick-borrow" aria-label="Quick Borrow">
+    <section class="qb-section qb-view" id="view-quickborrow" aria-label="Quick Borrow">
+      <button type="button" class="modnav__back" id="qb-back-landing">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg>
+        <span data-i18n="sb_back">Landing</span>
+      </button>
       <div class="qb-section__head">
         <div>
-          <h2 class="qb-section__title">Quick Borrow</h2>
-          <p class="qb-section__hint">Need something urgently? Tell us what, where and when — we rank the best available matches.</p>
+          <h2 class="qb-section__title" data-i18n="sb_qb_title">Quick Borrow</h2>
+          <p class="qb-section__hint" data-i18n="sb_qb_subtitle">Describe what you need — we will match available items from students nearby.</p>
         </div>
       </div>
       <div class="qb-shell">
         <div class="qb-form">
           <div class="qb-field">
-            <label for="qb-item">Required item</label>
+            <label for="qb-item" data-i18n="sb_qb_item">Required item</label>
             <input type="text" id="qb-item" placeholder="e.g. power bank, raincoat, HDMI cable">
           </div>
           <div class="qb-field">
-            <label for="qb-location">Current campus location</label>
+            <label for="qb-location" data-i18n="sb_qb_location">Current campus location</label>
             <select id="qb-location"></select>
           </div>
           <div class="qb-field">
-            <label for="qb-time">Needed time</label>
+            <label for="qb-time" data-i18n="sb_qb_time">Needed date & time</label>
             <input type="datetime-local" id="qb-time">
           </div>
           <button type="button" class="btn-hero btn-hero--primary" id="qb-find">
@@ -259,17 +220,6 @@
     </section>
 
     <!-- Post a Request entry point -->
-    <section class="qb-section" aria-label="Post a request">
-      <div class="request-banner">
-        <div>
-          <h3>Can't find what you need?</h3>
-          <p>Post a request describing the item, your location and when you need it — nearby owners will be able to
-            respond with offers. The full request workflow is coming in the next phase.</p>
-        </div>
-        <button type="button" class="btn-hero btn-hero--ghost" id="cta-post-request">Post a Request — soon</button>
-      </div>
-    </section>
-
     <p class="qb-footnote">
       SAPE PUNYA · Module 2 Smart Borrowing demo. Borrowing and lending are always free —
       no deposits, no fees, no point deductions. Owners approve every request and set the maximum duration.
@@ -408,7 +358,7 @@
     </section>
 
     <!-- ================= My Activity view ================= -->
-    <section class="qb-view" id="view-activity" hidden aria-label="My Activity">
+    <section class="qb-view" id="view-activity" hidden aria-label="My Activity" data-route="activity">
       <div class="qb-section__head">
         <div>
           <h2 class="qb-section__title">My Activity</h2>
@@ -441,7 +391,7 @@
     </section>
 
     <!-- ================= Lending Rewards history view ================= -->
-    <section class="qb-view" id="view-rewards-history" hidden aria-label="Lending Rewards">
+    <section class="qb-view" id="view-rewards-history" hidden aria-label="Lending Rewards" data-route="rewards">
       <div class="qb-section__head">
         <div>
           <h2 class="qb-section__title">Lending Rewards</h2>
@@ -452,7 +402,7 @@
     </section>
 
     <!-- ================= Messages view ================= -->
-    <section class="qb-view" id="view-messages" hidden aria-label="Messages">
+    <section class="qb-view" id="view-messages" hidden aria-label="Messages" data-route="inbox">
       <div class="qb-section__head">
         <div>
           <h2 class="qb-section__title">Messages</h2>
@@ -724,12 +674,12 @@
   <div class="toast" id="toast" role="status"></div>
 
   <script src="js/main.js?v=74"></script>
-  <script src="js/borrow-data.js?v=42"></script>
-  <script src="js/borrow.js?v=42"></script>
-  <script src="js/borrow-tx.js?v=42"></script>
-  <script src="js/borrow-lifecycle.js?v=42"></script>
-  <script src="js/borrow-rewards.js?v=42"></script>
-  <script src="js/borrow-ai.js?v=42"></script>
+  <script src="js/borrow-data.js?v=1796378692514"></script>
+  <script src="js/borrow.js?v=1796378692514"></script>
+  <script src="js/borrow-tx.js?v=1796378692514"></script>
+  <script src="js/borrow-lifecycle.js?v=1796378692514"></script>
+  <script src="js/borrow-rewards.js?v=1796378692514"></script>
+  <script src="js/borrow-ai.js?v=1796378692514"></script>
   <script>
     // Page-level wiring: hero CTAs + filter collapse (kept inline to leave
     // borrow.js purely data/UI logic).
@@ -767,9 +717,6 @@
       });
       document.getElementById("report-details-close")?.addEventListener("click", () => {
         document.getElementById("report-details-modal").hidden = true;
-      });
-      document.getElementById("nav-rewards-history")?.addEventListener("click", () => {
-        if (typeof BorrowRewards !== "undefined") BorrowRewards.showRewardsView();
       });
       // ===== Phase V2.6: Smart Search (deterministic NL + hybrid matching) =====
       const aiPanel = document.getElementById("ai-panel");
@@ -874,11 +821,14 @@
         lastCriteria = null;
         // restore the browse grid to its pre-Smart-Search state: revert keyword,
         // subcategory selection and location that a previous Apply may have set
-        BorrowModule.selectedSubs = new Set();
-        BorrowModule.locationFilter = "";
-        const loc = document.getElementById("filter-location");
-        if (loc) loc.value = "";
-        BorrowModule.renderSubPanel();
+        BorrowModule.areaFilter = "";
+        ["filter-category-new", "filter-sub-new", "filter-area-new", "filter-brand",
+         "filter-condition", "filter-location"].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.value = "";
+        });
+        const av = document.getElementById("filter-availability");
+        if (av) av.value = "all";
         BorrowModule.renderGrid();
         document.getElementById("browse")?.scrollIntoView({ behavior: "smooth" });
       });
@@ -907,15 +857,6 @@
       document.getElementById("cta-quick-borrow")?.addEventListener("click", () => {
         document.getElementById("quick-borrow")?.scrollIntoView({ behavior: "smooth" });
         document.getElementById("qb-item")?.focus({ preventScroll: true });
-      });
-      document.getElementById("cta-post-request")?.addEventListener("click", () => {
-        document.getElementById("toast")?.classList.add("is-visible");
-        const t = document.getElementById("toast");
-        if (t) {
-          t.textContent = "“Post a Request” is coming in a later phase of Module 2.";
-          t.classList.add("is-visible");
-          setTimeout(() => t.classList.remove("is-visible"), 2600);
-        }
       });
       const ft = document.getElementById("filter-toggle");
       const fg = document.getElementById("filter-grid");

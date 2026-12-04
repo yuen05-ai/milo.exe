@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360" viewBox="0 0 480 360">
+  <rect width="480" height="360" fill="#F1F4F8"/>
+  <ellipse cx="240" cy="285" rx="130" ry="16" fill="rgba(30,41,59,0.12)"/>
+  <path d="M160 205 q30 -60 70 -60 q25 0 40 22 q18 26 75 30 q25 3 25 22 l0 16 -210 0 Z" fill="#1E293B"/>
+    <path d="M230 152 q18 22 72 26" stroke="#2E5AA7" stroke-width="5" fill="none"/>
+    <path d="M165 222 h205" stroke="#80C5FF" stroke-width="6"/>
+    <path d="M170 205 q28 -50 58 -56" stroke="#80C5FF" stroke-width="5" fill="none"/>
+</svg>

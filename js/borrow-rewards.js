@@ -150,8 +150,12 @@ const BorrowRewards = {
   /* ================= lending rewards history view ================= */
 
   showRewardsView() {
+    // V2.7: Lending Rewards tab removed — history is accessible via the
+    // deep-link route (#/rewards) and linked from Profile.
+    location.hash = "#/rewards";
     BorrowModule.hideViews();
-    BorrowModule.showView("rewards-history");
+    const el = document.getElementById("view-rewards-history");
+    if (el) el.hidden = false;
     this.renderRewardsHistory();
   },
 
@@ -672,4 +676,12 @@ document.addEventListener("DOMContentLoaded", () => {
     tab.addEventListener("click", () => BorrowRewards.renderMyReports());
   });
   BorrowRewards.renderMyReports();
+  // Shared header notification hook: feed Module 2 unread count into the
+  // teammate's shared bell (js/main.js reads window.sapeUnreadCount()).
+  // The Profile page owns the shared store; borrow notifications stay in
+  // milo_borrow_v1 and are surfaced in the Smart Borrowing workspace.
+  window.sapeUnreadCount = window.sapeUnreadCount || function () {
+    try { return BorrowStore.unreadNotifications(BorrowStore.currentUser().id); } catch (e) { return 0; }
+  };
+  document.dispatchEvent(new CustomEvent("profile:changed"));
 });

@@ -22,6 +22,8 @@ const BorrowModule = {
   availability: "all",
   brandFilter: "",
   conditionFilter: "",
+  areaFilter: "",
+  sortFilter: "newest",
   currentCategory: "stationery",
   searchImage: null,
 
@@ -64,77 +66,177 @@ const BorrowModule = {
     this.renderMyListings();
     this.renderRequests();
     this.initRequestFormDefaults();
+    window.addEventListener("hashchange", () => this.routeFromHash());
+    document.addEventListener("lang:changed", () => {
+      this.buildModuleNav();
+      this.updateTabStates();
+      this.renderGrid();
+      this.renderWishlist();
+      this.renderRequests();
+      if (typeof BorrowTx !== "undefined") { BorrowTx.renderActivityPanels(); BorrowTx.renderConversationList(); }
+    });
+    this.routeFromHash();
   },
 
-  /* ================= views ================= */
+  /* ================= views & routing (V2.7) =================
+   * Three top-level views: landing (bento), quickborrow, workspace.
+   * The workspace contains six tabs; only one tab's content is visible.
+   * Hash routing: #/landing, #/quickborrow, #/browse, #/lend, #/listings,
+   * #/wishlist, #/requests, #/post — plus deep links #/activity, #/inbox,
+   * #/rewards for routes removed from the tab bar. */
 
-  showView(name) {
-    document.querySelectorAll(".qb-view").forEach((v) => { v.hidden = true; });
-    const el = document.getElementById("view-" + name);
-    if (el) el.hidden = false;
+  VIEWS: ["browse", "lend", "listings", "wishlist", "requests", "post"],
+  ROUTE_ALIASES: { activity: "listings", inbox: "listings", rewards: "listings" },
+
+  currentTab: "browse",
+
+  showLanding() {
+    this.hideViews();
+    this.hideWorkspaceChrome();
+    const landing = document.getElementById("view-landing");
+    if (landing) landing.hidden = false;
+    if (location.hash !== "#/landing") history.replaceState(null, "", "#/landing");
+  },
+
+  hideWorkspaceChrome() {
+    const nav = document.getElementById("modnav");
+    if (nav) nav.hidden = true;
+  },
+
+  showWorkspaceChrome() {
+    const nav = document.getElementById("modnav");
+    if (nav) nav.hidden = false;
+  },
+
+  showTab(name) {
+    if (!this.VIEWS.includes(name)) name = "browse";
+    this.currentTab = name;
+    this.hideViews();
+    // workspace content lives in the shared browse/lend/requests sections
+    const map = { browse: "browse", lend: "view-lend", listings: "view-activity",
+                  wishlist: "view-wishlist", requests: "view-requests", post: "view-requests" };
+    const target = map[name];
+    if (target === "browse") {
+      const ws = document.getElementById("view-workspace");
+      if (ws) ws.hidden = false;
+      document.getElementById("browse")?.scrollIntoView({ block: "start" });
+    } else {
+      const ws = document.getElementById("view-workspace");
+      if (ws) ws.hidden = true;
+      const el = document.getElementById(target);
+      if (el) el.hidden = false;
+    }
     if (name === "wishlist") this.renderWishlist();
-    if (name === "activity") this.renderMyListings();
+    if (name === "listings") { this.renderMyListings(); BorrowTx.renderActivityPanels(); BorrowRewards.renderMyReports(); }
     if (name === "requests") this.renderRequests();
+    if (name === "post") { BorrowModule.openRequestForm(null); }
+    this.updateTabStates();
+    if (location.hash !== "#/" + name) history.replaceState(null, "", "#/" + name);
+  },
+
+  updateTabStates() {
+    document.querySelectorAll("#borrow-nav [data-tab]").forEach((b) => {
+      const on = b.dataset.tab === this.currentTab;
+      b.classList.toggle("is-active", on);
+      b.setAttribute("aria-selected", String(on));
+    });
   },
 
   hideViews() {
     document.querySelectorAll(".qb-view").forEach((v) => { v.hidden = true; });
+    const ws = document.getElementById("view-workspace");
+    if (ws) ws.hidden = true;
+    const landing = document.getElementById("view-landing");
+    if (landing) landing.hidden = true;
+    const qb = document.getElementById("view-quickborrow");
+    if (qb) qb.hidden = true;
   },
 
-  /* ================= Module 2 secondary nav ================= */
+  routeFromHash() {
+    let h = (location.hash || "").split("#").join("").split("?")[0];
+    if (h.startsWith("/")) h = h.slice(1);
+    if (!h || h === "landing") { this.showLanding(); return; }
+    if (h === "quickborrow") {
+      this.hideViews();
+      this.hideWorkspaceChrome();
+      const qb = document.getElementById("view-quickborrow");
+      if (qb) qb.hidden = false;
+      if (location.hash !== "#/quickborrow") history.replaceState(null, "", "#/quickborrow");
+      return;
+    }
+    if (h === "rewards") {
+      this.hideViews();
+      this.showWorkspaceChrome();
+      const el = document.getElementById("view-rewards-history");
+      if (el) el.hidden = false;
+      if (typeof BorrowRewards !== "undefined") BorrowRewards.renderRewardsHistory();
+      return;
+    }
+    if (h === "inbox") {
+      this.hideViews();
+      this.showWorkspaceChrome();
+      const el = document.getElementById("view-messages");
+      if (el) el.hidden = false;
+      if (typeof BorrowTx !== "undefined") BorrowTx.renderConversationList();
+      return;
+    }
+    const mapped = this.ROUTE_ALIASES[h] || h;
+    if (this.VIEWS.includes(mapped)) { this.showWorkspaceChrome(); this.showTab(mapped); return; }
+    this.showLanding();
+  },
+
+  /* ================= Module 2 secondary nav (6 tabs) ================= */
 
   buildModuleNav() {
     const wrap = document.getElementById("borrow-nav");
     if (!wrap) return;
-    const views = [
-      { key: "browse", label: "Browse", mode: "scroll", target: "#browse" },
-      { key: "requests", label: "Community Requests", mode: "view" },
-      { key: "activity", label: "My Activity", mode: "view" },
-      { key: "wishlist", label: "Wishlist", mode: "view" },
-      { key: "messages", label: "Messages", mode: "view" },
-      { key: "lend", label: "Lend an Item", mode: "view" },
+    const tabs = [
+      { key: "browse", label: t("sb_tab_browse") },
+      { key: "lend", label: t("sb_tab_lend") },
+      { key: "listings", label: t("sb_tab_listings") },
+      { key: "wishlist", label: t("sb_tab_wishlist") },
+      { key: "requests", label: t("sb_tab_requests") },
+      { key: "post", label: t("sb_tab_post") },
     ];
-    wrap.innerHTML = views.map((v) =>
-      v.mode === "scroll"
-        ? `<button class="modnav__link" type="button" data-goto="${v.target}">${v.label}</button>`
-        : `<button class="modnav__link" type="button" data-view="${v.key}">${v.label}</button>`
+    wrap.innerHTML = tabs.map((v) =>
+      `<button class="modnav__link" type="button" role="tab" data-tab="${v.key}"
+        aria-selected="${v.key === this.currentTab}" data-i18n="sb_tab_${v.key}">${v.label}</button>`
     ).join("");
-
-    wrap.querySelectorAll("[data-view]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        this.hideViews();
-        this.showView(btn.dataset.view);
-        document.getElementById("view-" + btn.dataset.view)?.scrollIntoView({ behavior: "smooth", block: "start" });
-        if (btn.dataset.view === "activity") BorrowTx.renderActivityPanels();
-        if (btn.dataset.view === "messages") BorrowTx.renderConversationList();
-      });
+    wrap.querySelectorAll("[data-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => { location.hash = "#/" + btn.dataset.tab; this.showTab(btn.dataset.tab); });
     });
-    wrap.querySelectorAll("[data-goto]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        this.hideViews();
-        document.querySelector(btn.dataset.goto)?.scrollIntoView({ behavior: "smooth" });
-      });
+    document.getElementById("nav-back-landing")?.addEventListener("click", () => {
+      location.hash = "#/landing"; this.showLanding();
     });
   },
 
   bindHeroCTAs() {
-    document.getElementById("cta-browse")?.addEventListener("click", () => {
+    document.getElementById("bento-quick")?.addEventListener("click", () => {
+      location.hash = "#/quickborrow";
       this.hideViews();
-      document.getElementById("browse")?.scrollIntoView({ behavior: "smooth" });
-    });
-    document.getElementById("cta-quick-borrow")?.addEventListener("click", () => {
-      this.hideViews();
-      document.getElementById("quick-borrow")?.scrollIntoView({ behavior: "smooth" });
+      this.hideWorkspaceChrome();
+      const qb = document.getElementById("view-quickborrow");
+      if (qb) qb.hidden = false;
       document.getElementById("qb-item")?.focus({ preventScroll: true });
     });
+    document.getElementById("bento-smart")?.addEventListener("click", () => {
+      location.hash = "#/browse";
+      this.showWorkspaceChrome();
+      this.showTab("browse");
+    });
+    document.getElementById("qb-back-landing")?.addEventListener("click", () => {
+      location.hash = "#/landing"; this.showLanding();
+    });
+    document.getElementById("nav-back-landing")?.addEventListener("click", () => {
+      location.hash = "#/landing"; this.showLanding();
+    });
   },
-
   /* ================= data-driven option builders ================= */
 
   buildLocationOptions() {
-    const opts = `<option value="">All campus locations</option>` +
-      borrowLocationList().map((l) => `<option value="${l}">${l}</option>`).join("");
-    ["#filter-location", "#qb-location", "#search-location", "#lend-location", "#req-location", "#req-filter-location"]
+    // V2.7: detailed locations preserved, grouped under broad campus areas
+    const grouped = borrowGroupedLocationOptions("");
+    ["#qb-location", "#search-location", "#lend-location", "#req-location", "#req-filter-location"]
       .forEach((sel) => {
         const el = document.querySelector(sel);
         if (!el) return;
@@ -143,7 +245,7 @@ const BorrowModule = {
           el.innerHTML = `<option value="">Choose a location…</option>` +
             borrowLocationList().map((l) => `<option value="${l}">${l}</option>`).join("");
         } else {
-          el.innerHTML = opts;
+          el.innerHTML = grouped;
         }
         if (keep) el.value = keep;
       });
@@ -196,32 +298,8 @@ const BorrowModule = {
   /* ================= hierarchical filter panel ================= */
 
   buildFilterPanel() {
-    const catList = document.getElementById("fcat-list");
-    const subList = document.getElementById("fsub-list");
-    if (!catList || !subList) return;
-
-    catList.innerHTML = BORROW_CATEGORIES.map((c, idx) => `
-      <li>
-        <button type="button" class="fcat ${idx === 0 ? "is-active" : ""}"
-          data-cat="${c.id}" aria-pressed="${idx === 0}">
-          <span>${c.name}</span>
-          <span class="fcat__count" data-catcount="${c.id}"></span>
-        </button>
-      </li>`).join("");
-
-    catList.querySelectorAll(".fcat").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        this.currentCategory = btn.dataset.cat;
-        catList.querySelectorAll(".fcat").forEach((b) => {
-          const on = b === btn;
-          b.classList.toggle("is-active", on);
-          b.setAttribute("aria-pressed", String(on));
-        });
-        this.renderSubPanel();
-      });
-    });
-
-    this.renderSubPanel();
+    // V2.7: hierarchical checkbox sidebar replaced by the dropdown filter bar;
+    // bindQuickFilters builds and wires the new dropdown controls.
     this.updateCatCounts();
     this.bindQuickFilters();
   },
@@ -287,18 +365,20 @@ const BorrowModule = {
         const searchInput = document.getElementById("search-input");
         if (searchInput) searchInput.value = "";
         this.locationFilter = "";
+        this.areaFilter = "";
         this.availability = "all";
         this.brandFilter = "";
         this.conditionFilter = "";
-        const loc = document.getElementById("filter-location");
+        ["filter-location", "filter-category-new", "filter-sub-new", "filter-area-new",
+         "filter-brand", "filter-condition"].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.value = "";
+        });
         const avail = document.getElementById("filter-availability");
-        const brand = document.getElementById("filter-brand");
-        const cond = document.getElementById("filter-condition");
-        if (loc) loc.value = "";
         if (avail) avail.value = "all";
-        if (brand) brand.value = "";
-        if (cond) cond.value = "";
-        this.renderSubPanel();
+        const sort = document.getElementById("filter-sort");
+        if (sort) sort.value = "newest";
+        this.sortFilter = "newest";
         this.renderGrid();
         this.toast("Filters cleared.");
       });
@@ -313,9 +393,22 @@ const BorrowModule = {
   bindQuickFilters() {
     const map = {
       "filter-availability": (v) => { this.availability = v; },
-      "filter-location": (v) => { this.locationFilter = v; },
+      "filter-location": (v) => { this.locationFilter = v; this.areaFilter = v ? borrowAreaFor(v) : ""; },
+      "filter-area-new": (v) => { this.areaFilter = v; this.locationFilter = ""; },
       "filter-brand": (v) => { this.brandFilter = v; },
       "filter-condition": (v) => { this.conditionFilter = v; },
+      "filter-sort": (v) => { this.sortFilter = v; },
+      "filter-category-new": (v) => {
+        this.selectedCats = new Set(v ? [v] : []);
+        const subSel = document.getElementById("filter-sub-new");
+        if (subSel) {
+          const cat = BORROW_CATEGORIES.find((c) => c.id === v);
+          subSel.innerHTML = "<option value=\"\">All subcategories</option>" +
+            (cat ? cat.subs.map((x) => `<option value="${x}">${x}</option>`).join("") : "");
+        }
+        this.selectedSubs = new Set();
+      },
+      "filter-sub-new": (v) => { this.selectedSubs = new Set(v ? [v] : []); },
     };
     Object.entries(map).forEach(([id, setter]) => {
       const el = document.getElementById(id);
@@ -325,6 +418,30 @@ const BorrowModule = {
         this.renderGrid();
       });
     });
+    this.buildNewFilterOptions();
+  },
+
+  buildNewFilterOptions() {
+    const catSel = document.getElementById("filter-category-new");
+    if (catSel && !catSel.dataset.built) {
+      catSel.dataset.built = "1";
+      catSel.innerHTML = "<option value=\"\">All categories</option>" +
+        BORROW_CATEGORIES.map((c) => `<option value="${c.id}">${c.name}</option>`).join("");
+    }
+    const subSel = document.getElementById("filter-sub-new");
+    if (subSel && !subSel.dataset.built) {
+      subSel.dataset.built = "1";
+      const allSubs = [];
+      BORROW_CATEGORIES.forEach((c) => c.subs.forEach((x) => allSubs.push(x)));
+      subSel.innerHTML = "<option value=\"\">All subcategories</option>" +
+        allSubs.map((x) => `<option value="${x}">${x}</option>`).join("");
+    }
+    const areaSel = document.getElementById("filter-area-new");
+    if (areaSel && !areaSel.dataset.built) {
+      areaSel.dataset.built = "1";
+      areaSel.innerHTML = "<option value=\"\">All locations</option>" +
+        borrowAreaList().map((a) => `<option value="${a}">${a}</option>`).join("");
+    }
   },
 
   applyFilters(items) {
@@ -339,6 +456,7 @@ const BorrowModule = {
       }
       if (catSel.size && !catSel.has(item.category)) return false;
       if (this.selectedSubs.size && !this.selectedSubs.has(item.sub)) return false;
+      if (this.areaFilter && borrowAreaFor(item.location) !== this.areaFilter) return false;
       if (this.locationFilter && item.location !== this.locationFilter) return false;
       if (this.availability === "available" && !BorrowModule.isAvailable(item)) return false;
       if (this.availability === "unavailable" && BorrowModule.isAvailable(item)) return false;
@@ -390,37 +508,40 @@ const BorrowModule = {
     const avail = this.isAvailable(item);
     return `
       <article class="item-card" data-id="${item.id}" ${own ? 'data-own="1"' : ""}>
-        <div class="item-card__media">
-          <img src="${img}" alt="${item.name}${own ? " (your listing)" : ""}" loading="lazy">
-          <span class="item-card__free">Free</span>
-          <button type="button" class="wish-btn ${wished ? "is-on" : ""}"
-            data-wish="${item.id}" aria-pressed="${wished}"
-            aria-label="${wished ? "Remove from wishlist" : "Add to wishlist"}">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="${wished ? "currentColor" : "none"}"
-              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-              aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
-          </button>
-          ${own
-            ? `<span class="item-card__busy item-card__busy--own">Your listing · ${this.statusLabel(item)}</span>`
-            : (avail ? "" : `<span class="item-card__busy">${this.statusLabel(item)}</span>`)}
-        </div>
-        <div class="item-card__body">
-          <div class="item-card__toprow">
-            <h3 class="item-card__name">${item.name}</h3>
-            <span class="item-card__rating" title="Owner rating">★ ${owner.rating}</span>
-          </div>
-          <p class="item-card__model">${item.model || item.brand || ""}</p>
-          <p class="item-card__meta">
-            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor"
-              stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-            ${item.location}
-          </p>
-          <div class="item-card__foot">
-            <span class="item-card__owner">by ${owner.name}${own ? " (you)" : ""}</span>
-            <button type="button" class="btn-borrow" data-borrow="${item.id}" ${avail && !own ? "" : "disabled"}>
-              ${own ? "Your listing" : avail ? "Borrow" : "Unavailable"}
+        <div class="flip-inner">
+          <div class="flip-face flip-face--front">
+            <img src="${img}" alt="${item.name}${own ? " (your listing)" : ""}" loading="lazy">
+            <button type="button" class="wish-btn ${wished ? "is-on" : ""}"
+              data-wish="${item.id}" aria-pressed="${wished}"
+              aria-label="${wished ? "Remove from wishlist" : "Add to wishlist"}">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="${wished ? "currentColor" : "none"}"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
             </button>
+            <div class="flip-front__info">
+              <h3 class="item-card__name">${item.name}</h3>
+              <p class="flip-front__hint">Tap to view details</p>
+            </div>
+          </div>
+          <div class="flip-face flip-face--back">
+            <button type="button" class="flip-back-btn" data-flip-back="${item.id}"
+              aria-label="Flip back to front">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+            </button>
+            <div class="flip-back__scroll">
+              <h3 class="item-card__name">${item.name}</h3>
+              <p class="flip-back__row">${[item.brand, item.model].filter(Boolean).join(" · ") || item.sub}</p>
+              <p class="flip-back__row">📍 ${borrowAreaFor(item.location)} · ${item.location}</p>
+              <p class="flip-back__row">${this.statusLabel(item)} · ${item.condition} · max ${item.maxDays}</p>
+              <p class="flip-back__row">by ${owner.name}${own ? " (you)" : ""} · ★ ${owner.rating}</p>
+              <div class="flip-back__actions">
+                <button type="button" class="btn-borrow" data-borrow="${item.id}" ${avail && !own ? "" : "disabled"}>
+                  ${own ? "Your listing" : avail ? "Borrow" : "Unavailable"}
+                </button>
+                <button type="button" class="flip-back__details" data-details="${item.id}">View Details</button>
+              </div>
+            </div>
           </div>
         </div>
       </article>`;
@@ -454,8 +575,33 @@ const BorrowModule = {
         this.openDetails(btn.dataset.borrow, true);
       });
     });
+    scope.querySelectorAll("[data-flip-back]").forEach((b) => {
+      b.addEventListener("click", (e) => {
+        e.stopPropagation();
+        b.closest(".item-card")?.classList.remove("is-flipped");
+      });
+    });
+    scope.querySelectorAll("[data-details]").forEach((b) => {
+      b.addEventListener("click", (e) => {
+        e.stopPropagation();
+        this.openDetails(b.dataset.details, false);
+      });
+    });
     scope.querySelectorAll(".item-card").forEach((card) => {
-      card.addEventListener("click", () => this.openDetails(card.dataset.id, false));
+      card.setAttribute("tabindex", "0");
+      card.setAttribute("role", "button");
+      card.setAttribute("aria-label", "Flip card to view details");
+      card.addEventListener("click", (e) => {
+        if (e.target.closest("[data-wish],[data-borrow],[data-details],[data-flip-back]")) return;
+        card.classList.toggle("is-flipped");
+      });
+      card.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          if (e.target !== card) return;
+          e.preventDefault();
+          card.classList.toggle("is-flipped");
+        }
+      });
     });
     // manage actions on own-listing cards
     scope.querySelectorAll("[data-edit]").forEach((btn) => {
@@ -493,6 +639,9 @@ const BorrowModule = {
     const count = document.getElementById("result-count");
     if (!grid) return;
     const items = this.applyFilters();
+    const sortMode = this.sortFilter || "newest";
+    if (sortMode === "rating") items.sort((a, b) => (this.ownerInfo(b).rating || 0) - (this.ownerInfo(a).rating || 0));
+    else if (sortMode === "name") items.sort((a, b) => a.name.localeCompare(b.name));
     if (count) count.textContent = items.length;
     grid.innerHTML = items.length
       ? items.map((i) => this.cardHTML(i)).join("")
@@ -702,8 +851,10 @@ const BorrowModule = {
     const grid = document.getElementById("wishlist-grid");
     const count = document.getElementById("wishlist-count");
     if (!grid) return;
-    const data = BorrowStore.load();
-    const items = data.wishlist
+    // V2.7 fix: read the current demo user's wishlist (userWishlists) — the
+    // legacy shared data.wishlist array is not per-user and caused hearts
+    // saved on Browse to be missing from the Wishlist view.
+    const items = BorrowStore.wishlistFor(BorrowStore.currentUser().id)
       .map((id) => BorrowStore.findItem(id))
       .filter(Boolean); // deleted listings drop off gracefully
 
@@ -1002,7 +1153,7 @@ const BorrowModule = {
     this.editingListingId = null;
     this.listingPhotos = [];
     this.refreshCatalogue();
-    if (editing) { this.showView("activity"); }
+    if (editing) { location.hash = "#/listings"; this.showWorkspaceChrome(); this.showTab("listings"); }
     else { this.hideViews(); }
     (editing ? document.getElementById("view-activity") : document.getElementById("browse"))
       .scrollIntoView({ behavior: "smooth" });
@@ -1222,8 +1373,7 @@ const BorrowModule = {
   },
 
   openRequestForm(existing) {
-    this.hideViews();
-    this.showView("requests");
+    // V2.7: view visibility is handled by showTab("post") before this runs
     const shell = document.getElementById("request-form-shell");
     shell.hidden = false;
     this.editingRequestId = existing ? existing.id : null;
@@ -1589,7 +1739,7 @@ const BorrowModule = {
     this.availability = "all";
     this.brandFilter = "";
     this.conditionFilter = "";
-    const reset = [["filter-location", ""], ["filter-availability", "all"], ["filter-brand", ""], ["filter-condition", ""]];
+    const reset = [["filter-location", ""], ["filter-availability", "all"], ["filter-brand", ""], ["filter-condition", ""], ["filter-category-new", ""], ["filter-sub-new", ""], ["filter-area-new", ""], ["filter-sort", "newest"]];
     reset.forEach(([id, v]) => { const el = document.getElementById(id); if (el) el.value = v; });
     this.renderSubPanel();
     this.closeRequestForm();

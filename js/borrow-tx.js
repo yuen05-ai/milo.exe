@@ -765,27 +765,34 @@ const BorrowTx = {
   },
 
   showMyBorrowing() {
-    BorrowModule.hideViews();
-    BorrowModule.showView("activity");
+    location.hash = "#/listings";
+    this.showWorkspaceChrome();
+    this.showTab("listings");
     document.getElementById("activity-tab-borrowing")?.click();
   },
 
   showMyLending() {
-    BorrowModule.hideViews();
-    BorrowModule.showView("activity");
+    location.hash = "#/listings";
+    this.showWorkspaceChrome();
+    this.showTab("listings");
     document.getElementById("activity-tab-lending")?.click();
   },
 
   showMessages() {
+    // V2.7: Messages is a deep-link route (inbox), removed from the tab bar;
+    // the shared floating chat launcher will open this route in a later phase.
     BorrowModule.hideViews();
-    BorrowModule.showView("messages");
+    this.showWorkspaceChrome();
+    const el = document.getElementById("view-messages");
+    if (el) el.hidden = false;
     this.renderConversationList();
+    if (location.hash !== "#/inbox") history.replaceState(null, "", "#/inbox");
   },
 
   showRequestsView() {
-    BorrowModule.hideViews();
-    BorrowModule.showView("requests");
-    BorrowModule.renderRequests();
+    location.hash = "#/requests";
+    this.showWorkspaceChrome();
+    this.showTab("requests");
   },
 
   /* ================= Messages ================= */
