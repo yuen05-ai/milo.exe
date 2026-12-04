@@ -62,7 +62,7 @@ const BorrowLife = {
     if (!t) return false;
     const me = BorrowStore.currentUser();
     if (![t.borrowerId, t.ownerId].includes(me.id)) { BorrowModule.toast("Only a participant can confirm handover."); return false; }
-    if (t.status !== BorrowTx.STATUS.READY) { BorrowModule.toast("Handover is only possible while the item is Ready for Collection."); return false; }
+    if (t.status !== BorrowTx.STATUS.READY) { BorrowModule.toast(BorrowTx.i18n("tx_handover_ready_only")); return false; }
     if (BorrowTx.isOverdue(t)) { /* ready + past deadline: still allowed, deadline preserved */ }
 
     const isOwner = me.id === t.ownerId;
@@ -310,7 +310,7 @@ const BorrowLife = {
       const loc = document.getElementById("rarr-location").value;
       const at = document.getElementById("rarr-time").value;
       const err = document.getElementById("rarr-error");
-      if (!loc || !at) { err.textContent = "Choose a location and time."; err.hidden = false; return false; }
+      if (!loc || !at) { err.textContent = BorrowTx.i18n("tx_choose_loc_time"); err.hidden = false; return false; }
       const changed = loc !== t.returnLocation || Date.parse(at) !== Date.parse(t.returnAppointAt || "");
       if (changed) {
         BorrowStore.updateTxn(t.id, {
@@ -544,27 +544,27 @@ const BorrowLife = {
     if (t.status === BorrowTx.STATUS.READY) {
       const mine = isBorrower ? t.handoverBorrowerConfirmed : t.handoverOwnerConfirmed;
       const other = isBorrower ? t.handoverOwnerConfirmed : t.handoverBorrowerConfirmed;
-      if (!mine) acts.push(`<button type="button" class="btn-filter btn-filter--done" data-life="handover" data-id="${t.id}">${isBorrower ? "I received the item" : "I handed over the item"}</button>`);
+      if (!mine) acts.push(`<button type="button" class="btn-filter btn-filter--done" data-life="handover" data-id="${t.id}">${isBorrower ? BorrowTx.i18n("sb_i_received") : BorrowTx.i18n("sb_i_handed")}</button>`);
       else if (!other) acts.push(`<span class="txn-ready-note">Waiting for the ${isBorrower ? "owner" : "borrower"} to confirm</span>`);
-      acts.push(`<button type="button" class="btn-filter btn-filter--clear" data-life="details" data-id="${t.id}">Details</button>`);
+      acts.push(`<button type="button" class="btn-filter btn-filter--clear" data-life="details" data-id="${t.id}">${BorrowTx.i18n("sb_act_details")}</button>`);
     }
     if (t.status === BorrowTx.STATUS.ACCEPTED) {
       const mineConfirmed = isBorrower ? t.borrowerConfirmedCollection : t.ownerConfirmedCollection;
-      if (!mineConfirmed) acts.push(`<button type="button" class="btn-filter btn-filter--done" data-txn-confirm="${t.id}">Confirm collection</button>`);
+      if (!mineConfirmed) acts.push(`<button type="button" class="btn-filter btn-filter--done" data-txn-confirm="${t.id}">${BorrowTx.i18n("sb_confirm_collect_short")}</button>`);
       else acts.push(`<span class="txn-ready-note">Arrangement confirmed${isBorrower ? " — waiting for the owner" : " — waiting for the borrower"}</span>`);
     }
     if (t.status === BorrowTx.STATUS.BORROWED || t.status === BorrowTx.STATUS.RETURN_PENDING) {
       if (t.status === BorrowTx.STATUS.BORROWED && isBorrower && !(t.extensions || []).some((x) => x.status === "pending")) {
-        acts.push(`<button type="button" class="btn-filter btn-filter--clear" data-life="extend" data-id="${t.id}">Request Extension</button>`);
+        acts.push(`<button type="button" class="btn-filter btn-filter--clear" data-life="extend" data-id="${t.id}">${BorrowTx.i18n("sb_request_ext")}</button>`);
       }
       if (t.status === BorrowTx.STATUS.BORROWED) {
-        acts.push(`<button type="button" class="btn-filter btn-filter--clear" data-life="arrange" data-id="${t.id}">Arrange Return</button>`);
+        acts.push(`<button type="button" class="btn-filter btn-filter--clear" data-life="arrange" data-id="${t.id}">${BorrowTx.i18n("sb_arrange_return")}</button>`);
       }
       const mine = isBorrower ? t.returnBorrowerConfirmed : t.returnOwnerConfirmed;
       if (!mine) {
-        acts.push(`<button type="button" class="btn-filter btn-filter--done" data-life="return" data-id="${t.id}">${isBorrower ? "I returned the item" : "I received the item back"}</button>`);
+        acts.push(`<button type="button" class="btn-filter btn-filter--done" data-life="return" data-id="${t.id}">${isBorrower ? BorrowTx.i18n("sb_i_returned") : BorrowTx.i18n("sb_i_received_back")}</button>`);
       }
-      acts.push(`<button type="button" class="btn-filter btn-filter--clear" data-life="details" data-id="${t.id}">Details</button>`);
+      acts.push(`<button type="button" class="btn-filter btn-filter--clear" data-life="details" data-id="${t.id}">${BorrowTx.i18n("sb_act_details")}</button>`);
     }
     // extension review for owner
     const pendingExt = (t.extensions || []).find((x) => x.status === "pending");
@@ -606,7 +606,7 @@ const BorrowLife = {
       <div class="detail">
         ${item ? `<img class="detail__img" src="${BorrowModule.itemImage(item)}" alt="${item.name}">` : ""}
         <div class="detail__info">
-          <span class="detail__free">${BorrowTx.STATUS_LABEL[eff]}${t.returnedOnTime === true ? " · returned on time" : t.returnedOnTime === false ? " · returned late" : ""}</span>
+          <span class="detail__free">${BorrowTx.STATUS_LABEL[eff]}${t.returnedOnTime === true ? BorrowTx.i18n("sb_ret_on_time") : t.returnedOnTime === false ? BorrowTx.i18n("sb_ret_late") : ""}</span>
           <h3 class="detail__name">${snap.name}</h3>
           <p class="detail__model">${[snap.brand, snap.model].filter(Boolean).join(" · ")} · ${t.qty}×</p>
           <dl class="detail__specs">
@@ -642,13 +642,13 @@ const BorrowLife = {
           <h4 class="qb-subhead">Timeline</h4>
           <ul class="timeline">${timeline}</ul>
           <div class="detail__actions">
-            ${isParticipant && this.activeLike(t) ? `<button type="button" class="btn-filter btn-filter--clear" data-life="arrange" data-id="${t.id}">Arrange Return</button>
-              <button type="button" class="btn-filter btn-filter--clear" data-life="return" data-id="${t.id}">${me.id === t.borrowerId ? "I returned the item" : "I received the item back"}</button>` : ""}
-            ${isParticipant && t.status === BorrowTx.STATUS.READY ? `<button type="button" class="btn-filter btn-filter--done" data-life="handover" data-id="${t.id}">${me.id === t.ownerId ? "I handed over the item" : "I received the item"}</button>` : ""}
+            ${isParticipant && this.activeLike(t) ? `<button type="button" class="btn-filter btn-filter--clear" data-life="arrange" data-id="${t.id}">${BorrowTx.i18n("sb_arrange_return")}</button>
+              <button type="button" class="btn-filter btn-filter--clear" data-life="return" data-id="${t.id}">${me.id === t.borrowerId ? BorrowTx.i18n("sb_i_returned") : BorrowTx.i18n("sb_i_received_back")}</button>` : ""}
+            ${isParticipant && t.status === BorrowTx.STATUS.READY ? `<button type="button" class="btn-filter btn-filter--done" data-life="handover" data-id="${t.id}">${me.id === t.ownerId ? BorrowTx.i18n("sb_i_handed") : BorrowTx.i18n("sb_i_received")}</button>` : ""}
             ${t.status === BorrowTx.STATUS.ACCEPTED && isParticipant && !(me.id === t.ownerId ? t.ownerConfirmedCollection : t.borrowerConfirmedCollection)
               ? `<button type="button" class="btn-primary btn-borrow-lg" data-life="collect" data-id="${t.id}">Confirm collection details</button>` : ""}
             ${["pending", "accepted"].includes(t.status) && isParticipant ? `<button type="button" class="btn-filter btn-filter--clear" data-life="chat" data-id="${t.id}">Open conversation</button>` : ""}
-            ${t.status === BorrowTx.STATUS.PENDING && me.id === t.ownerId ? `<button type="button" class="btn-primary btn-borrow-lg" data-act="accept" data-id="${t.id}">Accept request</button>` : ""}
+            ${t.status === BorrowTx.STATUS.PENDING && me.id === t.ownerId ? `<button type="button" class="btn-primary btn-borrow-lg" data-act="accept" data-id="${t.id}">${BorrowTx.i18n("sb_act_accept")}</button>` : ""}
           </div>
           <p class="detail__phase">Report Issue and ratings arrive in a later phase — not yet implemented.</p>
         </div>
@@ -703,7 +703,7 @@ const BorrowLife = {
           <div><dt>Requested</dt><dd>${new Date(ext.date).toLocaleString()}</dd></div>
         </dl>
         <div class="lend-actions">
-          <button type="button" class="btn-filter btn-filter--clear" id="extrev-reject">Reject</button>
+          <button type="button" class="btn-filter btn-filter--clear" id="extrev-reject">${BorrowTx.i18n("sb_reject")}</button>
           <button type="button" class="btn-hero btn-hero--primary" id="extrev-approve">Approve extension</button>
         </div>`;
       modal.hidden = false;
@@ -743,7 +743,7 @@ BorrowTx.renderActivityPanels = function () {
     const filters = ["all", "pending", "accepted", "ready", "borrowed", "return_pending", "overdue", "returned", "rejected", "cancelled"];
     filterBar.innerHTML = filters.map((f) =>
       `<button type="button" class="store-filter ${BorrowTx.activeTxnFilter === f ? "is-active" : ""}" data-txn-filter="${f}">
-        ${f === "all" ? "All" : BorrowTx.STATUS_LABEL[f] || f}</button>`).join("");
+        ${f === "all" ? t("sb_all_status") : BorrowTx.STATUS_LABEL[f] || f}</button>`).join("");
     filterBar.querySelectorAll("[data-txn-filter]").forEach((b) => {
       b.addEventListener("click", () => {
         BorrowTx.activeTxnFilter = b.dataset.txnFilter;
@@ -765,7 +765,7 @@ BorrowTx.renderActivityPanels = function () {
     const other = BorrowStore.userById(otherId) || { name: "—", rating: "—" };
     const eff = BorrowTx.effectiveStatus(t);
     const cls = BorrowTx.STATUS_CLASS[eff] || "muted";
-    const badgeLabel = eff === "overdue" ? "Overdue" : BorrowTx.STATUS_LABEL[t.status];
+    const badgeLabel = eff === "overdue" ? BorrowTx.i18n("sb_overdue_lbl") : BorrowTx.STATUS_LABEL[t.status];
     return `
       <article class="txn-card" data-txn="${t.id}">
         ${item ? `<img class="txn-card__photo" src="${BorrowModule.itemImage(item)}" alt="${item.name}">` : ""}
@@ -780,12 +780,12 @@ BorrowTx.renderActivityPanels = function () {
              → due ${new Date(t.endAt).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}</p>
           ${BorrowLife.lifeRowHTML(t)}
           <div class="txn-card__actions">
-            <button type="button" class="btn-filter btn-filter--clear" data-life="details" data-id="${t.id}">Details</button>
-            <button type="button" class="btn-filter btn-filter--clear" data-txn-chat="${t.id}">Message</button>
+            <button type="button" class="btn-filter btn-filter--clear" data-life="details" data-id="${t.id}">${BorrowTx.i18n("sb_act_details")}</button>
+            <button type="button" class="btn-filter btn-filter--clear" data-txn-chat="${t.id}">${BorrowTx.i18n("sb_act_message")}</button>
             ${t.status === BorrowTx.STATUS.PENDING && role === "owner" ? `
-              <button type="button" class="btn-filter btn-filter--done" data-txn-accept="${t.id}">Accept</button>
-              <button type="button" class="btn-filter btn-filter--clear" data-txn-reject="${t.id}">Reject</button>` : ""}
-            ${["pending"].includes(t.status) && role === "borrower" ? `<button type="button" class="btn-filter btn-filter--clear" data-txn-cancel="${t.id}">Cancel</button>` : ""}
+              <button type="button" class="btn-filter btn-filter--done" data-txn-accept="${t.id}">${BorrowTx.i18n("sb_accept")}</button>
+              <button type="button" class="btn-filter btn-filter--clear" data-txn-reject="${t.id}">${BorrowTx.i18n("sb_reject")}</button>` : ""}
+            ${["pending"].includes(t.status) && role === "borrower" ? `<button type="button" class="btn-filter btn-filter--clear" data-txn-cancel="${t.id}">${BorrowTx.i18n("sb_req_cancel")}</button>` : ""}
             ${BorrowLife.lifeActionsHTML(t, role)}
           </div>
         </div>
@@ -858,19 +858,19 @@ BorrowTx.renderChatPanel = function (conv) {
   }
   if (BorrowLife.activeLike(t)) {
     if (role === "borrower" && t.status === BorrowTx.STATUS.BORROWED && !(t.extensions || []).some((x) => x.status === "pending")) {
-      extra.push(`<button type="button" class="btn-filter btn-filter--clear" data-life="extend" data-id="${t.id}">Request Extension</button>`);
+      extra.push(`<button type="button" class="btn-filter btn-filter--clear" data-life="extend" data-id="${t.id}">${BorrowTx.i18n("sb_request_ext")}</button>`);
     }
     const pendingExt = (t.extensions || []).find((x) => x.status === "pending");
     if (role === "owner" && pendingExt) {
       extra.push(`<button type="button" class="btn-filter btn-filter--done" data-life="reviewext" data-id="${t.id}" data-ext="${pendingExt.id}">Review Extension</button>`);
     }
-    extra.push(`<button type="button" class="btn-filter btn-filter--clear" data-life="arrange" data-id="${t.id}">Arrange Return</button>`);
+    extra.push(`<button type="button" class="btn-filter btn-filter--clear" data-life="arrange" data-id="${t.id}">${BorrowTx.i18n("sb_arrange_return")}</button>`);
     const mine = role === "borrower" ? t.returnBorrowerConfirmed : t.returnOwnerConfirmed;
     if (!mine) {
       extra.push(`<button type="button" class="btn-filter btn-filter--done" data-life="return" data-id="${t.id}">${role === "borrower" ? "Confirm Return" : "Confirm Item Received Back"}</button>`);
     }
   }
-  extra.push(`<button type="button" class="btn-filter btn-filter--clear" data-life="details" data-id="${t.id}">View Transaction Details</button>`);
+  extra.push(`<button type="button" class="btn-filter btn-filter--clear" data-life="details" data-id="${t.id}">${BorrowTx.i18n("sb_act_view_txn")}</button>`);
   actions.insertAdjacentHTML("beforeend", extra.join(""));
   BorrowLife.wireCards(actions);
 };

@@ -60,19 +60,19 @@ const BorrowRewards = {
   /* Idempotent reward issuance for a completed transaction. Safe to call
    * repeatedly; the persisted reward event is the source of truth. */
   grantReward(txnId) {
-    const t = BorrowStore.findTxn(txnId);
-    if (!t) return null;
-    if (!this.eligibleForReward(t)) return null;
+    const txn = BorrowStore.findTxn(txnId);
+    if (!txn) return null;
+    if (!this.eligibleForReward(txn)) return null;
 
-    const ref = this.eventRef(t.id);
+    const ref = this.eventRef(txn.id);
     const reward = BorrowStore.addReward({
       id: BorrowStore.newId("rwd"),
-      txnId: t.id,
+      txnId: txn.id,
       eventRef: ref,
-      recipientId: t.ownerId, // always the lender, never the current demo user
-      borrowerId: t.borrowerId,
+      recipientId: txn.ownerId, // always the lender, never the current demo user
+      borrowerId: txn.borrowerId,
       amount: this.AMOUNT,
-      reason: `Successful lending: ${BorrowLife.txnItemSnapshot(t).name}`,
+      reason: `Successful lending: ${BorrowLife.txnItemSnapshot(txn).name}`,
       itemSnapshot: BorrowLife.txnItemSnapshot(t),
       status: "recorded",
       integrationStatus: "awaiting-integration", // future unified account rewards
@@ -80,16 +80,16 @@ const BorrowRewards = {
     });
 
     // mark the txn only AFTER the persisted reward event exists
-    BorrowStore.updateTxn(t.id, {
+    BorrowStore.updateTxn(txn.id, {
       rewardGranted: true,
       rewardEventRef: ref,
-      rewardRecipientId: t.ownerId,
+      rewardRecipientId: txn.ownerId,
       rewardAmount: this.AMOUNT,
       rewardIntegrationStatus: "awaiting-integration",
     });
-    BorrowStore.addTxnEvent(t.id, "reward-" + ref, "Lending reward recorded: +10 points (demo ledger, awaiting integration).");
-    BorrowTx.sysMsg(t.id, "Lending reward recorded: +10 points to the lender (Module 2 demo ledger).");
-    BorrowStore.notify(t.ownerId, "reward", `+10 points for successfully lending ${BorrowLife.txnItemSnapshot(t).name}! Thank you for lending.`, "txn:" + t.id);
+    BorrowStore.addTxnEvent(txn.id, "reward-" + ref, "Lending reward recorded: +10 points (demo ledger, awaiting integration).");
+    BorrowTx.sysMsg(txn.id, "Lending reward recorded: +10 points to the lender (Module 2 demo ledger).");
+    BorrowStore.notify(txn.ownerId, "reward", `+10 points for successfully lending ${BorrowLife.txnItemSnapshot(txn).name}! Thank you for lending.`, "txn:" + txn.id);
     return reward;
   },
 
@@ -130,8 +130,8 @@ const BorrowRewards = {
         <p class="detail__phase">Recorded in your Module 2 lending rewards — separate from the shared
         redeemable Rewards balance until account-based integration.</p>
         <div class="detail__actions" style="justify-content:center;">
-          <button type="button" class="btn-filter btn-filter--done" id="reward-view-history">View Lending Rewards</button>
-          <button type="button" class="btn-filter btn-filter--clear" id="reward-rate-borrower">Rate Borrower</button>
+          <button type="button" class="btn-filter btn-filter--done" id="reward-view-history">${BorrowTx.i18n("sb_view_rewards_hist")}</button>
+          <button type="button" class="btn-filter btn-filter--clear" id="reward-rate-borrower">${BorrowTx.i18n("sb_rate_borrower")}</button>
           <button type="button" class="btn-filter btn-filter--clear" id="reward-back">Back to My Activity</button>
         </div>
       </div>`;
@@ -139,9 +139,9 @@ const BorrowRewards = {
     const close = () => { modal.hidden = true; };
     body.querySelector("#reward-view-history")?.addEventListener("click", () => { close(); this.showRewardsView(); });
     body.querySelector("#reward-rate-borrower")?.addEventListener("click", () => {
-      const t = BorrowStore.findTxn(txnId);
+      const txn = BorrowStore.findTxn(txnId);
       close();
-      if (t) this.openRatingModal(t.id);
+      if (txn) this.openRatingModal(txn.id);
     });
     body.querySelector("#reward-back")?.addEventListener("click", close);
     modal.addEventListener("click", (e) => { if (e.target === modal) close(); }, { once: true });
@@ -202,23 +202,23 @@ const BorrowRewards = {
   /* ================= two-way ratings ================= */
 
   openRatingModal(txnId) {
-    const t = BorrowStore.findTxn(txnId);
-    if (!t || t.status !== BorrowTx.STATUS.RETURNED) {
+    const txn = BorrowStore.findTxn(txnId);
+    if (!txn || txn.status !== BorrowTx.STATUS.RETURNED) {
       BorrowModule.toast("Only completed transactions can be rated.");
       return;
     }
     const me = this.me();
-    if (![t.borrowerId, t.ownerId].includes(me.id)) {
+    if (![txn.borrowerId, txn.ownerId].includes(me.id)) {
       BorrowModule.toast("Only transaction participants can submit a review.");
       return;
     }
-    const isBorrower = me.id === t.borrowerId;
+    const isBorrower = me.id === txn.borrowerId;
     const role = isBorrower ? "borrower" : "owner";
-    if (t.reviewSubmitted && t.reviewSubmitted[role]) {
+    if (txn.reviewSubmitted && txn.reviewSubmitted[role]) {
       BorrowModule.toast("You already submitted a review for this transaction.");
       return;
     }
-    const other = BorrowStore.userById(isBorrower ? t.ownerId : t.borrowerId) || { name: "—", displayId: "" };
+    const other = BorrowStore.userById(isBorrower ? txn.ownerId : txn.borrowerId) || { name: "—", displayId: "" };
     const item = BorrowLife.txnItemSnapshot(t);
     const modal = document.getElementById("rating-modal");
     const body = document.getElementById("rating-modal-body");
@@ -235,7 +235,7 @@ const BorrowRewards = {
           <span class="uswitch__avatar">${(other.name || "?").charAt(0)}</span>
           <div>
             <strong>${BorrowTx.escapeHTML(other.name)}</strong>
-            <p class="detail__model">${isBorrower ? "You borrowed" : "You lent"}: ${BorrowTx.escapeHTML(item.name || "")} · ${t.qty}×</p>
+            <p class="detail__model">${isBorrower ? "You borrowed" : "You lent"}: ${BorrowTx.escapeHTML(item.name || "")} · ${txn.qty}×</p>
           </div>
         </div>
         <p class="rating-modal__prompt">How was your experience with ${BorrowTx.escapeHTML(other.name)}?</p>
@@ -297,20 +297,20 @@ const BorrowRewards = {
       const text = body.querySelector("#rating-review").value.trim();
       const chosenTags = [...body.querySelectorAll(".tag-option.is-selected")].map((b) => b.dataset.tag);
       modal.hidden = true;
-      this.submitReview(t.id, selected, chosenTags, text, role);
+      this.submitReview(txn.id, selected, chosenTags, text, role);
     });
     modal.addEventListener("click", (e) => { if (e.target === modal) modal.hidden = true; });
   },
 
   submitReview(txnId, score, tags, text, role) {
-    const t = BorrowStore.findTxn(txnId);
-    if (!t || t.status !== BorrowTx.STATUS.RETURNED) { BorrowModule.toast("Only completed transactions can be reviewed."); return false; }
+    const txn = BorrowStore.findTxn(txnId);
+    if (!txn || txn.status !== BorrowTx.STATUS.RETURNED) { BorrowModule.toast("Only completed transactions can be reviewed."); return false; }
     const me = this.me();
-    if (![t.borrowerId, t.ownerId].includes(me.id)) { BorrowModule.toast("Only participants can review."); return false; }
-    if (t.reviewSubmitted && t.reviewSubmitted[role]) { BorrowModule.toast("You already reviewed this transaction."); return false; }
+    if (![txn.borrowerId, txn.ownerId].includes(me.id)) { BorrowModule.toast("Only participants can review."); return false; }
+    if (txn.reviewSubmitted && txn.reviewSubmitted[role]) { BorrowModule.toast("You already reviewed this transaction."); return false; }
     if (BorrowStore.hasReviewForTxn(txnId, me.id)) { BorrowModule.toast("Duplicate review blocked."); return false; }
 
-    const recipientId = role === "borrower" ? t.ownerId : t.borrowerId;
+    const recipientId = role === "borrower" ? txn.ownerId : txn.borrowerId;
     const item = BorrowLife.txnItemSnapshot(t);
     BorrowStore.addReview({
       id: BorrowStore.newId("rev"),
@@ -324,7 +324,7 @@ const BorrowRewards = {
       itemSnapshot: { name: item.name },
       date: new Date().toISOString(),
     });
-    const rs = { ...t.reviewSubmitted, [role]: true };
+    const rs = { ...txn.reviewSubmitted, [role]: true };
     BorrowStore.updateTxn(txnId, { reviewSubmitted: rs });
     BorrowStore.addTxnEvent(txnId, "review-" + role + "-" + Date.now(),
       `${role === "borrower" ? "Borrower" : "Owner"} submitted a ${score}-star review.`);
@@ -337,10 +337,10 @@ const BorrowRewards = {
   /* ================= report issue ================= */
 
   openReportForm(txnId) {
-    const t = BorrowStore.findTxn(txnId);
-    if (!t) return;
+    const txn = BorrowStore.findTxn(txnId);
+    if (!txn) return;
     const me = this.me();
-    if (![t.borrowerId, t.ownerId].includes(me.id)) {
+    if (![txn.borrowerId, txn.ownerId].includes(me.id)) {
       BorrowModule.toast("Only transaction participants can report an issue.");
       return;
     }
@@ -356,7 +356,7 @@ const BorrowRewards = {
       <div class="detail__info">
         <span class="detail__free">Report Issue</span>
         <h3 class="detail__name">${BorrowTx.escapeHTML(item.name || "")}</h3>
-        <p class="detail__model">Transaction ${t.id}</p>
+        <p class="detail__model">Transaction ${txn.id}</p>
         <div class="qb-field">
           <label for="report-category">Category *</label>
           <select id="report-category">
@@ -432,13 +432,13 @@ const BorrowRewards = {
       const desc = body.querySelector("#report-desc").value.trim();
       if (!desc) { err.textContent = "Please describe the issue."; err.hidden = false; return; }
       modal.hidden = true;
-      this.submitReport(t.id, body.querySelector("#report-category").value, desc, reportPhotos[0] || null);
+      this.submitReport(txn.id, body.querySelector("#report-category").value, desc, reportPhotos[0] || null);
     });
     modal.addEventListener("click", (e) => { if (e.target === modal) modal.hidden = true; });
   },
 
   submitReport(txnId, category, description, evidence) {
-    const t = BorrowStore.findTxn(txnId);
+    const txn = BorrowStore.findTxn(txnId);
     if (!t) return null;
     const me = this.me();
     // duplicate guard: one open report per txn per reporter
@@ -449,7 +449,7 @@ const BorrowRewards = {
     const report = BorrowStore.addReport({
       id: BorrowStore.newId("rpt"),
       txnId,
-      itemId: t.itemId,
+      itemId: txn.itemId,
       reporterId: me.id,
       category,
       description: String(description).slice(0, 800),
@@ -577,10 +577,10 @@ BorrowTx.renderActivityPanels = function () {
   const data = BorrowStore.load();
   const decorate = (grid, role) => {
     grid.querySelectorAll(".txn-card").forEach((cardEl) => {
-      const t = BorrowStore.findTxn(cardEl.dataset.txn);
+      const txn = BorrowStore.findTxn(cardEl.dataset.txn);
       if (!t) return;
       // reward badge on completed lending cards
-      if (t.rewardGranted && role === "owner") {
+      if (txn.rewardGranted && role === "owner") {
         const head = cardEl.querySelector(".txn-card__head");
         if (head && !cardEl.querySelector(".reward-chip")) {
           head.insertAdjacentHTML("beforeend", `<span class="reward-chip" title="Lending reward recorded">+10 pts</span>`);
@@ -588,10 +588,10 @@ BorrowTx.renderActivityPanels = function () {
       }
       // review submitted indicator
       const roleKey = role === "owner" ? "owner" : "borrower";
-      if (t.status === BorrowTx.STATUS.RETURNED && t.reviewSubmitted && t.reviewSubmitted[roleKey]
+      if (txn.status === BorrowTx.STATUS.RETURNED && txn.reviewSubmitted && txn.reviewSubmitted[roleKey]
           && !cardEl.querySelector(".review-done-note")) {
         const acts = cardEl.querySelector(".txn-card__actions");
-        if (acts) acts.insertAdjacentHTML("beforeend", `<span class="txn-ready-note">✓ Review submitted</span>`);
+        if (acts) acts.insertAdjacentHTML("beforeend", `<span class="txn-ready-note">✓ ${t("tr_ok")}</span>`);
       }
     });
     // wire rate/report/review-summary buttons
@@ -624,14 +624,14 @@ BorrowLife.lifeActionsHTML = function (t, role) {
   const extra = [];
   if (t.status === BorrowTx.STATUS.RETURNED) {
     const reviewed = t.reviewSubmitted && t.reviewSubmitted[role];
-    if (!reviewed) extra.push(`<button type="button" class="btn-filter btn-filter--done" data-v25="rate" data-id="${t.id}">${role === "borrower" ? "Rate Owner" : "Rate Borrower"}</button>`);
-    extra.push(`<button type="button" class="btn-filter btn-filter--clear" data-v25="report" data-id="${t.id}">Report Issue</button>`);
+    if (!reviewed) extra.push(`<button type="button" class="btn-filter btn-filter--done" data-v25="rate" data-id="${t.id}">${role === "borrower" ? BorrowTx.i18n("sb_rate_owner") : BorrowTx.i18n("sb_rate_borrower")}</button>`);
+    extra.push(`<button type="button" class="btn-filter btn-filter--clear" data-v25="report" data-id="${t.id}">${BorrowTx.i18n("sb_act_report_issue")}</button>`);
     const otherId = role === "borrower" ? t.ownerId : t.borrowerId;
-    extra.push(`<button type="button" class="btn-filter btn-filter--clear" data-v25="rsum" data-uid="${otherId}">View Reviews</button>`);
+    extra.push(`<button type="button" class="btn-filter btn-filter--clear" data-v25="rsum" data-uid="${otherId}">${BorrowTx.i18n("sb_act_view_reviews")}</button>`);
   }
   // overdue report entry for active transactions
   if (["borrowed", "return_pending", "accepted", "ready"].includes(t.status)) {
-    extra.push(`<button type="button" class="btn-filter btn-filter--clear" data-v25="report" data-id="${t.id}">Report Issue</button>`);
+    extra.push(`<button type="button" class="btn-filter btn-filter--clear" data-v25="report" data-id="${t.id}">${BorrowTx.i18n("sb_act_report_issue")}</button>`);
   }
   return base + extra.join("");
 };
@@ -640,20 +640,20 @@ BorrowLife.lifeActionsHTML = function (t, role) {
 const _origChatPanelV25 = BorrowTx.renderChatPanel.bind(BorrowTx);
 BorrowTx.renderChatPanel = function (conv) {
   _origChatPanelV25(conv);
-  const t = conv.txnId ? BorrowStore.findTxn(conv.txnId) : null;
+  const txn = conv.txnId ? BorrowStore.findTxn(conv.txnId) : null;
   if (!t) return;
   const panel = document.getElementById("chat-panel");
   const actions = panel && panel.querySelector("#chat-actions");
   if (!actions) return;
   const me = BorrowStore.currentUser();
-  const role = t.borrowerId === me.id ? "borrower" : "owner";
+  const role = txn.borrowerId === me.id ? "borrower" : "owner";
   const extra = [];
-  if (t.status === BorrowTx.STATUS.RETURNED) {
-    const reviewed = t.reviewSubmitted && t.reviewSubmitted[role];
-    if (!reviewed) extra.push(`<button type="button" class="btn-filter btn-filter--done" data-v25="rate" data-id="${t.id}">${role === "borrower" ? "Rate Owner" : "Rate Borrower"}</button>`);
-    extra.push(`<button type="button" class="btn-filter btn-filter--clear" data-v25="report" data-id="${t.id}">Report Issue</button>`);
-    if (t.rewardGranted && role === "owner") {
-      extra.push(`<button type="button" class="btn-filter btn-filter--clear" data-v25="rewardshistory">View Lending Reward</button>`);
+  if (txn.status === BorrowTx.STATUS.RETURNED) {
+    const reviewed = txn.reviewSubmitted && txn.reviewSubmitted[role];
+    if (!reviewed) extra.push(`<button type="button" class="btn-filter btn-filter--done" data-v25="rate" data-id="${txn.id}">${role === "borrower" ? BorrowTx.i18n("sb_rate_owner") : BorrowTx.i18n("sb_rate_borrower")}</button>`);
+    extra.push(`<button type="button" class="btn-filter btn-filter--clear" data-v25="report" data-id="${txn.id}">${BorrowTx.i18n("sb_act_report_issue")}</button>`);
+    if (txn.rewardGranted && role === "owner") {
+      extra.push(`<button type="button" class="btn-filter btn-filter--clear" data-v25="rewardshistory">${BorrowTx.i18n("sb_view_reward")}</button>`);
     }
   }
   actions.insertAdjacentHTML("beforeend", extra.join(""));

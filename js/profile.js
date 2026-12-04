@@ -1033,21 +1033,11 @@ function renderAll() {
       if (lb) lb.onclick = () => { Account.logout(); showToast("Logged out."); window.__authMode = "signin"; if (typeof buildHeader === "function") buildHeader(); renderAll(); };
     }
   } catch (ex) {
-    const d = document.createElement("div");
-    d.id = "js-error";
-    d.textContent = "JSERROR: " + (ex && ex.message) + (ex && ex.stack ? " | " + String(ex.stack).slice(0, 300) : "");
-    document.body.appendChild(d);
+    console.error(ex);
   }
 }
-
 /* ---------- Boot ---------- */
 
-window.addEventListener("error", (e) => {
-  const d = document.createElement("div");
-  d.id = "js-error";
-  d.textContent = "JSERROR: " + e.message + " @" + (e.lineno || "?");
-  document.body.appendChild(d);
-});
 
 document.addEventListener("DOMContentLoaded", () => {
   // On my-pet.html this file only provides the Account/ProfileStore stores;

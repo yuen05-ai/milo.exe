@@ -96,7 +96,7 @@ body {
 
 [data-theme="dark"] .brand__word-sape { color: #7aa8ff; }
 
-@media (max-width: 400px) {
+@media (max-width: 420px) {
   .brand__mark { height: 30px; }
   .brand__wordmark { font-size: 1.05rem; }
 }
@@ -3542,4 +3542,8 @@ input.auth-input:focus-visible {
 @media (max-width: 480px) {
   .chat-launcher { right: 14px; bottom: 14px; }
   .chat-launcher__panel { right: 14px; bottom: 78px; }
+}
+/* V2.7.7: mobile — header cluster wraps instead of overflowing 390px screens */
+@media (max-width: 480px) {
+  .header-right { min-width: 0; flex-wrap: wrap; justify-content: flex-end; }
 }

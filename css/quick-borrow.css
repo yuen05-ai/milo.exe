@@ -53,7 +53,7 @@
 
 
 
-.qb-page > :not(.qb-glow):not(.modnav) { position: relative; z-index: 1; }
+.qb-page > :not(.qb-glow):not(.modnav):not(.qb-modal-backdrop) { position: relative; z-index: 1; }
 .qb-page > .modnav { position: relative; z-index: 50; }
 
 /* V2.7.1: hidden views must never display, regardless of other display rules */

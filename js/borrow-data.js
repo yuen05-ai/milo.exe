@@ -57,6 +57,22 @@ function borrowAreaFor(location) {
 
 function borrowAreaList() { return BORROW_AREAS.slice(); }
 
+/* V2.7.7: display-label translation helpers. Stored values/IDs are never
+ * changed — only the rendered option text follows the active language. */
+function subSlug(s) { return String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, ""); }
+function subLabel(s) {
+  if (typeof t === "function") { const k = "sub_" + subSlug(s); const v = (typeof I18N !== "undefined" && I18N[getLang()] && I18N[getLang()][k]) || null; if (v) return v; }
+  return s;
+}
+function catLabel(id, fallback) {
+  if (typeof t === "function") { const k = "cat_" + id; const v = (typeof I18N !== "undefined" && I18N[getLang()] && I18N[getLang()][k]) || null; if (v) return v; }
+  return fallback;
+}
+function areaLabel(a) {
+  if (typeof t === "function") { const k = "area_" + subSlug(a); const v = (typeof I18N !== "undefined" && I18N[getLang()] && I18N[getLang()][k]) || null; if (v) return v; }
+  return a;
+}
+
 /* V2.7: build grouped location options — detailed locations preserved,
  * grouped under their broad campus area. Detailed values remain the actual
  * option values so existing records never break. */
