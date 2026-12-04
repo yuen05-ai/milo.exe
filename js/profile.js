@@ -1019,7 +1019,12 @@ function renderAll() {
     document.getElementById("profile-subtitle").textContent = me
       ? (typeof t === "function" ? t("pf_sub_signedin") : "Your campus account, activity, reputation and notifications.")
       : (typeof t === "function" ? t("pf_sub_signedout") : "Sign in with your university email to access your campus profile.");
-    if (!me) { window.__authMode = "signin"; }
+    if (!me) {
+      // ?mode=register (e.g. from the welcome page Sign Up button) opens the
+      // registration card instead of the default sign-in card.
+      window.__authMode =
+        new URLSearchParams(location.search).get("mode") === "register" ? "register" : "signin";
+    }
 
     renderAuth();
     renderOverview();
@@ -1033,11 +1038,21 @@ function renderAll() {
       if (lb) lb.onclick = () => { Account.logout(); showToast("Logged out."); window.__authMode = "signin"; if (typeof buildHeader === "function") buildHeader(); renderAll(); };
     }
   } catch (ex) {
-    console.error(ex);
+    const d = document.createElement("div");
+    d.id = "js-error";
+    d.textContent = "JSERROR: " + (ex && ex.message) + (ex && ex.stack ? " | " + String(ex.stack).slice(0, 300) : "");
+    document.body.appendChild(d);
   }
 }
+
 /* ---------- Boot ---------- */
 
+window.addEventListener("error", (e) => {
+  const d = document.createElement("div");
+  d.id = "js-error";
+  d.textContent = "JSERROR: " + e.message + " @" + (e.lineno || "?");
+  document.body.appendChild(d);
+});
 
 document.addEventListener("DOMContentLoaded", () => {
   // On my-pet.html this file only provides the Account/ProfileStore stores;
