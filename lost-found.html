@@ -5,32 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Lost &amp; Found · milo.exe</title>
   <link rel="stylesheet" href="css/styles.css?v=99">
-  <link rel="stylesheet" href="css/lost-found.css">
+  <link rel="stylesheet" href="css/lost-found.css?v=7">
 </head>
 <body>
   <div id="site-header"></div>
   <main class="page lf-page">
-    <p class="lf-eyebrow" data-i18n="lf_eyebrow">Module 1 · AI Smart Lost &amp; Found · UUM</p>
-    <h1 class="page__title" data-i18n="lf_title">Lost &amp; Found</h1>
-    <p class="page__subtitle" data-i18n="lf_subtitle">Report lost items, post found items, and let the demo AI matcher connect the two.</p>
-
-    <!-- Module 1 secondary navigation -->
-    <nav class="lf-modnav" aria-label="Lost &amp; Found sections">
-      <div class="lf-modnav__inner" id="lf-nav" role="tablist"><!-- built by lost-found.js?v=46 --></div>
-      <div class="lf-modnav__side">
-        <div class="lf-notif" id="lf-notif"></div>
+    <div class="page-head">
+      <div>
+        <h1 class="page__title" data-i18n="lf_title">Lost &amp; Found</h1>
+        <p class="page__subtitle" data-i18n="lf_subtitle">Report lost items, post found items, and let the demo AI matcher connect the two.</p>
       </div>
+    </div>
+
+    <!-- Lost & Found secondary navigation (same tab pattern as the Rewards page).
+         Notifications use the app-wide bell in the site header
+         (profile.html#notifications) — no page-specific bell here. -->
+    <nav class="lf-modnav" aria-label="Lost &amp; Found sections">
+      <div class="lf-modnav__inner" id="lf-nav" role="tablist"><!-- built by lost-found.js?v=54 --></div>
     </nav>
 
     <!-- ================= OVERVIEW ================= -->
     <section class="lf-view" id="lf-view-overview" role="tabpanel" aria-label="Overview">
       <div class="lf-stats" id="lf-stats"><!-- stat cards by JS --></div>
-
-      <div class="lf-quickrow">
-        <button type="button" class="btn-primary" data-goto="report-lost" data-i18n="lf_qa_lost">🔎 Report Lost Item</button>
-        <button type="button" class="btn-secondary" data-goto="report-found" data-i18n="lf_qa_found">📦 Report Found Item</button>
-        <button type="button" class="btn-secondary" data-goto="matches" data-i18n="lf_qa_matches">🤖 View AI Matches</button>
-      </div>
 
       <div class="lf-grid lf-grid--overview">
         <div class="card">
@@ -43,37 +39,44 @@
         </div>
       </div>
 
-      <div class="lf-grid lf-grid--overview">
-        <div class="card">
-          <div class="card__head"><h2 class="card__title" data-i18n="lf_matches_rec">Recommended AI matches</h2><span class="card__hint" data-i18n="lf_demo_logic">demo logic</span></div>
-          <div class="lf-minilist" id="lf-overview-matches"></div>
-        </div>
-        <div class="card">
-          <div class="card__head"><h2 class="card__title" data-i18n="lf_heatmap">Campus lost item heatmap</h2><span class="card__hint" data-i18n="lf_demo_data">demo data</span></div>
+      <div class="card lf-matchrecard">
+        <div class="card__head"><h2 class="card__title" data-i18n="lf_matches_rec">Recommended AI matches</h2></div>
+        <div class="lf-minilist" id="lf-overview-matches"></div>
+      </div>
+
+      <details class="lf-heatdetails">
+        <summary data-i18n="lf_heatmap">Campus lost item heatmap</summary>
+        <div class="lf-heatdetails__body card">
           <div class="lf-heatmap" id="lf-heatmap"></div>
           <p class="lf-finenote" data-i18n="lf_heatmap_note">Colour intensity = how frequently items are reported lost in that area (demonstration data).</p>
         </div>
-      </div>
+      </details>
     </section>
 
     <!-- ================= BROWSE ================= -->
     <section class="lf-view" id="lf-view-browse" role="tabpanel" aria-label="Browse items">
       <div class="lf-toolbar card">
         <div class="lf-toolbar__row">
-          <input type="search" id="lf-search" class="lf-input lf-input--grow" placeholder="Search by item name — e.g. “calculator”" aria-label="Search items by name">
-          <select id="lf-filter-category" class="lf-input" aria-label="Filter by category"><option value="">All categories</option></select>
-          <select id="lf-filter-location" class="lf-input" aria-label="Filter by campus location"><option value="">All locations</option></select>
-          <input type="date" id="lf-filter-date" class="lf-input" aria-label="Filter by report date" title="Filter by report date">
-          <select id="lf-filter-status" class="lf-input" aria-label="Filter by status"><option value="">All statuses</option></select>
-          <select id="lf-sort" class="lf-input" aria-label="Sort results">
+          <div class="lf-search">
+            <input type="search" id="lf-search" class="lf-input lf-input--grow" placeholder="Search by item name — e.g. “calculator”" aria-label="Search items by name">
+          </div>
+          <button type="button" id="lf-filter-clear" class="lf-clearall" hidden>Clear all</button>
+          <select id="lf-sort" class="lf-input lf-toolbar__sort" aria-label="Sort results">
             <option value="new">Sort: Newest reports</option>
             <option value="match">Sort: AI similarity score</option>
           </select>
+          <button type="button" id="lf-filter-toggle" class="btn-secondary btn-small" aria-expanded="false" aria-controls="lf-filter-panel">Filters</button>
         </div>
         <div class="lf-toolbar__row lf-toolbar__row--kind">
           <button type="button" class="lf-chip is-active" data-kind="all">All</button>
           <button type="button" class="lf-chip" data-kind="lost">Lost items</button>
           <button type="button" class="lf-chip" data-kind="found">Found items</button>
+        </div>
+        <div class="lf-filterpanel" id="lf-filter-panel" hidden>
+          <select id="lf-filter-category" class="lf-input" aria-label="Filter by category"><option value="">All categories</option></select>
+          <select id="lf-filter-location" class="lf-input" aria-label="Filter by campus location"><option value="">All locations</option></select>
+          <input type="date" id="lf-filter-date" class="lf-input" aria-label="Filter by report date" title="Filter by report date">
+          <select id="lf-filter-status" class="lf-input" aria-label="Filter by status"><option value="">All statuses</option></select>
         </div>
       </div>
       <div class="lf-cards" id="lf-browse-list"></div>
@@ -81,6 +84,7 @@
         <div class="lf-empty__icon">🗂️</div>
         <h3>No items match your filters</h3>
         <p>Try clearing the search box or choosing a different category or location.</p>
+        <button type="button" id="lf-empty-clear" class="lf-clearall">Clear all filters</button>
       </div>
     </section>
 
@@ -115,25 +119,30 @@
               <label class="lf-field lf-field--wide">Item name <em>*</em>
                 <input type="text" id="lf-lost-name" class="lf-input" maxlength="80" placeholder="e.g. Casio Scientific Calculator">
               </label>
-              <label class="lf-field">Brand
-                <input type="text" id="lf-lost-brand" class="lf-input" maxlength="40" placeholder="e.g. Casio">
-              </label>
-              <label class="lf-field">Model
-                <input type="text" id="lf-lost-model" class="lf-input" maxlength="40" placeholder="e.g. FX-991EX">
-              </label>
               <label class="lf-field">Category <em>*</em>
                 <select id="lf-lost-category" class="lf-input"><option value="">Select category…</option></select>
               </label>
               <label class="lf-field">Colour <em>*</em>
                 <input type="text" id="lf-lost-colour" class="lf-input" maxlength="30" placeholder="e.g. Black">
               </label>
-              <label class="lf-field lf-field--wide">Description
-                <textarea id="lf-lost-desc" class="lf-input" rows="3" maxlength="400" placeholder="Anything else that describes the item…"></textarea>
-              </label>
-              <label class="lf-field lf-field--wide">Additional identifying characteristics
-                <input type="text" id="lf-lost-chars" class="lf-input" maxlength="200" placeholder="e.g. scratch on the top-left corner, name sticker inside the cover">
-              </label>
             </div>
+            <details class="lf-more" id="lf-lost-more">
+              <summary>Add more details (optional)</summary>
+              <div class="lf-fieldgrid">
+                <label class="lf-field">Brand
+                  <input type="text" id="lf-lost-brand" class="lf-input" maxlength="40" placeholder="e.g. Casio">
+                </label>
+                <label class="lf-field">Model
+                  <input type="text" id="lf-lost-model" class="lf-input" maxlength="40" placeholder="e.g. FX-991EX">
+                </label>
+                <label class="lf-field lf-field--wide">Description
+                  <textarea id="lf-lost-desc" class="lf-input" rows="3" maxlength="400" placeholder="Anything else that describes the item…"></textarea>
+                </label>
+                <label class="lf-field lf-field--wide">Additional identifying characteristics
+                  <input type="text" id="lf-lost-chars" class="lf-input" maxlength="200" placeholder="e.g. scratch on the top-left corner, name sticker inside the cover">
+                </label>
+              </div>
+            </details>
           </fieldset>
 
           <fieldset class="lf-fieldset">
@@ -193,19 +202,24 @@
               <label class="lf-field lf-field--wide">Item name <em>*</em>
                 <input type="text" id="lf-found-name" class="lf-input" maxlength="80" placeholder="e.g. Black water bottle">
               </label>
-              <label class="lf-field">Brand <span class="lf-opt">(optional)</span>
-                <input type="text" id="lf-found-brand" class="lf-input" maxlength="40" placeholder="e.g. Casio">
-              </label>
               <label class="lf-field">Category <em>*</em>
                 <select id="lf-found-category" class="lf-input"><option value="">Select category…</option></select>
               </label>
               <label class="lf-field">Colour <span class="lf-opt">(optional)</span>
                 <input type="text" id="lf-found-colour" class="lf-input" maxlength="30" placeholder="e.g. Black">
               </label>
-              <label class="lf-field lf-field--wide">Description
-                <textarea id="lf-found-desc" class="lf-input" rows="3" maxlength="400" placeholder="Describe the item as a finder would see it…"></textarea>
-              </label>
             </div>
+            <details class="lf-more" id="lf-found-more">
+              <summary>Add more details (optional)</summary>
+              <div class="lf-fieldgrid">
+                <label class="lf-field">Brand <span class="lf-opt">(optional)</span>
+                  <input type="text" id="lf-found-brand" class="lf-input" maxlength="40" placeholder="e.g. Casio">
+                </label>
+                <label class="lf-field lf-field--wide">Description
+                  <textarea id="lf-found-desc" class="lf-input" rows="3" maxlength="400" placeholder="Describe the item as a finder would see it…"></textarea>
+                </label>
+              </div>
+            </details>
           </fieldset>
 
           <fieldset class="lf-fieldset">
@@ -248,16 +262,11 @@
 
     <!-- ================= AI MATCHES ================= -->
     <section class="lf-view" id="lf-view-matches" role="tabpanel" aria-label="AI matches">
-      <div class="lf-banner lf-banner--demo">
-        <strong>Demonstration AI.</strong> These matches are produced by a simple demo scoring rule
-        (category, colour, brand, keywords, location and time proximity) running in your browser —
-        no real AI image recognition or external AI service is connected. The interface is designed so a
-        real AI service can be plugged in later.
-      </div>
+      <p class="lf-banner lf-banner--demo">Demo matching: scores use simple rules (category, colour, brand, keywords, location, time). No real AI image recognition yet.</p>
       <div class="lf-matchlegend">
-        <span class="lf-matchbadge lf-matchbadge--high">High match · 85–100%</span>
-        <span class="lf-matchbadge lf-matchbadge--medium">Medium match · 60–84%</span>
-        <span class="lf-matchbadge lf-matchbadge--low">Low match · &lt;60%</span>
+        <span class="lf-legenditem"><span class="lf-legenddot lf-legenddot--high"></span>High 85–100%</span>
+        <span class="lf-legenditem"><span class="lf-legenddot lf-legenddot--medium"></span>Medium 60–84%</span>
+        <span class="lf-legenditem"><span class="lf-legenddot lf-legenddot--low"></span>Low &lt;60%</span>
       </div>
       <div class="lf-matches" id="lf-match-list"></div>
       <div class="lf-empty" id="lf-match-empty" hidden>
@@ -295,14 +304,17 @@
     <section class="lf-view" id="lf-view-claims" role="tabpanel" aria-label="Claim requests">
       <div class="lf-subsec">
         <h2 class="lf-subsec__title">Claims I submitted</h2>
+        <p class="lf-subsec__desc">Claims you sent to people who found your items.</p>
         <div class="card"><ul class="lf-minilist" id="lf-claims-mine"></ul></div>
       </div>
       <div class="lf-subsec">
-        <h2 class="lf-subsec__title">Claims on my found items <span class="lf-opt">(finder view)</span></h2>
+        <h2 class="lf-subsec__title">Claims on my found items</h2>
+        <p class="lf-subsec__desc">People who say an item you found belongs to them.</p>
         <div class="card"><ul class="lf-minilist" id="lf-claims-incoming"></ul></div>
       </div>
       <div class="lf-subsec">
         <h2 class="lf-subsec__title">Handovers</h2>
+        <p class="lf-subsec__desc">Meet, hand over the item and confirm to complete the return.</p>
         <div class="lf-handovers" id="lf-claims-handovers"></div>
       </div>
     </section>
@@ -314,10 +326,9 @@
   </div>
 
   <!-- Reuses the shared toast markup/styles from css/styles.css + showToast() from main.js?v=98 -->
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-  <script src="js/main.js?v=98"></script>
-  <script src="js/lost-found.js?v=46"></script>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>  <script src="js/main.js?v=98"></script>
+  <script src="js/profile.js?v=62"></script>
+  <script src="js/lost-found.js?v=54"></script>
   <script src="js/chat-launcher.js?v=1"></script>
 </body>
 </html>
