@@ -1,0 +1,22 @@
+/* ---------- My Activity (tabbed redesign) ---------- */
+.ma-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+.ma-title { font-size: 1.7rem; font-weight: 800; margin: 0; }
+.ma-sub { margin: 4px 0 0; color: #64748b; }
+.ma-lend-btn { white-space: nowrap; }
+.ma-tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.ma-tab {
+  border: 1px solid var(--line, #e2e8f0); background: var(--card, #fff);
+  border-radius: 999px; padding: 10px 22px; font-weight: 700; font-size: 0.92rem;
+  cursor: pointer; color: var(--ink, #1e293b); font-family: inherit;
+}
+.ma-tab.is-active { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+.ma-filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+.ma-chip {
+  border: 1px solid var(--line, #e2e8f0); background: var(--card, #fff);
+  border-radius: 999px; padding: 7px 16px; font-weight: 600; font-size: 0.86rem;
+  cursor: pointer; color: var(--ink, #1e293b); font-family: inherit;
+}
+.ma-chip.is-active { background: #3b82f6; border-color: #3b82f6; color: #fff; }
+.ma-card { min-height: 160px; }
+.ma-empty { text-align: center; padding: 48px 16px; color: #64748b; font-size: 0.95rem; }
+.ma-empty strong { font-size: 1.05rem; color: var(--ink, #1e293b); }
