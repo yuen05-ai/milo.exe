@@ -279,14 +279,14 @@
 
 .lf-filterpanel .lf-input { width: 100%; }
 
-/* "Clear all" text button (toolbar + empty state) */
+/* "Clear all" text button (toolbar + empty state): invite-card__link typography */
 .lf-clearall {
   border: none;
   background: none;
-  color: var(--brand);
+  color: var(--brand-deep);
   font: inherit;
   font-weight: 700;
-  font-size: 0.85rem;
+  font-size: 0.9rem;
   padding: 8px 10px;
   cursor: pointer;
 }
@@ -468,22 +468,6 @@ select.lf-input { min-width: 140px; }
 
 .lf-itemcard__actions { margin-top: auto; display: flex; gap: 8px; flex-wrap: wrap; padding-top: 8px; }
 
-/* Main card action: same recipe as .voucher__redeem */
-.lf-card-btn {
-  border: none;
-  border-radius: 999px;
-  padding: 9px 16px;
-  font: inherit;
-  font-weight: 700;
-  font-size: 0.9rem;
-  cursor: pointer;
-  background: var(--brand);
-  color: #fff;
-  transition: background 0.15s ease, transform 0.12s ease;
-}
-
-.lf-card-btn:hover { background: var(--brand-deep); transform: translateY(-1px); }
-
 /* Flip back face: plain flex column, no boxes, no emoji */
 .lf-flip__back {
   display: flex;
@@ -605,35 +589,6 @@ textarea.lf-input { resize: vertical; font-family: inherit; }
   flex-wrap: wrap;
 }
 
-.lf-btn-ghost {
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--ink-soft);
-  border-radius: 999px;
-  padding: 9px 18px;
-  font: inherit;
-  font-weight: 700;
-  font-size: 0.9rem;
-  cursor: pointer;
-}
-
-.lf-btn-ghost:hover { background: var(--bg); color: var(--ink); }
-
-.lf-btn-danger {
-  border: 1px solid var(--danger);
-  background: var(--surface);
-  color: var(--danger);
-  border-radius: 999px;
-  padding: 9px 18px;
-  font: inherit;
-  font-weight: 700;
-  font-size: 0.9rem;
-  cursor: pointer;
-}
-
-.lf-btn-danger:hover { background: #fdeaea; }
-
-.lf-btn-danger--small { padding: 6px 12px; font-size: 0.82rem; }
 
 /* Upload widget */
 .lf-upload__drop {
@@ -1148,7 +1103,7 @@ textarea.lf-input { resize: vertical; font-family: inherit; }
   .lf-toolbar { padding: 12px; }
   .lf-form { padding: 0 16px 20px; }
   .lf-form__actions .btn-primary,
-  .lf-form__actions .lf-btn-ghost { flex: 1 1 auto; }
+  .lf-form__actions .btn-secondary { flex: 1 1 auto; }
   .lf-borrowreco { flex-direction: column; text-align: left; }
   .lf-borrowreco__img { width: 64px; height: 64px; }
   /* AI match cards: report columns stack, divider goes horizontal */
@@ -1164,7 +1119,7 @@ textarea.lf-input { resize: vertical; font-family: inherit; }
   .lf-detailgrid { grid-template-columns: 1fr; }
   .lf-matchcard__actions .btn-primary { margin-left: 0; }
   .lf-matchcard__actions .btn-primary,
-  .lf-matchcard__actions .lf-btn-ghost { flex: 1 1 auto; }
+  .lf-matchcard__actions .btn-secondary { flex: 1 1 auto; }
 }
 
 /* Touch devices: the static card lift is hover-only decoration — disable it so

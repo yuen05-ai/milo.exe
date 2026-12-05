@@ -804,7 +804,7 @@ const LF = {
           <p class="lf-itemcard__meta">${this.fmtWhen(item)}</p>
           ${matchScore >= 85 ? `<span class="lf-badge lf-badge--potential-match">🤖 ${matchScore}% match</span>` : ""}
           <div class="lf-itemcard__actions">
-            <button type="button" class="lf-card-btn" data-detail="${item.id}">View Details</button>
+            <button type="button" class="btn-primary btn-small" data-detail="${item.id}">View Details</button>
           </div>
           <span class="lf-flip__hint">Tap card for details ⟳</span>
         </div>
@@ -833,8 +833,8 @@ const LF = {
         <div class="lf-flip__footer">
           ${mine ? `
           <div class="lf-itemcard__actions">
-            <button type="button" class="lf-btn-ghost btn-small" data-edit="${item.id}">Edit</button>
-            <button type="button" class="lf-btn-danger lf-btn-danger--small" data-delete="${item.id}">Delete</button>
+            <button type="button" class="btn-secondary btn-small" data-edit="${item.id}">Edit</button>
+            <button type="button" class="btn-danger btn-small" data-delete="${item.id}">Delete</button>
           </div>` : ""}
           <span class="lf-flip__hint">Tap card to flip back ⟳</span>
         </div>
@@ -935,7 +935,7 @@ const LF = {
         <div class="lf-verifybox">
           <strong>Think this is yours?</strong>
           <p>Submit a claim and describe hidden ownership details from memory. They are never shown before you submit.</p>
-          <button type="button" class="btn-primary" data-claim="${item.id}">Submit Claim</button>
+          <button type="button" class="btn-primary btn-small" data-claim="${item.id}">Submit Claim</button>
         </div>` : ""}
       ${mine && claims.length ? `
         <div class="lf-claimreview">
@@ -960,8 +960,8 @@ const LF = {
               ${c.status === "Pending" ? `
                 <div class="lf-claimreview__actions">
                   <button type="button" class="btn-primary btn-small" data-accept-claim="${c.id}">Accept</button>
-                  <button type="button" class="lf-btn-danger lf-btn-danger--small" data-reject-claim="${c.id}">Reject</button>
-                  <button type="button" class="lf-btn-ghost btn-small" data-suspect="${c.id}">🚩 Report suspicious</button>
+                  <button type="button" class="btn-danger btn-small" data-reject-claim="${c.id}">Reject</button>
+                  <button type="button" class="btn-secondary btn-small" data-suspect="${c.id}">🚩 Report suspicious</button>
                 </div>` : ""}
             </div>`).join("")}
         </div>` : ""}
@@ -1252,7 +1252,7 @@ const LF = {
         </label>
         <div class="modal__actions">
           <button type="button" class="btn-secondary" data-lf-close>Cancel</button>
-          <button type="submit" class="lf-btn-danger">Submit Report</button>
+          <button type="submit" class="btn-danger btn-small">Submit Report</button>
         </div>
       </form>`);
     document.getElementById("lf-suspect-form").addEventListener("submit", (e) => {
@@ -1350,7 +1350,7 @@ const LF = {
       <p>“${this.escape(item.name)}” and its claims will be permanently removed from this browser demo.</p>
       <div class="modal__actions">
         <button type="button" class="btn-secondary" data-lf-close>Cancel</button>
-        <button type="button" class="lf-btn-danger" id="lf-delete-confirm">Delete</button>
+        <button type="button" class="btn-danger" id="lf-delete-confirm">Delete</button>
       </div>`);
     document.getElementById("lf-delete-confirm").addEventListener("click", () => {
       this.data.items = this.data.items.filter((i) => i.id !== id);
@@ -1480,8 +1480,8 @@ const LF = {
             <ul>${m.reasons.map((r) => `<li>${this.escape(r)}</li>`).join("")}</ul>
           </details>
           <div class="lf-matchcard__actions">
-            <button type="button" class="lf-btn-ghost btn-small" data-m-lost="${m.lost.id}">View Lost Details</button>
-            <button type="button" class="lf-btn-ghost btn-small" data-m-found="${m.found.id}">View Found Details</button>
+            <button type="button" class="btn-secondary btn-small" data-m-lost="${m.lost.id}">View Lost Details</button>
+            <button type="button" class="btn-secondary btn-small" data-m-found="${m.found.id}">View Found Details</button>
             ${m.found.ownerId !== "me" && !["Returned", "Closed"].includes(m.found.status)
               ? `<button type="button" class="btn-primary btn-small" data-m-claim="${m.found.id}">Submit Claim</button>` : ""}
           </div>
@@ -1583,8 +1583,8 @@ const LF = {
           <div class="lf-minilist__side">${incomingView && c.status === "Pending" ? `
             <div class="lf-claimrow__actions">
               <button type="button" class="btn-primary btn-small" data-accept-claim="${c.id}">Accept</button>
-              <button type="button" class="lf-btn-danger lf-btn-danger--small" data-reject-claim="${c.id}">Reject</button>
-              <button type="button" class="lf-btn-ghost btn-small" data-suspect="${c.id}">Report suspicious</button>
+              <button type="button" class="btn-danger btn-small" data-reject-claim="${c.id}">Reject</button>
+              <button type="button" class="btn-secondary btn-small" data-suspect="${c.id}">Report suspicious</button>
             </div>` : ""}
           </div>
         </li>`;

@@ -1,0 +1,122 @@
+/* milo.exe — Home page styles
+ * All new rules are home- prefixed and reuse the shared tokens/classes from
+ * css/styles.css (.bento-card, .invite-card, .card, .page-head, buttons).
+ * Responsive: 3 columns -> 1 column at max-width:900px; 640px tweaks follow
+ * the same breakpoints as styles.css.
+ */
+
+/* H1: primary action row under the page head */
+.home-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 0 0 24px;
+}
+
+/* H2: three module cards */
+.home-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  align-items: stretch;
+  margin-bottom: 24px;
+}
+
+.home-grid .bento-card { display: flex; flex-direction: column; }
+
+.home-grid .bento-card .btn-bento { margin-top: auto; }
+
+/* H3/H4: full-width sections under the grid */
+.home-how { margin-bottom: 24px; }
+
+.home-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  padding: 16px 18px 18px;
+}
+
+.home-step { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+
+.home-step__num {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--brand-soft);
+  color: var(--brand-deep);
+  font-weight: 800;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.home-step__title { margin: 0; font-size: 0.95rem; }
+
+.home-step__desc { margin: 0; font-size: 0.85rem; color: var(--ink-soft); }
+
+/* H4: compact point tiles; gold pill mirrors .points-pill */
+.home-points {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding: 16px 18px 18px;
+}
+
+.home-point {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--bg);
+  border-radius: 10px;
+  padding: 10px 12px;
+  min-width: 0;
+}
+
+.home-point__pts {
+  flex: none;
+  background: var(--gold-soft);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-weight: 800;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.home-point__label { margin: 0; font-size: 0.82rem; color: var(--ink-soft); min-width: 0; }
+
+/* H6: trust note */
+.home-trust {
+  margin: 24px 0 0;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+/* The logo art needs a height inside .bento-card__art (96px in styles.css);
+   wheel.png and friends.png keep the shared .reward-art sizing. */
+.home-grid .reward-art { max-width: 300px; }
+
+/* Sticky-footer layout: main grows to fill the viewport so the footer sits at
+   the bottom on short pages and flows naturally after content on long ones. */
+body { min-height: 100vh; display: flex; flex-direction: column; }
+
+main { flex: 1; }
+
+/* Responsive */
+@media (max-width: 900px) {
+  .home-grid { grid-template-columns: 1fr; }
+  .home-steps { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 640px) {
+  .home-actions .btn-primary,
+  .home-actions .btn-secondary { flex: 1 1 100%; }
+  .home-points { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 480px) {
+  .home-steps { grid-template-columns: 1fr; }
+}

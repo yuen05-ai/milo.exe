@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Lost &amp; Found · milo.exe</title>
   <link rel="stylesheet" href="css/styles.css?v=99">
-  <link rel="stylesheet" href="css/lost-found.css?v=7">
+  <link rel="stylesheet" href="css/lost-found.css?v=8">
 </head>
 <body>
   <div id="site-header"></div>
@@ -21,7 +21,7 @@
          Notifications use the app-wide bell in the site header
          (profile.html#notifications) — no page-specific bell here. -->
     <nav class="lf-modnav" aria-label="Lost &amp; Found sections">
-      <div class="lf-modnav__inner" id="lf-nav" role="tablist"><!-- built by lost-found.js?v=54 --></div>
+      <div class="lf-modnav__inner" id="lf-nav" role="tablist"><!-- built by lost-found.js?v=55 --></div>
     </nav>
 
     <!-- ================= OVERVIEW ================= -->
@@ -101,13 +101,13 @@
               <input type="file" id="lf-lost-photo" accept="image/*" hidden>
               <button type="button" class="lf-upload__drop" id="lf-lost-upload-btn" aria-label="Upload item photo">
                 <span class="lf-upload__icon">📷</span>
-                <span>Upload a photo of the item<br><small>Helps the AI matcher — but reports without photos are welcome.</small></span>
+                <span>Upload a photo of the item<br><small>Helps the AI matcher.</small></span>
               </button>
               <div class="lf-upload__preview" id="lf-lost-preview" hidden>
                 <img id="lf-lost-preview-img" alt="Uploaded item preview">
                 <div class="lf-upload__preview-actions">
                   <button type="button" class="btn-secondary btn-small" id="lf-lost-replace">Replace</button>
-                  <button type="button" class="lf-btn-danger lf-btn-danger--small" id="lf-lost-remove">Remove</button>
+                  <button type="button" class="btn-danger btn-small" id="lf-lost-remove">Remove</button>
                 </div>
               </div>
             </div>
@@ -161,7 +161,7 @@
           </fieldset>
 
           <div class="lf-form__actions">
-            <button type="button" class="lf-btn-ghost" id="lf-lost-clear">Clear form</button>
+            <button type="button" class="btn-secondary" id="lf-lost-clear">Clear form</button>
             <button type="submit" class="btn-primary">Submit Lost Report</button>
           </div>
         </form>
@@ -190,7 +190,7 @@
                 <img id="lf-found-preview-img" alt="Uploaded item preview">
                 <div class="lf-upload__preview-actions">
                   <button type="button" class="btn-secondary btn-small" id="lf-found-replace">Replace</button>
-                  <button type="button" class="lf-btn-danger lf-btn-danger--small" id="lf-found-remove">Remove</button>
+                  <button type="button" class="btn-danger btn-small" id="lf-found-remove">Remove</button>
                 </div>
               </div>
             </div>
@@ -253,7 +253,7 @@
           </fieldset>
 
           <div class="lf-form__actions">
-            <button type="button" class="lf-btn-ghost" id="lf-found-clear">Clear form</button>
+            <button type="button" class="btn-secondary" id="lf-found-clear">Clear form</button>
             <button type="submit" class="btn-primary">Submit Found Report</button>
           </div>
         </form>
@@ -325,10 +325,14 @@
     <div class="modal lf-modal" id="lf-modal-box" role="dialog" aria-modal="true"><!-- content by JS --></div>
   </div>
 
+  <footer class="lp-footer">
+    <p class="lp-footer__copy">© 2026 SapePunya</p>
+  </footer>
+
   <!-- Reuses the shared toast markup/styles from css/styles.css + showToast() from main.js?v=98 -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>  <script src="js/main.js?v=98"></script>
   <script src="js/profile.js?v=62"></script>
-  <script src="js/lost-found.js?v=54"></script>
+  <script src="js/lost-found.js?v=55"></script>
   <script src="js/chat-launcher.js?v=1"></script>
 </body>
 </html>

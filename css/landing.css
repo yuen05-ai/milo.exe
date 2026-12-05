@@ -1,0 +1,270 @@
+/* SapePunya landing page — css/landing.css
+ * All rules are lp- prefixed and use only the shared tokens from css/styles.css
+ * (var(--brand), --brand-soft, --brand-deep, --gold, --surface, --line, --bg,
+ * --ink, --ink-soft, --radius, --shadow) so light/dark themes both work.
+ * Shared classes reused: .btn-primary/.btn-secondary/.btn-bento/.card/
+ * .reward-art/.page/.site-header (header built by js/main.js).
+ * Animations respect prefers-reduced-motion.
+ */
+
+/* ===== Section scaffolding ===== */
+.lp-section { padding: 24px 0; }
+
+.lp-section__inner { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+
+.lp-section--tint { background: var(--brand-soft); }
+
+.lp-section__title { margin: 0 0 12px; font-size: 1.7rem; text-align: center; }
+
+.lp-section__desc {
+  max-width: 760px;
+  margin: 0 auto 24px;
+  text-align: center;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+/* ===== Hero ===== */
+.lp-hero { background: var(--brand-soft); }
+
+.lp-hero__inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 48px 20px;
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 24px;
+  align-items: center;
+}
+
+.lp-eyebrow {
+  margin: 0 0 8px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--brand-deep);
+}
+
+.lp-hero__title { margin: 0 0 12px; font-size: 2.3rem; line-height: 1.15; }
+
+.lp-hero__desc { margin: 0 0 24px; font-size: 1.02rem; color: var(--ink-soft); max-width: 520px; }
+
+.lp-hero__cta { display: flex; gap: 12px; flex-wrap: wrap; }
+
+.lp-hero__art { position: relative; display: flex; align-items: center; justify-content: center; min-height: 260px; }
+
+.lp-hero__logo { width: 220px; max-width: 60%; }
+
+/* Floating item cards around the mark */
+.lp-float {
+  position: absolute;
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+}
+
+.lp-float--1 { top: 8%; left: 4%; }
+.lp-float--2 { top: 60%; left: 0%; }
+.lp-float--3 { top: 10%; right: 2%; }
+.lp-float--4 { bottom: 6%; right: 8%; }
+
+/* ===== About benefits / Why-choose tiles ===== */
+.lp-benefits {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.lp-benefit {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 20px;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.lp-benefit:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(30, 43, 58, 0.12); }
+
+.lp-benefit__icon { font-size: 1.5rem; }
+
+.lp-benefit h3 { margin: 8px 0 4px; font-size: 1rem; }
+
+.lp-benefit p { margin: 0; font-size: 0.88rem; color: var(--ink-soft); }
+
+.lp-section--tint .lp-benefit { border-color: var(--line); }
+
+/* ===== Module cards ===== */
+.lp-modules {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  align-items: stretch;
+}
+
+.lp-module {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.lp-module:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(30, 43, 58, 0.12); }
+
+.lp-module__art {
+  height: 96px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.lp-module__img { max-height: 96px; max-width: 200px; object-fit: contain; }
+
+.lp-module__title { margin: 0 0 8px; font-size: 1.12rem; }
+
+.lp-module__desc { margin: 0 0 12px; font-size: 0.88rem; color: var(--ink-soft); }
+
+.lp-module__features {
+  margin: 0 0 16px;
+  padding-left: 18px;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+.lp-module__features li { margin: 3px 0; }
+
+.lp-module .btn-bento { margin-top: auto; }
+
+/* ===== How-it-works steps ===== */
+.lp-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.lp-step {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lp-step__num {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--brand-soft);
+  color: var(--brand-deep);
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lp-step h3 { margin: 0; font-size: 0.95rem; }
+
+.lp-step p { margin: 0; font-size: 0.85rem; color: var(--ink-soft); }
+
+/* ===== Rewards & companions tiles ===== */
+.lp-extras {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 16px;
+}
+
+.lp-extracard {
+  padding: 16px;
+  text-align: center;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.lp-extracard:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(30, 43, 58, 0.12); }
+
+.lp-extracard { text-decoration: none; color: inherit; display: flex; flex-direction: column; }
+
+.lp-extracard__art { height: 72px; display: flex; align-items: center; justify-content: center; margin-bottom: 8px; }
+
+.lp-extracard__art--pets { gap: 6px; }
+
+.lp-extracard__art--pets img { width: 48px; height: 48px; object-fit: contain; }
+
+.lp-extracard__title { margin: 0; font-size: 0.9rem; }
+
+/* ===== Final CTA ===== */
+.lp-final {
+  text-align: center;
+  padding: 32px 24px;
+  background: var(--brand-soft);
+}
+
+.lp-final__title { margin: 0 0 8px; font-size: 1.5rem; }
+
+.lp-final__desc { margin: 0 auto 20px; max-width: 520px; color: var(--ink-soft); }
+
+.lp-final__cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+/* ===== Button-style anchors: no underline, button look (Rewards design) =====
+   Covers the hero CTAs, module card CTA links, final CTA and feature tiles.
+   Focus states come from the shared .btn rules; navigation text links in the
+   shared header keep their own styling (not touched here). */
+.lp-hero__cta a,
+.lp-final__cta a,
+.lp-module .btn-bento,
+.home-actions a,
+.lp-extracard,
+.lp-getstarted {
+  text-decoration: none;
+  text-align: center;
+}
+
+.lp-hero__cta a:hover,
+.lp-final__cta a:hover,
+.lp-getstarted:hover { text-decoration: none; }
+
+/* "Get Started" button injected into the shared header for signed-out visitors */
+.lp-getstarted { margin-left: 4px; }
+
+/* ===== Entrance animations (scroll fade-in) ===== */
+.lp-reveal { opacity: 0; transform: translateY(12px); transition: opacity 0.5s ease, transform 0.5s ease; }
+
+.lp-reveal.is-visible { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-reveal { opacity: 1; transform: none; transition: none; }
+  .lp-float { animation: none !important; }
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 900px) {
+  .lp-hero__inner { grid-template-columns: 1fr; padding: 32px 20px; }
+  .lp-hero__art { order: -1; min-height: 200px; }
+  .lp-modules { grid-template-columns: 1fr; }
+  .lp-steps { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 640px) {
+  .lp-hero__title { font-size: 1.7rem; }
+  .lp-section__title { font-size: 1.4rem; }
+  .lp-steps { grid-template-columns: 1fr; }
+  .lp-hero__cta .btn-primary,
+  .lp-hero__cta .btn-secondary { flex: 1 1 100%; }
+  .lp-final__cta .btn-primary,
+  .lp-final__cta .btn-secondary { flex: 1 1 100%; }
+}
