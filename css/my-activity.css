@@ -20,3 +20,12 @@
 .ma-card { min-height: 160px; }
 .ma-empty { text-align: center; padding: 48px 16px; color: #64748b; font-size: 0.95rem; }
 .ma-empty strong { font-size: 1.05rem; color: var(--ink, #1e293b); }
+
+/* Task 5: responsive pass — My Activity
+   Tabs wrap; on small phones they become full-width rows with a 40px target. */
+@media (max-width: 560px) {
+  .ma-title { font-size: 1.4rem; }
+  .ma-tab, .ma-chip { padding: 9px 14px; min-height: 40px; }
+  .ma-head { flex-direction: column; align-items: stretch; }
+  .ma-lend-btn { width: 100%; }
+}

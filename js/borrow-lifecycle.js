@@ -481,8 +481,7 @@ const BorrowLife = {
     if (changed) {
       BorrowStore.save();
       BorrowTx.renderActivityPanels();
-      BorrowTx.renderNotifBell();
-    }
+      }
   },
 
   /* ================= countdown ================= */
@@ -718,7 +717,6 @@ const BorrowLife = {
   afterTxnChange(txnId) {
     BorrowTx.renderActivityPanels();
     BorrowTx.rerenderChatIfActive(txnId);
-    BorrowTx.renderNotifBell();
     BorrowModule.refreshCatalogue();
     this.startCountdowns();
     // persist a reload-safe state; nothing else needed

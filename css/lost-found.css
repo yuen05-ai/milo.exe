@@ -1153,3 +1153,28 @@ textarea.lf-input { resize: vertical; font-family: inherit; }
   .lf-chat__msg { max-width: 92%; }
   .lf-heat__name { font-size: 0.8rem; }
 }
+
+/* Task 5: responsive pass — Lost & Found
+   1024px: browse cards go 2-up; toolbar rows always wrap so the search box,
+   sort select and Filters button can never overflow their container. */
+@media (max-width: 1024px) {
+  .lf-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 768px) {
+  .lf-toolbar__row { flex-wrap: wrap; }
+  .lf-chip { min-height: 40px; }
+  .lf-itemcard__photo { max-width: 100%; }
+}
+
+@media (max-width: 560px) {
+  .lf-cards { grid-template-columns: 1fr; }
+  .lf-form__actions { flex-direction: column; }
+  .lf-form__actions .btn-primary,
+  .lf-form__actions .btn-secondary { width: 100%; }
+}
+
+@media (max-width: 400px) {
+  .lf-modal { max-height: 92vh; }
+  .lf-claimrow__actions { flex-direction: column; align-items: stretch; }
+}

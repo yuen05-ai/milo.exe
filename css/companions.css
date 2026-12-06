@@ -84,3 +84,12 @@
 .pet-art .companion::after{position:absolute;right:15%;bottom:25%;font-size:clamp(22px,3vw,40px);pointer-events:none;animation:care-prop .8s ease-in-out infinite alternate}
 @keyframes care-prop{to{transform:translateY(-12px) rotate(10deg)}}
 }
+
+/* Task 5: responsive pass — My Pet
+   560px: picker tiles 2-up so names fit; art keeps its aspect ratio. */
+@media (max-width: 560px) {
+  .pet-picker { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pet-preview { gap: 16px; }
+  .pet-stage.companion { aspect-ratio: 1.15; }
+  .pet-preview img, .pet-art img { max-width: 100%; height: auto; }
+}
