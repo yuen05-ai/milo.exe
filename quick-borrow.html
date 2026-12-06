@@ -6,9 +6,9 @@
   <title>Quick Borrow · milo.exe</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=99">
-  <link rel="stylesheet" href="css/quick-borrow.css?v=281">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;600;700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css?v=110">
+  <link rel="stylesheet" href="css/quick-borrow.css?v=291">
   <link rel="stylesheet" href="css/qb-datetime.css?v=2">
 </head>
 <body>
@@ -39,8 +39,8 @@
             </span>
             <span class="bento-card-entry__body">
               <span class="bento-card-entry__title" data-i18n="sb_quick_title">Quick Borrow</span>
-              <span class="bento-card-entry__text" data-i18n="sb_quick_text">Need something urgently? Find an item in a few steps.</span>
-              <span class="bento-card-entry__cta" data-i18n="sb_quick_cta">Get Started →</span>
+              <span class="bento-card-entry__text" data-i18n="sb_quick_text">Need something urgently? Find suitable items in just a few steps.</span>
+              <span class="bento-card-entry__cta" data-i18n="sb_quick_cta">Get Started</span>
             </span>
           </button>
           <button type="button" class="bento-card-entry bento-card-entry--smart" id="bento-smart">
@@ -50,7 +50,7 @@
             <span class="bento-card-entry__body">
               <span class="bento-card-entry__title" data-i18n="sb_smart_title">Browse &amp; Lend</span>
               <span class="bento-card-entry__text" data-i18n="sb_smart_text">Borrow items or share yours with the campus community.</span>
-              <span class="bento-card-entry__cta" data-i18n="sb_smart_cta">Explore Items →</span>
+              <span class="bento-card-entry__cta" data-i18n="sb_smart_cta">Explore Items</span>
             </span>
           </button>
         </div>
@@ -79,14 +79,14 @@
             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
           <select id="search-location" aria-label="Your current campus location">
-            <option value="">Your location</option>
+            <option value="" data-i18n="sb_your_location">Your location</option>
           </select>
         </div>
         <button type="button" class="btn-imgsearch" id="img-search-btn">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg>
-          <span data-i18n="sb_search_photo">Search by photo</span>
+          <span data-i18n="sb_photo_search">Search by photo</span>
         </button>
         <input type="file" id="img-search-file" accept="image/*" hidden>
         <div class="img-preview" id="img-preview" hidden></div>
@@ -126,7 +126,7 @@
         <div class="ai-nomatch" id="ai-nomatch" hidden>
           <p class="grid-empty__title">No exact match found for your request.</p>
           <p class="grid-empty__text">Try removing optional preferences, widening the campus location, adjusting the period — or post a request so owners can offer.</p>
-          <button type="button" class="btn-filter btn-filter--done" id="ai-post-request">Post a Request</button>
+          <button type="button" class="btn-filter btn-filter--done" id="ai-post-request" data-i18n="sb_post_request">Post a Request</button>
         </div>
       </div>
     </section>
@@ -158,9 +158,9 @@
         <label class="filter-bar__field">
           <span data-i18n="sb_filter_avail">Availability</span>
           <select id="filter-availability">
-            <option value="all" data-i18n="sb_avail_all">All items</option>
-            <option value="available" data-i18n="sb_avail_now">Available now</option>
-            <option value="unavailable" data-i18n="sb_avail_loan">On loan</option>
+            <option value="all" data-i18n="sb_all_items">All items</option>
+            <option value="available" data-i18n="sb_avail_now_opt">Available now</option>
+            <option value="unavailable" data-i18n="sb_on_loan">On loan</option>
           </select>
         </label>
         <label class="filter-bar__field">
@@ -219,6 +219,12 @@
           </button>
         </div>
         <div class="qb-results" id="qb-results" aria-live="polite"></div>
+
+        <!-- V2.7.5: Available Now — always-on availability snapshot -->
+        <div class="qb-available" id="qb-available">
+          <h2 class="qb-section__title" data-i18n="sb_avail_title">Available Now</h2>
+          <div class="qb-available__grid" id="qb-available-grid"></div>
+        </div>
       </div>
     </section>
 
@@ -226,10 +232,10 @@
     <section class="qb-view" id="view-wishlist" hidden aria-label="Wishlist">
       <div class="qb-section__head">
         <div>
-          <h2 class="qb-section__title">Wishlist</h2>
-          <p class="qb-section__hint">Items you've saved. Saving never reserves an item — anyone can still borrow it.</p>
+          <h2 class="qb-section__title" data-i18n="sb_wishlist_title">Wishlist</h2>
+          <p class="qb-section__hint" data-i18n="sb_wishlist_hint">Items you've saved. Saving never reserves an item — anyone can still borrow it.</p>
         </div>
-        <p class="result-line"><strong id="wishlist-count">0</strong> saved</p>
+        <p class="result-line"><strong id="wishlist-count">0</strong> <span data-i18n="sb_saved_count">saved</span></p>
       </div>
       <div class="item-grid" id="wishlist-grid"></div>
     </section>
@@ -238,8 +244,8 @@
     <section class="qb-view" id="view-lend" hidden aria-label="Lend an Item">
       <div class="qb-section__head">
         <div>
-          <h2 class="qb-section__title">Lend an Item</h2>
-          <p class="qb-section__hint">List something you're willing to share with other students. It's free — always.</p>
+          <h2 class="qb-section__title" data-i18n="sb_tab_lend">Lend an Item</h2>
+          <p class="qb-section__hint" data-i18n="sb_lend_hint">List something you're willing to share with other students. It's free — always.</p>
         </div>
       </div>
 
@@ -247,108 +253,109 @@
         <p class="lend-points-note">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg>
-          Earn 10 points for every successfully completed lending transaction.
+          <span data-i18n="sb_lend_points">Earn 10 points for every successfully completed lending transaction.</span>
         </p>
 
         <fieldset class="lend-fieldset">
-          <legend>Photos</legend>
+          <legend data-i18n="sb_legend_photos">Photos</legend>
           <div class="photo-upload">
             <div class="photo-slots" id="photo-slots"><!-- previews built by JS --></div>
             <button type="button" class="btn-imgsearch" id="photo-add-btn">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg>
-              Add photos
+              <span data-i18n="sb_photo_add">Add photos</span>
             </button>
             <input type="file" id="photo-input" accept="image/png,image/jpeg,image/webp" multiple hidden>
-            <p class="lend-field-msg" id="photo-msg">Up to 4 photos · JPG, PNG or WebP · max 4&nbsp;MB each · resized automatically</p>
+            <p class="lend-field-msg" id="photo-msg" data-i18n="sb_photo_msg">Up to 4 photos · JPG, PNG or WebP · max 4&nbsp;MB each · resized automatically</p>
           </div>
         </fieldset>
 
         <fieldset class="lend-fieldset">
-          <legend>Item details</legend>
+          <legend data-i18n="sb_legend_details">Item details</legend>
           <div class="lend-grid">
             <div class="qb-field lend-span2">
-              <label for="lend-name">Item name *</label>
-              <input type="text" id="lend-name" maxlength="80" placeholder="e.g. Casio fx-570EX Calculator">
+              <label for="lend-name" data-i18n="sb_lbl_item_name">Item name *</label>
+              <input type="text" id="lend-name" maxlength="80" data-i18n-ph="sb_item_name_ph" placeholder="e.g. Casio fx-570EX Calculator">
             </div>
             <div class="qb-field">
-              <label for="lend-category">Main category *</label>
+              <label for="lend-category" data-i18n="sb_lbl_main_cat">Main category *</label>
               <select id="lend-category" required></select>
             </div>
             <div class="qb-field">
-              <label for="lend-sub">Subcategory *</label>
+              <label for="lend-sub" data-i18n="sb_lbl_sub_cat">Subcategory *</label>
               <select id="lend-sub" required></select>
+              <input type="text" id="lend-sub-custom" data-i18n-ph="sub_other_ph" placeholder="e.g. Baju Kebaya" maxlength="40" hidden>
             </div>
             <div class="qb-field">
-              <label for="lend-brand">Brand</label>
-              <input type="text" id="lend-brand" maxlength="40" placeholder="e.g. Casio">
+              <label for="lend-brand" data-i18n="sb_lbl_lbrand">Brand</label>
+              <input type="text" id="lend-brand" maxlength="40" data-i18n-ph="sb_lbrand_ph" placeholder="e.g. Casio">
             </div>
             <div class="qb-field">
-              <label for="lend-model">Model</label>
-              <input type="text" id="lend-model" maxlength="60" placeholder="e.g. fx-570EX ClassWiz">
+              <label for="lend-model" data-i18n="sb_lbl_lmodel">Model</label>
+              <input type="text" id="lend-model" maxlength="60" data-i18n-ph="sb_lmodel_ph" placeholder="e.g. fx-570EX ClassWiz">
             </div>
             <div class="qb-field lend-span2">
-              <label for="lend-specs">Specifications / size</label>
-              <input type="text" id="lend-specs" maxlength="120" placeholder="e.g. size M, 20000mAh, 2 metres…">
+              <label for="lend-specs" data-i18n="sb_lbl_lspecs">Specifications / size</label>
+              <input type="text" id="lend-specs" maxlength="120" data-i18n-ph="sb_lspecs_ph" placeholder="e.g. size M, 20000mAh, 2 metres…">
             </div>
             <div class="qb-field lend-span2">
-              <label for="lend-desc">Description *</label>
-              <textarea id="lend-desc" rows="3" maxlength="400" placeholder="What is it, what condition, anything the borrower should know…"></textarea>
+              <label for="lend-desc" data-i18n="sb_lbl_ldesc">Description *</label>
+              <textarea id="lend-desc" rows="3" maxlength="400" data-i18n-ph="sb_ldesc_ph" placeholder="What is it, what condition, anything the borrower should know…"></textarea>
             </div>
             <div class="qb-field">
-              <label for="lend-condition">Condition *</label>
+              <label for="lend-condition" data-i18n="sb_lbl_lcond">Condition *</label>
               <select id="lend-condition" required>
-                <option value="New">New</option>
-                <option value="Good" selected>Good</option>
-                <option value="Fair">Fair</option>
+                <option value="New" data-i18n="sb_cond_new">New</option>
+                <option value="Good" selected data-i18n="sb_cond_good">Good</option>
+                <option value="Fair" data-i18n="sb_cond_fair">Fair</option>
               </select>
             </div>
             <div class="qb-field">
-              <label for="lend-qty">Available quantity *</label>
+              <label for="lend-qty" data-i18n="sb_lbl_lqty">Available quantity *</label>
               <input type="number" id="lend-qty" min="1" max="20" step="1" value="1">
             </div>
           </div>
         </fieldset>
 
         <fieldset class="lend-fieldset">
-          <legend>Availability</legend>
+          <legend data-i18n="sb_legend_avail">Availability</legend>
           <div class="lend-grid">
             <div class="qb-field">
-              <label for="lend-location">Collection location *</label>
+              <label for="lend-location" data-i18n="sb_lbl_lloc">Collection location *</label>
               <select id="lend-location" required></select>
             </div>
             <div class="qb-field">
-              <label for="lend-maxnum">Max borrowing duration *</label>
+              <label for="lend-maxnum" data-i18n="sb_lbl_lmaxdur">Max borrowing duration *</label>
               <div class="lend-duration">
                 <input type="number" id="lend-maxnum" min="1" max="365" step="1" value="3">
                 <select id="lend-maxunit" aria-label="Duration unit">
-                  <option value="hours">Hours</option>
-                  <option value="days" selected>Days</option>
+                  <option value="hours" data-i18n="sb_unit_hours">Hours</option>
+                  <option value="days" selected data-i18n="sb_unit_days">Days</option>
                 </select>
               </div>
             </div>
             <div class="qb-field">
-              <label for="lend-available">Available from *</label>
+              <label for="lend-available" data-i18n="sb_lbl_lfrom">Available from *</label>
               <input type="datetime-local" id="lend-available">
             </div>
             <div class="qb-field lend-toggle-field">
               <label class="lend-toggle">
                 <input type="checkbox" id="lend-status" checked>
                 <span class="lend-toggle__track" aria-hidden="true"></span>
-                <span>Listed as available</span>
+                <span data-i18n="sb_listed_avail">Listed as available</span>
               </label>
             </div>
             <div class="qb-field lend-span2">
-              <label for="lend-rules">Lending rules</label>
-              <textarea id="lend-rules" rows="2" maxlength="300" placeholder="e.g. Please return charged. Message me before collection."></textarea>
+              <label for="lend-rules" data-i18n="sb_lbl_lrules">Lending rules</label>
+              <textarea id="lend-rules" rows="2" maxlength="300" data-i18n-ph="sb_lrules_ph" placeholder="e.g. Please return charged. Message me before collection."></textarea>
             </div>
           </div>
         </fieldset>
 
         <div class="lend-actions">
-          <button type="button" class="btn-filter btn-filter--clear" id="lend-cancel">Cancel</button>
-          <button type="submit" class="btn-hero btn-hero--primary" id="lend-publish">Publish listing</button>
+          <button type="button" class="btn-filter btn-filter--clear" id="lend-cancel" data-i18n="sb_lend_cancel">Cancel</button>
+          <button type="submit" class="btn-hero btn-hero--primary" id="lend-publish" data-i18n="sb_lend_publish">Publish listing</button>
         </div>
       </form>
     </section>
@@ -357,16 +364,16 @@
     <section class="qb-view" id="view-activity" hidden aria-label="My Activity" data-route="activity">
       <div class="qb-section__head">
         <div>
-          <h2 class="qb-section__title">My Activity</h2>
-          <p class="qb-section__hint">Borrowing, lending and your listings — all in one place.</p>
+          <h2 class="qb-section__title" data-i18n="sb_activity_title">My Activity</h2>
+          <p class="qb-section__hint" data-i18n="sb_activity_hint">Borrowing, lending and your listings — all in one place.</p>
         </div>
-        <button type="button" class="btn-filter btn-filter--done" id="open-lend-btn">+ Lend an Item</button>
+        <button type="button" class="btn-filter btn-filter--done" id="open-lend-btn" data-i18n="sb_open_lend_btn">+ Lend an Item</button>
       </div>
 
       <div class="act-tabs" role="tablist" aria-label="Activity sections">
-        <button type="button" class="act-tab is-active" id="activity-tab-borrowing" data-acttab="borrowing" role="tab" aria-selected="true">My Borrowing</button>
-        <button type="button" class="act-tab" id="activity-tab-lending" data-acttab="lending" role="tab" aria-selected="false">My Lending</button>
-        <button type="button" class="act-tab" data-acttab="listings" role="tab" aria-selected="false">My Listings</button>
+        <button type="button" class="act-tab is-active" id="activity-tab-borrowing" data-acttab="borrowing" role="tab" aria-selected="true" data-i18n="sb_act_borrowing">My Borrowing</button>
+        <button type="button" class="act-tab" id="activity-tab-lending" data-acttab="lending" role="tab" aria-selected="false" data-i18n="sb_act_lending">My Lending</button>
+        <button type="button" class="act-tab" data-acttab="listings" role="tab" aria-selected="false" data-i18n="sb_act_listings">My Listings</button>
       </div>
 
       <div class="store-filters" id="txn-filters" data-panel="borrowing"><!-- status filters built by borrow-tx.js --></div>
@@ -379,8 +386,8 @@
       </div>
       <div class="act-panel" id="act-panel-listings" data-panel="listings" hidden>
         <div class="item-grid" id="my-listings-grid"></div>
-        <h3 class="qb-subhead" style="margin-top:26px;">My Reports</h3>
-        <p class="detail__phase" style="margin-top:0;">Private issue reports you submitted. Reports are
+        <h3 class="qb-subhead" style="margin-top:26px;" data-i18n="sb_my_reports">My Reports</h3>
+        <p class="detail__phase" style="margin-top:0;" data-i18n="sb_my_reports_hint">Private issue reports you submitted. Reports are
         local demonstration records — no administrator is notified.</p>
         <div id="my-reports-body"></div>
       </div>
@@ -390,8 +397,8 @@
     <section class="qb-view" id="view-rewards-history" hidden aria-label="Lending Rewards" data-route="rewards">
       <div class="qb-section__head">
         <div>
-          <h2 class="qb-section__title">Lending Rewards</h2>
-          <p class="qb-section__hint">+10 points for every successfully completed lending transaction.</p>
+          <h2 class="qb-section__title" data-i18n="sb_rewards_title">Lending Rewards</h2>
+          <p class="qb-section__hint" data-i18n="sb_rewards_hint">+10 points for every successfully completed lending transaction.</p>
         </div>
       </div>
       <div id="rewards-history-body"></div>
@@ -401,8 +408,8 @@
     <section class="qb-view" id="view-messages" hidden aria-label="Messages" data-route="inbox">
       <div class="qb-section__head">
         <div>
-          <h2 class="qb-section__title">Messages</h2>
-          <p class="qb-section__hint">Conversations with other students about items and borrowing requests.</p>
+          <h2 class="qb-section__title" data-i18n="sb_messages_title">Messages</h2>
+          <p class="qb-section__hint" data-i18n="sb_messages_hint">Conversations with other students about items and borrowing requests.</p>
         </div>
       </div>
       <div class="chat-layout" id="chat-layout">
@@ -411,94 +418,95 @@
         </div>
         <div class="chat-panel-wrap qb-shell" id="chat-panel">
           <div class="chat-empty">
-            <p class="grid-empty__title">Select a conversation</p>
-            <p class="grid-empty__text">Your messages about items and borrowing requests will appear here.</p>
+            <p class="grid-empty__title" data-i18n="sb_chat_empty_title">Select a conversation</p>
+            <p class="grid-empty__text" data-i18n="sb_chat_empty_text">Your messages about items and borrowing requests will appear here.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ================= Requests view ================= -->
-    <section class="qb-view" id="view-requests" hidden aria-label="Requests">
+    <!-- ================= Requests view (V2.7.7: combined Post a Request + feed) ================= -->
+    <section class="qb-view" id="view-requests" hidden aria-label="Post a Request">
       <div class="qb-section__head">
         <div>
-          <h2 class="qb-section__title">Community Requests</h2>
-          <p class="qb-section__hint">Students looking for items they couldn't find. Offer yours if you can help.</p>
+          <h2 class="qb-section__title" data-i18n="sb_post_title">Post a Request</h2>
+          <p class="qb-section__hint" data-i18n="sb_req_hint">Students looking for items they couldn't find. Offer yours if you can help.</p>
         </div>
-        <button type="button" class="btn-hero btn-hero--primary" id="open-request-form-btn">Post a Request</button>
+        <button type="button" class="btn-hero btn-hero--primary" id="open-request-form-btn" hidden aria-hidden="true" data-i18n="sb_post_request">Post a Request</button>
       </div>
 
-      <div class="qb-shell" id="request-form-shell" hidden>
-        <h3 class="qb-subhead" id="request-form-title">Post a Request</h3>
+      <div class="qb-shell" id="request-form-shell">
+        <h3 class="qb-subhead" id="request-form-title" data-i18n="sb_post_request">Post a Request</h3>
         <form id="request-form" novalidate>
           <div class="lend-grid">
             <div class="qb-field lend-span2">
-              <label for="req-item">Required item *</label>
-              <input type="text" id="req-item" maxlength="80" placeholder="e.g. HDMI cable for tomorrow's presentation">
+              <label for="req-item" data-i18n="sb_lbl_req_item">Required item *</label>
+              <input type="text" id="req-item" maxlength="80" data-i18n-ph="sb_req_item_ph" placeholder="e.g. HDMI cable for tomorrow's presentation">
             </div>
             <div class="qb-field">
-              <label for="req-category">Main category *</label>
+              <label for="req-category" data-i18n="sb_lbl_main_cat">Main category *</label>
               <select id="req-category" required></select>
             </div>
             <div class="qb-field">
-              <label for="req-sub">Subcategory *</label>
+              <label for="req-sub" data-i18n="sb_lbl_sub_cat">Subcategory *</label>
               <select id="req-sub" required></select>
+              <input type="text" id="req-sub-custom" data-i18n-ph="sub_other_ph" placeholder="e.g. Baju Kebaya" maxlength="40" hidden>
             </div>
             <div class="qb-field">
-              <label for="req-brand">Preferred brand / model</label>
-              <input type="text" id="req-brand" maxlength="60" placeholder="Optional — e.g. Ugreen, 2m">
+              <label for="req-brand" data-i18n="sb_lbl_brand">Preferred brand / model</label>
+              <input type="text" id="req-brand" maxlength="60" data-i18n-ph="sb_req_brand_ph" placeholder="Optional — e.g. Ugreen, 2m">
             </div>
             <div class="qb-field">
-              <label for="req-urgency">Urgency *</label>
+              <label for="req-urgency" data-i18n="sb_lbl_urgency">Urgency *</label>
               <select id="req-urgency" required>
-                <option value="Normal" selected>Normal</option>
-                <option value="Urgent">Urgent</option>
-                <option value="Emergency">Emergency</option>
+                <option value="Normal" selected data-i18n="sb_urg_normal">Normal</option>
+                <option value="Urgent" data-i18n="sb_urg_urgent">Urgent</option>
+                <option value="Emergency" data-i18n="sb_urg_emergency">Emergency</option>
               </select>
             </div>
             <div class="qb-field lend-span2">
-              <label for="req-desc">Specifications / description *</label>
-              <textarea id="req-desc" rows="2" maxlength="400" placeholder="Exactly what you need and any constraints…"></textarea>
+              <label for="req-desc" data-i18n="sb_lbl_desc">Specifications / description *</label>
+              <textarea id="req-desc" rows="2" maxlength="400" data-i18n-ph="sb_req_desc_ph" placeholder="Exactly what you need and any constraints…"></textarea>
             </div>
             <div class="qb-field">
-              <label for="req-needed">Needed date &amp; time *</label>
+              <label for="req-needed" data-i18n="sb_lbl_needed">Needed date &amp; time *</label>
               <input type="datetime-local" id="req-needed" required>
             </div>
             <div class="qb-field">
-              <label for="req-duration">Expected borrowing duration *</label>
+              <label for="req-duration" data-i18n="sb_lbl_duration">Expected borrowing duration *</label>
               <div class="lend-duration">
                 <input type="number" id="req-duration" min="1" max="365" step="1" value="1">
                 <select id="req-duration-unit" aria-label="Duration unit">
-                  <option value="hours">Hours</option>
-                  <option value="days" selected>Days</option>
+                  <option value="hours" data-i18n="sb_unit_hours">Hours</option>
+                  <option value="days" selected data-i18n="sb_unit_days">Days</option>
                 </select>
               </div>
             </div>
             <div class="qb-field">
-              <label for="req-return">Expected return (auto-calculated)</label>
+              <label for="req-return" data-i18n="sb_lbl_return">Expected return (auto-calculated)</label>
               <input type="datetime-local" id="req-return" readonly>
             </div>
             <div class="qb-field">
-              <label for="req-location">Preferred collection location *</label>
+              <label for="req-location" data-i18n="sb_lbl_location">Preferred collection location *</label>
               <select id="req-location" required></select>
             </div>
             <div class="qb-field lend-span2">
-              <label for="req-message">Additional message</label>
-              <textarea id="req-message" rows="2" maxlength="300" placeholder="Anything else the lender should know…"></textarea>
-            </div>
-            <div class="qb-field lend-span2">
-              <label>Reference image (optional)</label>
+              <label data-i18n="sb_lbl_refimg">Reference image (optional)</label>
               <div class="photo-upload">
                 <div class="photo-slots" id="req-photo-slots"></div>
-                <button type="button" class="btn-imgsearch" id="req-photo-btn">Add reference image</button>
+                <button type="button" class="btn-imgsearch" id="req-photo-btn" data-i18n="sb_req_add_photo">Add reference image</button>
                 <input type="file" id="req-photo-input" accept="image/png,image/jpeg,image/webp" hidden>
               </div>
+            </div>
+            <div class="qb-field lend-span2">
+              <label for="req-message" data-i18n="sb_lbl_message">Additional message</label>
+              <textarea id="req-message" rows="2" maxlength="300" data-i18n-ph="sb_req_msg_ph" placeholder="Anything else the lender should know…"></textarea>
             </div>
           </div>
           <p class="lend-field-msg" id="request-form-error" role="alert" hidden></p>
           <div class="lend-actions">
-            <button type="button" class="btn-filter btn-filter--clear" id="req-cancel">Cancel</button>
-            <button type="submit" class="btn-hero btn-hero--primary" id="req-publish">Publish request</button>
+            <button type="button" class="btn-filter btn-filter--clear" id="req-cancel" data-i18n="sb_req_cancel">Cancel</button>
+            <button type="submit" class="btn-hero btn-hero--primary" id="req-publish" data-i18n="sb_req_publish">Publish request</button>
           </div>
         </form>
       </div>
@@ -508,14 +516,14 @@
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <input type="search" id="req-search-input" placeholder="Search requests" aria-label="Search requests by keyword">
+          <input type="search" id="req-search-input" data-i18n-ph="sb_req_search_ph" placeholder="Search requests" aria-label="Search requests by keyword">
         </div>
         <select id="req-filter-category" aria-label="Filter requests by category"></select>
         <select id="req-filter-location" aria-label="Filter requests by location"></select>
         <label class="req-my-toggle">
           <input type="checkbox" id="req-filter-mine">
           <span class="fsub__box" aria-hidden="true"></span>
-          My requests only
+          <span data-i18n="sb_req_my_only">My requests only</span>
         </label>
       </div>
 
@@ -529,7 +537,7 @@
         <h3 id="item-modal-title" style="position:absolute;left:-9999px;">Item details</h3>
         <div id="item-modal-body"></div>
         <div style="display:flex;justify-content:flex-end;margin-top:16px;">
-          <button type="button" class="btn-filter btn-filter--clear" id="item-modal-cancel">Close</button>
+          <button type="button" class="btn-filter btn-filter--clear" id="item-modal-cancel" data-i18n="sb_close">Close</button>
         </div>
       </div>
     </div>
@@ -549,11 +557,11 @@
     <!-- Confirm dialog (delete listing / cancel request) -->
     <div class="qb-modal-backdrop" id="confirm-modal" hidden>
       <div class="qb-modal qb-modal--sm" role="alertdialog" aria-modal="true" aria-labelledby="confirm-modal-title">
-        <h3 id="confirm-modal-title">Are you sure?</h3>
+        <h3 id="confirm-modal-title" data-i18n="dlg_sure">Are you sure?</h3>
         <p class="confirm-text" id="confirm-modal-text"></p>
         <div class="lend-actions" style="justify-content:flex-end;margin-top:18px;">
-          <button type="button" class="btn-filter btn-filter--clear" id="confirm-cancel">Keep it</button>
-          <button type="button" class="btn-filter btn-filter--done" id="confirm-ok">Yes, continue</button>
+          <button type="button" class="btn-filter btn-filter--clear" id="confirm-cancel" data-i18n="dlg_keep">Keep it</button>
+          <button type="button" class="btn-filter btn-filter--done" id="confirm-ok" data-i18n="dlg_yes">Yes, continue</button>
         </div>
       </div>
     </div>
@@ -669,19 +677,20 @@
 
   <div class="toast" id="toast" role="status"></div>
 
-  <script src="js/main.js?v=101"></script>
-  <script src="js/borrow-data.js?v=102"></script>
+  <script src="js/main.js?v=140"></script>
+  <script src="js/borrow-data.js?v=140"></script>
   <script src="js/qb-datetime.js?v=2"></script>
-  <script src="js/borrow.js?v=101"></script>
-  <script src="js/borrow-tx.js?v=101"></script>
-  <script src="js/borrow-lifecycle.js?v=101"></script>
-  <script src="js/borrow-rewards.js?v=101"></script>
+  
+  <script src="js/borrow.js?v=140"></script>
+  <script src="js/borrow-tx.js?v=140"></script>
+  <script src="js/borrow-lifecycle.js?v=140"></script>
+  <script src="js/borrow-rewards.js?v=140"></script>
   <script src="js/borrow-ai.js?v=101"></script>
   <script>
     // Page-level wiring: hero CTAs + filter collapse (kept inline to leave
     // borrow.js purely data/UI logic).
     document.addEventListener("DOMContentLoaded", () => {
-      // styled calendar + clock cards replace every native datetime-local
+      // styled calendar + clock cards replace every native datetime-local (V2.7.9 teammate picker)
       document.querySelectorAll('input[type="datetime-local"]').forEach((inp) => QBDatetime.replace(inp));
 
       // close buttons for the V2.3 modals

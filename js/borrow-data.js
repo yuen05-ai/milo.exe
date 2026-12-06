@@ -44,25 +44,6 @@ const BORROW_LOCATIONS = [
  * user confirmation rather than an incorrect guess. */
 const BORROW_AREAS = ["Library", "Lecture Halls", "Cafeteria", "Residential Colleges", "Sports Centre", "Student Centre", "Other Campus Location"];
 
-/* BM labels for the broad campus areas shown in optgroups / area filters. */
-const BORROW_AREA_BM = {
-  "Library": "Perpustakaan",
-  "Lecture Halls": "Dewan Kuliah",
-  "Cafeteria": "Kafeteria",
-  "Residential Colleges": "Kolej Kediaman",
-  "Sports Centre": "Pusat Sukan",
-  "Student Centre": "Pusat Pelajar",
-  "Other Campus Location": "Lokasi Kampus Lain",
-};
-
-/* Localized label for a broad campus area (EN default, BM when active). */
-function borrowAreaLabel(area) {
-  if (typeof t === "function" && getLang && getLang() === "bm") {
-    return BORROW_AREA_BM[area] || area;
-  }
-  return area;
-}
-
 function borrowAreaFor(location) {
   const l = String(location || "").toLowerCase();
   if (/library|psb|perpustakaan/.test(l)) return "Library";
@@ -75,6 +56,22 @@ function borrowAreaFor(location) {
 }
 
 function borrowAreaList() { return BORROW_AREAS.slice(); }
+
+/* V2.7.7: display-label translation helpers. Stored values/IDs are never
+ * changed — only the rendered option text follows the active language. */
+function subSlug(s) { return String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, ""); }
+function subLabel(s) {
+  if (typeof t === "function") { const k = "sub_" + subSlug(s); const v = (typeof I18N !== "undefined" && I18N[getLang()] && I18N[getLang()][k]) || null; if (v) return v; }
+  return s;
+}
+function catLabel(id, fallback) {
+  if (typeof t === "function") { const k = "cat_" + id; const v = (typeof I18N !== "undefined" && I18N[getLang()] && I18N[getLang()][k]) || null; if (v) return v; }
+  return fallback;
+}
+function areaLabel(a) {
+  if (typeof t === "function") { const k = "area_" + subSlug(a); const v = (typeof I18N !== "undefined" && I18N[getLang()] && I18N[getLang()][k]) || null; if (v) return v; }
+  return a;
+}
 
 /* V2.7: build grouped location options — detailed locations preserved,
  * grouped under their broad campus area. Detailed values remain the actual
@@ -89,7 +86,7 @@ function borrowGroupedLocationOptions(selectedValue) {
   borrowAreaList().forEach((area) => {
     const items = groups[area] || [];
     if (!items.length) return;
-    html += `<optgroup label="${borrowAreaLabel(area)}">`;
+    html += `<optgroup label="${area}">`;
     items.forEach((l) => {
       html += `<option value="${l}" ${l === selectedValue ? "selected" : ""}>${l}</option>`;
     });

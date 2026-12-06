@@ -1021,7 +1021,7 @@ function renderAll() {
       : (typeof t === "function" ? t("pf_sub_signedout") : "Sign in with your university email to access your campus profile.");
     if (!me) {
       // ?mode=register (e.g. from the welcome page Sign Up button) opens the
-      // registration card instead of the default sign-in card.
+      // registration card instead of the default sign-in card. (V2.7.9 teammate feature)
       window.__authMode =
         new URLSearchParams(location.search).get("mode") === "register" ? "register" : "signin";
     }
@@ -1038,21 +1038,11 @@ function renderAll() {
       if (lb) lb.onclick = () => { Account.logout(); showToast("Logged out."); window.__authMode = "signin"; if (typeof buildHeader === "function") buildHeader(); renderAll(); };
     }
   } catch (ex) {
-    const d = document.createElement("div");
-    d.id = "js-error";
-    d.textContent = "JSERROR: " + (ex && ex.message) + (ex && ex.stack ? " | " + String(ex.stack).slice(0, 300) : "");
-    document.body.appendChild(d);
+    console.error(ex);
   }
 }
-
 /* ---------- Boot ---------- */
 
-window.addEventListener("error", (e) => {
-  const d = document.createElement("div");
-  d.id = "js-error";
-  d.textContent = "JSERROR: " + e.message + " @" + (e.lineno || "?");
-  document.body.appendChild(d);
-});
 
 document.addEventListener("DOMContentLoaded", () => {
   // On my-pet.html this file only provides the Account/ProfileStore stores;
