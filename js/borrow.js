@@ -946,8 +946,13 @@ const BorrowModule = {
       : `<div class="grid-empty" style="grid-column:1/-1;">
            <p class="grid-empty__title">${t("sb_wish_empty_title")}</p>
            <p class="grid-empty__text">${t("sb_wish_empty_text")}</p>
+           <button type="button" class="btn-filter btn-filter--done" id="wishlist-browse">${t("sb_tab_browse")}</button>
          </div>`;
 
+    grid.querySelector("#wishlist-browse")?.addEventListener("click", () => {
+      this.showTab("browse"); // switch to Browse Items; showTab also scrolls/hashes
+      document.getElementById("browse")?.scrollIntoView({ behavior: "smooth" });
+    });
     this.wireCardActions(grid);
   },
 
