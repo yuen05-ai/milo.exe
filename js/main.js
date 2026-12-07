@@ -404,6 +404,7 @@ const I18N = {
     tab_checkin: "Daily Check-in",
     tab_invite: "Invite Friends",
     tab_store: "Voucher Store",
+    already_redeemed: "You have already redeemed this voucher.",
     tab_myrewards: "My Rewards",
     tab_history: "Points History",
     balance_label: "Points Balance",
@@ -861,6 +862,7 @@ const I18N = {
     menu_switch_title: "Switch Demo User",
     menu_switch_hint: "Switch the whole demo to this student",
     menu_switch_done: "Now viewing: ",
+    menu_switch_unknown: "Could not switch demo user.",
     reset_title: "Reset demo?",
     reset_message: "This will reset everything for this account: your pet and its care progress, points balance and history, vouchers, check-ins, referrals, notifications, activity, reviews and profile fields — so you can try the whole demo from scratch.",
     reset_cancel: "Cancel",
@@ -1407,6 +1409,7 @@ const I18N = {
     tab_checkin: "Daftar Harian",
     tab_invite: "Jemput Rakan",
     tab_store: "Kedai Baucar",
+    already_redeemed: "Anda telah menebus baucar ini.",
     tab_myrewards: "Ganjaran Saya",
     tab_history: "Sejarah Mata",
     balance_label: "Baki Mata",
@@ -1861,6 +1864,7 @@ const I18N = {
     menu_switch_title: "Tukar Pengguna Demo",
     menu_switch_hint: "Tukar seluruh demo kepada pelajar ini",
     menu_switch_done: "Sedang melihat: ",
+    menu_switch_unknown: "Tidak dapat menukar pengguna demo.",
     reset_title: "Set semula demo?",
     reset_message: "Ini akan menetapkan semula semua perkara untuk akaun ini: haiwan anda dan kemajuan penjagaannya, baki mata dan sejarah, baucar, daftar harian, rujukan, pemberitahuan, aktiviti, ulasan dan medan profil — supaya anda boleh cuba seluruh demo dari permulaan.",
     reset_cancel: "Batal",
@@ -2767,7 +2771,7 @@ function demoSwitchableUsers() {
 
 function demoSwitchToUser(userId) {
   const u = demoSwitchableUsers().find((x) => x.id === userId);
-  if (!u) return { ok: false, error: "Unknown demo user." };
+  if (!u) return { ok: false, error: t("menu_switch_unknown") };
   let email = u.email;
   if (!email) {
     // persona without a demo account: derive a stable address from the user id
@@ -2959,7 +2963,7 @@ function buildHeader() {
       btn.addEventListener("click", () => {
         const res = demoSwitchToUser(btn.dataset.demoUser);
         closeMenu();
-        if (!res.ok) { showToast(res.error || "Switch failed."); return; }
+        if (!res.ok) { showToast(res.error || t("menu_switch_unknown")); return; }
         showToast(`${t("menu_switch_done")}${res.user.name}`);
         buildHeader(); // refresh avatar, points pill, badge, menu state
         document.dispatchEvent(new CustomEvent("profile:changed"));

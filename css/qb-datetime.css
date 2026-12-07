@@ -158,3 +158,47 @@
   .qb-dtp__panel { max-width: calc(100vw - 24px); max-height: 80vh; overflow-y: auto; }
   .qb-dtp__card { min-width: 0; width: 100%; }
 }
+
+/* ============ Dark mode (shared theme tokens) ============
+ * The picker was light-only: a white field with themed (near-white) text and
+ * an all-white popup. Map every surface onto the shared dark tokens; the
+ * teal selected-state stays as the module accent. */
+[data-theme="dark"] .qb-dtp__field {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--ink);
+}
+[data-theme="dark"] .qb-dtp__field:hover { border-color: #7aa8ff; }
+
+[data-theme="dark"] .qb-dtp__panel {
+  background: #1f2937;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.6);
+}
+[data-theme="dark"] .qb-dtp__card { background: var(--surface); }
+[data-theme="dark"] .qb-dtp__card-head { border-bottom-color: var(--line); }
+[data-theme="dark"] .qb-dtp__card-head .qb-dtp__burger,
+[data-theme="dark"] .qb-dtp__card-head .qb-dtp__card-title { color: var(--ink); }
+
+[data-theme="dark"] .qb-dtp__cal-nav button {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--ink-soft);
+}
+[data-theme="dark"] .qb-dtp__cal-nav button:hover { background: var(--brand-soft); color: var(--ink); }
+[data-theme="dark"] .qb-dtp__cal-label { color: var(--ink); }
+[data-theme="dark"] .qb-dtp__dow { color: var(--ink-soft); }
+[data-theme="dark"] .qb-dtp__day { color: var(--ink); }
+[data-theme="dark"] .qb-dtp__day:hover { background: var(--brand-soft); }
+[data-theme="dark"] .qb-dtp__day.is-out { color: #55647a; }
+[data-theme="dark"] .qb-dtp__day.is-inrange { background: #24406b; }
+[data-theme="dark"] .qb-dtp__day.is-selected { background: #2b7a78; color: #fff; }
+[data-theme="dark"] .qb-dtp__day.is-today { box-shadow: inset 0 0 0 1.5px #5fb3b0; }
+
+[data-theme="dark"] .qb-dtp__time-row select {
+  background: var(--brand-soft);
+  border-color: var(--line);
+  color: var(--ink);
+}
+[data-theme="dark"] .qb-dtp__card-actions .qb-dtp__link { color: var(--ink-soft); }
+[data-theme="dark"] .qb-dtp__card-actions .qb-dtp__primary { background: #2b7a78; }
+[data-theme="dark"] .qb-dtp__card-actions .qb-dtp__primary:hover { background: #348d8a; }
