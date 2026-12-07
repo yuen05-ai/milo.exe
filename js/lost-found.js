@@ -18,7 +18,7 @@
  */
 
 const LF = {
-  KEY: "milo_lost_found_v2",
+  KEY: "milo_lost_found_v3",
 
   CATEGORIES: ["Stationery", "Electronics", "Clothing & Accessories", "Personal Belongings", "Documents", "Sports Equipment", "Others"],
 
@@ -73,7 +73,7 @@ const LF = {
           category: "Electronics", colour: "Black",
           desc: "Came with a slide-on hard cover.",
           chars: "Small scratch on the top-left corner of the cover",
-          photo: "images/borrow-items/calculator.png", date: d(2).date, time: "10:30",
+          photo: "images/lost-found/casio-calculator.jpg", date: d(2).date, time: "10:30",
           location: "Lecture Halls", collection: null, verify: null,
           status: "Potential Match",
         },
@@ -82,7 +82,7 @@ const LF = {
           name: "Casio Scientific Calculator", brand: "Casio", model: "FX-991EX",
           category: "Electronics", colour: "Black",
           desc: "Found on a desk after the afternoon lecture.",
-          chars: null, photo: "images/borrow-items/calculator.png", date: d(1).date, time: "15:45",
+          chars: null, photo: "images/lost-found/casio-calculator.jpg", date: d(1).date, time: "15:45",
           location: "Lecture Halls", collection: "Lecture Hall 3, front desk",
           verify: "Scratch mark on the top-left corner of the slide cover",
           status: "Potential Match",
@@ -93,7 +93,7 @@ const LF = {
           category: "Personal Belongings", colour: "Mint green",
           desc: "24oz bottle with a sticker on it.",
           chars: "Cat sticker near the base",
-          photo: "images/borrow-items/water-bottle.png", date: d(3).date, time: "13:20",
+          photo: "images/lost-found/hydro-flask.jpg", date: d(3).date, time: "13:20",
           location: "Library", collection: null, verify: null,
           status: "Lost",
         },
@@ -102,7 +102,7 @@ const LF = {
           name: "Student ID Card Holder", brand: "", model: "",
           category: "Documents", colour: "Blue",
           desc: "Lanyard included. Handed in at the counter.",
-          chars: null, photo: "images/borrow-items/id-card-holder.png", date: d(1).date, time: "09:05",
+          chars: null, photo: "images/lost-found/student-id-card-holder.jpg", date: d(1).date, time: "09:05",
           location: "Library", collection: "Library front desk",
           verify: "Hairline crack at the holder's bottom-right corner",
           status: "Found",
@@ -112,7 +112,7 @@ const LF = {
           name: "Black Umbrella", brand: "", model: "",
           category: "Personal Belongings", colour: "Black",
           desc: "Compact umbrella left in the cafeteria.",
-          chars: null, photo: "images/borrow-items/umbrella-black.png", date: d(4).date, time: "14:00",
+          chars: null, photo: "images/lost-found/black-umbrella.jpg", date: d(4).date, time: "14:00",
           location: "Cafeteria", collection: "Cafeteria stall 2",
           verify: "Wooden handle with a carved initial",
           status: "Claim Pending",
@@ -122,7 +122,7 @@ const LF = {
           name: "Wireless Earbuds", brand: "Anker", model: "Soundcore",
           category: "Electronics", colour: "White",
           desc: "Left charging case behind in the sports centre.",
-          chars: null, photo: "images/borrow-items/earbuds.png", date: d(5).date, time: "18:10",
+          chars: null, photo: "images/lost-found/wireless-earbuds.jpg", date: d(5).date, time: "18:10",
           location: "Sports Centre", collection: null, verify: null,
           status: "Closed",
         },
@@ -131,7 +131,7 @@ const LF = {
           name: "Anker Wireless Earbuds", brand: "Anker", model: "Soundcore",
           category: "Electronics", colour: "White",
           desc: "Charging case found near the court entrance.",
-          chars: null, photo: "images/borrow-items/earbuds.png", date: d(4).date, time: "19:30",
+          chars: null, photo: "images/lost-found/anker-wireless-earbuds.jpg", date: d(4).date, time: "19:30",
           location: "Sports Centre", collection: "Sports Centre reception",
           verify: "Small blue dot of paint on the bottom of the case",
           status: "Claim Pending",
@@ -825,16 +825,11 @@ const LF = {
       <div class="lf-flip__face lf-flip__front">
         <div class="lf-flip__photo-wrap">${this.photoHtml(item, "lf-itemcard__photo")}</div>
         <div class="lf-itemcard__body">
-          <div class="lf-itemcard__top">
-            <h3 class="lf-itemcard__name" title="${this.escape(item.name)}">${this.escape(item.name)}</h3>
-            ${this.statusBadge(item.status)}
-          </div>
+          ${this.statusBadge(item.status)}
+          <h3 class="lf-itemcard__name">${this.escape(item.name)}</h3>
           <p class="lf-itemcard__meta">${this.escape(item.category)} · ${this.escape(item.location)}</p>
           <p class="lf-itemcard__meta">${this.fmtWhen(item)}</p>
           ${matchScore >= 85 ? `<span class="lf-badge lf-badge--potential-match">🤖 ${t("lf_match_pct").replace("{n}", matchScore)}</span>` : ""}
-          <div class="lf-itemcard__actions">
-            <button type="button" class="btn-primary btn-small" data-detail="${item.id}">${t("lf_view_details")}</button>
-          </div>
           <span class="lf-flip__hint">${t("lf_flip_hint")} ⟳</span>
         </div>
       </div>`;

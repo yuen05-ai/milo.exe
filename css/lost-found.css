@@ -380,6 +380,15 @@ select.lf-input { min-width: 140px; }
   align-items: stretch;
 }
 
+@media (min-width: 1024px) {
+  /* 4-across on desktop like the Smart Borrowing item grid */
+  .lf-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (max-width: 1023px) and (min-width: 641px) {
+  .lf-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
 @media (max-width: 640px) {
   .lf-cards { grid-template-columns: 1fr; }
 }
@@ -429,15 +438,15 @@ select.lf-input { min-width: 140px; }
 
 .lf-flip__front { display: flex; flex-direction: column; height: 100%; }
 
-/* Photo area absorbs all spare height so the button stays pinned at the bottom
-   and there is no empty gap on shorter fronts; the photo fills it without a
-   fixed aspect ratio so portrait photos are not cropped to a thin strip. */
+/* Photo area: fixed 4:3 aspect ratio like Smart Borrowing cards, uniform
+   light-grey background, contain so the full product is always visible. */
 .lf-flip__photo-wrap {
   position: relative;
-  flex: 1 1 auto;
-  min-height: 150px;
+  flex: 0 0 auto;
+  aspect-ratio: 4 / 3;
   width: 100%;
   overflow: hidden;
+  background: #E6E2E3;
 }
 
 .lf-itemcard__photo {
@@ -445,24 +454,25 @@ select.lf-input { min-width: 140px; }
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   object-position: center;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--brand-soft);
+  background: #E6E2E3;
   font-size: 2.4rem;
   text-align: center;
 }
 
-.lf-itemcard__photo--lost { background: #fdf0f0; }
-.lf-itemcard__photo--found { background: var(--brand-soft); }
+.lf-itemcard__photo--lost { background: #E6E2E3; }
+.lf-itemcard__photo--found { background: #E6E2E3; }
 
-.lf-itemcard__body { display: flex; flex-direction: column; gap: 5px; padding: 12px 14px 14px; flex: 0 0 auto; }
+.lf-itemcard__body { display: flex; flex-direction: column; gap: 5px; padding: 12px 14px 14px; flex: 1 1 auto; align-items: flex-start; }
 
 .lf-itemcard__top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 
-.lf-itemcard__name { margin: 0; font-size: 0.98rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Full item name: wraps naturally, no ellipsis truncation */
+.lf-itemcard__name { margin: 0; font-size: 0.98rem; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; text-align: left; }
 
 .lf-itemcard__meta { margin: 0; font-size: 0.82rem; color: var(--ink-soft); }
 
