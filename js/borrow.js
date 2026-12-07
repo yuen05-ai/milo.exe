@@ -574,7 +574,9 @@ const BorrowModule = {
                 aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
             </button>
             <div class="flip-front__info">
-              <h3 class="item-card__name">${item.name}</h3>
+              <h3 class="item-card__name">${item.name}
+                <span class="sb-badge sb-badge--${avail ? "available" : "unavailable"}">${avail ? t("sb_avail_status") : t("sb_on_loan")}</span>
+              </h3>
               <p class="flip-front__hint" data-i18n="sb_flip_hint">${t("sb_flip_hint")}</p>
             </div>
           </div>
@@ -594,7 +596,6 @@ const BorrowModule = {
                 <button type="button" class="btn-borrow" data-borrow="${item.id}" ${avail && !own ? "" : "disabled"}>
                   ${own ? t("sb_card_own") : avail ? t("sb_card_borrow") : t("sb_card_unavailable")}
                 </button>
-                <button type="button" class="flip-back__details" data-details="${item.id}">${t("sb_card_details")}</button>
               </div>
             </div>
           </div>
@@ -637,18 +638,12 @@ const BorrowModule = {
         b.closest(".item-card")?.classList.remove("is-flipped");
       });
     });
-    scope.querySelectorAll("[data-details]").forEach((b) => {
-      b.addEventListener("click", (e) => {
-        e.stopPropagation();
-        this.openDetails(b.dataset.details, false);
-      });
-    });
     scope.querySelectorAll(".item-card").forEach((card) => {
       card.setAttribute("tabindex", "0");
       card.setAttribute("role", "button");
       card.setAttribute("aria-label", "Flip card to view details");
       card.addEventListener("click", (e) => {
-        if (e.target.closest("[data-wish],[data-borrow],[data-details],[data-flip-back]")) return;
+        if (e.target.closest("[data-wish],[data-borrow],[data-flip-back]")) return;
         card.classList.toggle("is-flipped");
       });
       card.addEventListener("keydown", (e) => {
@@ -951,13 +946,8 @@ const BorrowModule = {
       : `<div class="grid-empty" style="grid-column:1/-1;">
            <p class="grid-empty__title">${t("sb_wish_empty_title")}</p>
            <p class="grid-empty__text">${t("sb_wish_empty_text")}</p>
-           <button type="button" class="btn-filter btn-filter--done" id="wishlist-browse">${t("sb_tab_browse")}</button>
          </div>`;
 
-    grid.querySelector("#wishlist-browse")?.addEventListener("click", () => {
-      this.hideViews();
-      document.getElementById("browse")?.scrollIntoView({ behavior: "smooth" });
-    });
     this.wireCardActions(grid);
   },
 
@@ -1534,12 +1524,10 @@ const BorrowModule = {
 
   closeRequestForm() {
     // V2.7.7: the form lives permanently at the top of the combined Post a
-    // Request view, so it is never hidden — Cancel just resets it.
-    this.editingRequestId = null;
-    const title = document.getElementById("request-form-title");
-    if (title) title.textContent = t("sb_post_request");
-    const pub = document.getElementById("req-publish");
-    if (pub) pub.textContent = t("sb_req_publish");
+    // Request view, so it is never hidden — Cancel resets it to a blank new
+    // request (fields, photos, validation errors and edit state).
+    this.resetRequestForm();
+    this.toast(t("toast_req_reset"));
   },
 
   /* V2.7.7: blank the permanent form after publish/cancel. */
@@ -1564,6 +1552,7 @@ const BorrowModule = {
 
     const item = get("req-item");
     const category = get("req-category");
+    const subSel = document.getElementById("req-sub");
     const sub = this.resolvedSubValue("req"); // "__other__" resolves to the typed custom value
     const desc = get("req-desc");
     const neededAt = get("req-needed");
@@ -1573,12 +1562,21 @@ const BorrowModule = {
 
     if (!item) bad = bad || "req-item", this.fieldError("req-item", t("v_item_req"));
     if (!category) bad = bad || "req-category", this.fieldError("req-category", t("v_cat_req"));
-    if (!sub) bad = bad || "req-sub-custom", this.fieldError("req-sub-custom", t("v_sub_custom_req"));
+    // subcategory select itself is required; when "Other" is chosen the typed
+    // custom value is required instead
+    if (!sub) {
+      bad = bad || "req-sub";
+      this.fieldError(subSel?.value === "__other__" ? "req-sub-custom" : "req-sub", t("v_sub_req"));
+    }
     if (!desc) bad = bad || "req-desc", this.fieldError("req-desc", t("v_desc_need"));
     const dtErr = this.validateFutureDateTime(neededAt, "need");
     if (dtErr) bad = bad || "req-needed", this.fieldError("req-needed", dtErr);
     if (!Number.isInteger(durNum) || durNum < 1 || durNum > 365) bad = bad || "req-duration", this.fieldError("req-duration", t("v_dur"));
     if (!location) bad = bad || "req-location", this.fieldError("req-location", t("v_pref_loc_req"));
+    // urgency has a default selection, but keep it visibly required like the
+    // other starred fields
+    const urgency = get("req-urgency");
+    if (!urgency) bad = bad || "req-urgency", this.fieldError("req-urgency", t("v_urgency_req"));
 
     if (bad) {
       const box = document.getElementById("request-form-error");

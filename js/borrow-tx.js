@@ -140,6 +140,9 @@ const BorrowTx = {
 
     // stock: listed qty minus active overlapping reservations (item qty vs 1 for mocks)
     const baseQty = item.own ? (item.qty || 1) : 1;
+    // quantity is a request amount, not stock-bound: allow 1–10; inventory is
+    // revalidated against overlapping reservations at submit time
+    const maxQty = 10;
 
     body.innerHTML = `
       <div class="borrow-form">
@@ -155,7 +158,7 @@ const BorrowTx = {
         <div class="lend-grid">
           <div class="qb-field">
             <label for="bform-qty">${t("bf_qty")}</label>
-            <input type="number" id="bform-qty" min="1" max="${baseQty}" step="1" value="1">
+            <input type="number" id="bform-qty" min="1" max="${maxQty}" step="1" value="1">
             ${baseQty > 1 ? `<p class="lend-field-msg">${baseQty} ${t("bf_qty_avail")}</p>` : ""}
           </div>
           <div class="qb-field">
@@ -267,7 +270,7 @@ const BorrowTx = {
     const urgency = document.getElementById("bform-urgency").value;
     const message = document.getElementById("bform-message").value.trim();
 
-    if (!Number.isInteger(qty) || qty < 1 || qty > baseQty) return fail(`Quantity must be between 1 and ${baseQty}.`);
+    if (!Number.isInteger(qty) || qty < 1 || qty > 10) return fail("Quantity must be between 1 and 10.");
     if (!date || !time) return fail("Please choose a collection date and time.");
     const start = new Date(`${date}T${time}`);
     if (isNaN(start.getTime())) return fail("Invalid collection date/time.");

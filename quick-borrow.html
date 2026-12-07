@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css?v=103">
-  <link rel="stylesheet" href="css/quick-borrow.css?v=281">
+  <link rel="stylesheet" href="css/quick-borrow.css?v=283">
   <link rel="stylesheet" href="css/qb-datetime.css?v=2">
 </head>
 <body>
@@ -459,7 +459,8 @@
             <div class="qb-field">
               <label for="req-urgency">Urgency *</label>
               <select id="req-urgency" required>
-                <option value="Normal" selected>Normal</option>
+                <option value="" selected disabled hidden>Choose an urgency…</option>
+                <option value="Normal">Normal</option>
                 <option value="Urgent">Urgent</option>
                 <option value="Emergency">Emergency</option>
               </select>
@@ -680,9 +681,9 @@
   <script src="js/main.js?v=206"></script>
   <script src="js/profile.js?v=206"></script>
   <script src="js/borrow-data.js?v=106"></script>
-  <script src="js/qb-datetime.js?v=2"></script>
-  <script src="js/borrow.js?v=102"></script>
-  <script src="js/borrow-tx.js?v=102"></script>
+  <script src="js/qb-datetime.js?v=3"></script>
+  <script src="js/borrow.js?v=104"></script>
+  <script src="js/borrow-tx.js?v=103"></script>
   <script src="js/borrow-lifecycle.js?v=102"></script>
   <script src="js/borrow-rewards.js?v=103"></script>
   <script src="js/borrow-ai.js?v=101"></script>
