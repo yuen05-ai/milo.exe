@@ -25,6 +25,7 @@ const BorrowModule = {
   areaFilter: "",
   sortFilter: "newest",
   currentCategory: "stationery",
+  searchImage: null,
 
   // listing form state
   listingPhotos: [],       // array of data URIs (max 4)
@@ -50,6 +51,7 @@ const BorrowModule = {
     this.buildBrandOptions();
     this.buildConditionOptions();
     this.bindSearch();
+    this.bindImageSearch();
     this.bindQuickBorrow();
     this.bindDetailsModal();
     this.bindFilterActions();
@@ -242,42 +244,21 @@ const BorrowModule = {
   /* ================= data-driven option builders ================= */
 
   buildLocationOptions() {
-    // V2.7: detailed locations preserved, grouped under broad campus areas.
-    // The Post a Request form additionally offers "Other — enter your own"
-    // with a free-text input (same pattern as the custom subcategory).
+    // V2.7: detailed locations preserved, grouped under broad campus areas
     const grouped = borrowGroupedLocationOptions("");
-    const reqList = `<option value="">${t("sb_choose_location")}</option>` +
-      borrowLocationList().map((l) => `<option value="${l}">${l}</option>`).join("") +
-      `<option value="__other__">${t("sub_other_custom")}</option>`;
-    ["#qb-location", "#lend-location", "#req-location", "#req-filter-location"]
+    ["#qb-location", "#search-location", "#lend-location", "#req-location", "#req-filter-location"]
       .forEach((sel) => {
         const el = document.querySelector(sel);
         if (!el) return;
         const keep = el.value;
-        if (sel === "#lend-location") {
+        if (sel === "#lend-location" || sel === "#req-location") {
           el.innerHTML = `<option value="">${t("sb_choose_location")}</option>` +
             borrowLocationList().map((l) => `<option value="${l}">${l}</option>`).join("");
-        } else if (sel === "#req-location") {
-          el.innerHTML = reqList;
         } else {
           el.innerHTML = grouped;
         }
         if (keep) el.value = keep;
       });
-    // show/hide the free-text input when "Other" is chosen on the request form
-    const reqLoc = document.getElementById("req-location");
-    const reqLocCustom = document.getElementById("req-location-custom");
-    if (reqLoc && reqLocCustom && !reqLoc.dataset.otherBound) {
-      reqLoc.dataset.otherBound = "1";
-      reqLoc.addEventListener("change", () => {
-        const other = reqLoc.value === "__other__";
-        reqLocCustom.hidden = !other;
-        if (other) reqLocCustom.focus();
-        reqLoc.classList.remove("is-invalid");
-        reqLoc.removeAttribute("aria-invalid");
-        reqLoc.parentElement.querySelector(".lend-field-error")?.remove();
-      });
-    }
   },
 
   buildCategorySelects() {
@@ -593,9 +574,7 @@ const BorrowModule = {
                 aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
             </button>
             <div class="flip-front__info">
-              <h3 class="item-card__name">${item.name}
-                <span class="sb-badge sb-badge--${avail ? "available" : "unavailable"}">${avail ? t("sb_avail_status") : t("sb_on_loan")}</span>
-              </h3>
+              <h3 class="item-card__name">${item.name}</h3>
               <p class="flip-front__hint" data-i18n="sb_flip_hint">${t("sb_flip_hint")}</p>
             </div>
           </div>
@@ -615,6 +594,7 @@ const BorrowModule = {
                 <button type="button" class="btn-borrow" data-borrow="${item.id}" ${avail && !own ? "" : "disabled"}>
                   ${own ? t("sb_card_own") : avail ? t("sb_card_borrow") : t("sb_card_unavailable")}
                 </button>
+                <button type="button" class="flip-back__details" data-details="${item.id}">${t("sb_card_details")}</button>
               </div>
             </div>
           </div>
@@ -626,7 +606,6 @@ const BorrowModule = {
     scope.querySelectorAll("[data-wish]").forEach((btn) => {
       btn.addEventListener("click", (e) => {
         e.stopPropagation();
-        if (!BorrowTx.requireSignIn()) return;
         const on = BorrowWishlist.toggle(btn.dataset.wish);
         btn.classList.toggle("is-on", on);
         btn.setAttribute("aria-pressed", String(on));
@@ -657,12 +636,18 @@ const BorrowModule = {
         b.closest(".item-card")?.classList.remove("is-flipped");
       });
     });
+    scope.querySelectorAll("[data-details]").forEach((b) => {
+      b.addEventListener("click", (e) => {
+        e.stopPropagation();
+        this.openDetails(b.dataset.details, false);
+      });
+    });
     scope.querySelectorAll(".item-card").forEach((card) => {
       card.setAttribute("tabindex", "0");
       card.setAttribute("role", "button");
       card.setAttribute("aria-label", "Flip card to view details");
       card.addEventListener("click", (e) => {
-        if (e.target.closest("[data-wish],[data-borrow],[data-flip-back]")) return;
+        if (e.target.closest("[data-wish],[data-borrow],[data-details],[data-flip-back]")) return;
         card.classList.toggle("is-flipped");
       });
       card.addEventListener("keydown", (e) => {
@@ -787,6 +772,37 @@ const BorrowModule = {
     });
   },
 
+  bindImageSearch() {
+    const fileBtn = document.getElementById("img-search-btn");
+    const fileInput = document.getElementById("img-search-file");
+    const preview = document.getElementById("img-preview");
+    const removeBtn = document.getElementById("img-remove");
+    if (!fileBtn || !fileInput || !preview || !removeBtn) return;
+
+    fileBtn.addEventListener("click", () => fileInput.click());
+
+    fileInput.addEventListener("change", () => {
+      const f = fileInput.files && fileInput.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        this.searchImage = reader.result;
+        preview.innerHTML = `<img src="${this.searchImage}" alt="Uploaded search image preview">
+          <span class="img-preview__mock">Mock image search</span>`;
+        preview.hidden = false;
+        removeBtn.hidden = false;
+        this.toast("Demo only: image recognition is not active yet. Showing keyword results instead.");
+      };
+      reader.readAsDataURL(f);
+    });
+
+    removeBtn.addEventListener("click", () => {
+      this.searchImage = null;
+      fileInput.value = "";
+      preview.hidden = true;
+      removeBtn.hidden = true;
+    });
+  },
 
   /* ================= details modal ================= */
 
@@ -838,7 +854,7 @@ const BorrowModule = {
             <div><dt>${t("sb_dt_status")}</dt><dd>${this.statusLabel(item)}</dd></div>
             <div><dt>${t("sb_dt_condition")}</dt><dd>${item.condition}</dd></div>
             <div><dt>${t("sb_dt_point")}</dt><dd>${item.location}</dd></div>
-            <div><dt>${t("sb_dt_maxdur")}</dt><dd>${item.maxDays}${t("sb_dt_owner_set")}</dd></div>
+            <div><dt>${t("sb_dt_maxdur")}</dt><dd>${BorrowTx.fmtMaxDays(item.maxDays)}${t("sb_dt_owner_set")}</dd></div>
             <div><dt>${t("sb_dt_from")}</dt><dd>${item.availableFrom ? new Date(item.availableFrom).toLocaleString() : t("sb_dt_avail_now")}</dd></div>
             <div><dt>${t("sb_dt_owner")}</dt><dd>${owner.name}${own ? t("sb_dt_you") : ""} <span class="detail__rating">★ ${owner.rating}</span></dd></div>
           </dl>
@@ -849,7 +865,7 @@ const BorrowModule = {
               ? `<button type="button" class="btn-primary btn-borrow-lg" data-manage-edit="${item.id}">${t("sb_act_edit_listing")}</button>
                  <button type="button" class="btn-filter btn-filter--clear" data-manage-delete="${item.id}">${t("sb_act_delete")}</button>`
               : own
-                ? `<span class="detail__phase">${t("sb_dt_sample_note")}</span>`
+                ? `<span class="detail__phase">This is a sample catalogue item shown under your demo account context. Switch demo users to manage listings.</span>`
                 : `<button type="button" class="btn-primary btn-borrow-lg" id="detail-request" ${avail ? "" : "disabled"}>
                      ${avail ? t("sb_act_request_borrow") : t("sb_act_unavailable")}
                    </button>
@@ -938,7 +954,7 @@ const BorrowModule = {
          </div>`;
 
     grid.querySelector("#wishlist-browse")?.addEventListener("click", () => {
-      this.showTab("browse"); // switch to Browse Items; showTab also scrolls/hashes
+      this.hideViews();
       document.getElementById("browse")?.scrollIntoView({ behavior: "smooth" });
     });
     this.wireCardActions(grid);
@@ -977,7 +993,6 @@ const BorrowModule = {
   },
 
   openLendForm(existing) {
-    if (!BorrowTx.requireSignIn()) return;
     this.hideViews();
     this.showView("lend");
     const form = document.getElementById("lend-form");
@@ -1162,7 +1177,6 @@ const BorrowModule = {
   },
 
   submitLendForm() {
-    if (!BorrowTx.requireSignIn()) return;
     this.clearFieldErrors("lend-form");
     const get = (id) => (document.getElementById(id)?.value || "").trim();
     let bad = null;
@@ -1453,7 +1467,6 @@ const BorrowModule = {
   },
 
   openRequestForm(existing) {
-    if (!BorrowTx.requireSignIn()) return;
     // V2.7.8: ensure the Community Requests view is visible (callers may be in
     // browse / quickborrow / smart-search views), without re-rendering the grid
     const reqView = document.getElementById("view-requests");
@@ -1500,16 +1513,7 @@ const BorrowModule = {
       document.getElementById("req-duration").value = dm ? dm[1] : 1;
       document.getElementById("req-duration-unit").value = dm ? (/hour/i.test(dm[2]) ? "hours" : "days") : "days";
       document.getElementById("req-return").value = this.toLocalInput(new Date(existing.returnAt));
-      // saved custom locations (typed via "Other") don't exist in the select
-      // list — prefill as "Other" + free text so they round-trip correctly
-      const locSel = document.getElementById("req-location");
-      const locCustom = document.getElementById("req-location-custom");
-      const known = borrowLocationList().includes(existing.location);
-      locSel.value = known ? existing.location : "__other__";
-      if (locCustom) {
-        locCustom.hidden = known;
-        if (!known) locCustom.value = existing.location;
-      }
+      document.getElementById("req-location").value = existing.location;
       document.getElementById("req-message").value = existing.message || "";
       if (existing.photo) { this.requestPhotos = [existing.photo]; this.renderPhotoSlots("request"); }
     } else {
@@ -1526,10 +1530,12 @@ const BorrowModule = {
 
   closeRequestForm() {
     // V2.7.7: the form lives permanently at the top of the combined Post a
-    // Request view, so it is never hidden — Cancel resets it to a blank new
-    // request (fields, photos, validation errors and edit state).
-    this.resetRequestForm();
-    this.toast(t("toast_req_reset"));
+    // Request view, so it is never hidden — Cancel just resets it.
+    this.editingRequestId = null;
+    const title = document.getElementById("request-form-title");
+    if (title) title.textContent = t("sb_post_request");
+    const pub = document.getElementById("req-publish");
+    if (pub) pub.textContent = t("sb_req_publish");
   },
 
   /* V2.7.7: blank the permanent form after publish/cancel. */
@@ -1537,9 +1543,6 @@ const BorrowModule = {
     this.editingRequestId = null;
     const form = document.getElementById("request-form");
     if (form) form.reset();
-    // hide and clear the custom location input (shown by the "Other" option)
-    const locCustom = document.getElementById("req-location-custom");
-    if (locCustom) { locCustom.value = ""; locCustom.hidden = true; }
     this.requestPhotos = [];
     this.renderPhotoSlots("request");
     this.clearFieldErrors("request-form");
@@ -1550,46 +1553,27 @@ const BorrowModule = {
   },
 
   submitRequestForm() {
-    if (!BorrowTx.requireSignIn()) return;
     this.clearFieldErrors("request-form");
     const get = (id) => (document.getElementById(id)?.value || "").trim();
     let bad = null;
 
     const item = get("req-item");
     const category = get("req-category");
-    const subSel = document.getElementById("req-sub");
     const sub = this.resolvedSubValue("req"); // "__other__" resolves to the typed custom value
     const desc = get("req-desc");
     const neededAt = get("req-needed");
     const durNum = Number(get("req-duration"));
     const durUnit = get("req-duration-unit");
-    // location: the selected option, or the typed custom text when "Other" is chosen
-    const locSel = document.getElementById("req-location");
-    const location = locSel?.value === "__other__"
-      ? get("req-location-custom")
-      : get("req-location");
+    const location = get("req-location");
 
     if (!item) bad = bad || "req-item", this.fieldError("req-item", t("v_item_req"));
     if (!category) bad = bad || "req-category", this.fieldError("req-category", t("v_cat_req"));
-    // subcategory select itself is required; when "Other" is chosen the typed
-    // custom value is required instead
-    if (!sub) {
-      bad = bad || "req-sub";
-      this.fieldError(subSel?.value === "__other__" ? "req-sub-custom" : "req-sub", t("v_sub_req"));
-    }
+    if (!sub) bad = bad || "req-sub-custom", this.fieldError("req-sub-custom", t("v_sub_custom_req"));
     if (!desc) bad = bad || "req-desc", this.fieldError("req-desc", t("v_desc_need"));
     const dtErr = this.validateFutureDateTime(neededAt, "need");
     if (dtErr) bad = bad || "req-needed", this.fieldError("req-needed", dtErr);
     if (!Number.isInteger(durNum) || durNum < 1 || durNum > 365) bad = bad || "req-duration", this.fieldError("req-duration", t("v_dur"));
-    // when "Other" is chosen, the typed custom location is required instead
-    if (!location) {
-      bad = bad || "req-location";
-      this.fieldError(locSel?.value === "__other__" ? "req-location-custom" : "req-location", t("v_pref_loc_req"));
-    }
-    // urgency has a default selection, but keep it visibly required like the
-    // other starred fields
-    const urgency = get("req-urgency");
-    if (!urgency) bad = bad || "req-urgency", this.fieldError("req-urgency", t("v_urgency_req"));
+    if (!location) bad = bad || "req-location", this.fieldError("req-location", t("v_pref_loc_req"));
 
     if (bad) {
       const box = document.getElementById("request-form-error");
@@ -1644,23 +1628,6 @@ const BorrowModule = {
     document.getElementById("req-filter-category")?.addEventListener("change", (e) => { this.reqCategory = e.target.value; apply(); });
     document.getElementById("req-filter-location")?.addEventListener("change", (e) => { this.reqLocation = e.target.value; apply(); });
     document.getElementById("req-filter-mine")?.addEventListener("change", (e) => { this.reqMineOnly = e.target.checked; apply(); });
-    // Clear Filters: reset every request filter to its default, then re-render
-    document.getElementById("req-filter-clear")?.addEventListener("click", () => {
-      const search = document.getElementById("req-search-input");
-      if (search) search.value = "";
-      this.reqKeyword = "";
-      this.reqCategory = "";
-      this.reqLocation = "";
-      this.reqMineOnly = false;
-      const mine = document.getElementById("req-filter-mine");
-      if (mine) mine.checked = false;
-      const cat = document.getElementById("req-filter-category");
-      if (cat) cat.value = "";
-      const loc = document.getElementById("req-filter-location");
-      if (loc) loc.value = "";
-      apply();
-      this.toast(t("toast_filters"));
-    });
   },
 
   renderRequests() {
@@ -1890,6 +1857,33 @@ const BorrowModule = {
         else BorrowTx.renderActivityPanels();
       });
     });
+  },
+
+  /* ================= identity switch hook ================= */
+
+  onUserSwitched() {
+    this.keyword = "";
+    const si = document.getElementById("search-input");
+    if (si) si.value = "";
+    this.selectedSubs.clear();
+    this.selectedCats.clear();
+    this.locationFilter = "";
+    this.availability = "all";
+    this.brandFilter = "";
+    this.conditionFilter = "";
+    const reset = [["filter-location", ""], ["filter-availability", "all"], ["filter-brand", ""], ["filter-condition", ""], ["filter-category-new", ""], ["filter-sub-new", ""], ["filter-area-new", ""], ["filter-sort", "newest"]];
+    reset.forEach(([id, v]) => { const el = document.getElementById(id); if (el) el.value = v; });
+    this.renderSubPanel();
+    this.closeRequestForm();
+    BorrowTx.activeConvId = null;
+    const chat = document.getElementById("chat-panel");
+    if (chat) {
+      chat.classList.remove("is-open");
+      chat.innerHTML = `<div class="chat-empty">
+        <p class="grid-empty__title">Select a conversation</p>
+        <p class="grid-empty__text">Your messages about items and borrowing requests will appear here.</p></div>`;
+    }
+    this.toast(`Now viewing as ${BorrowStore.currentUser().name} (demo switch).`);
   },
 
   /* ================= toast ================= */

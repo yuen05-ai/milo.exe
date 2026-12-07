@@ -198,36 +198,6 @@ const I18N = {
     sb_st_returned: "Returned / Completed",
     sb_st_overdue: "Overdue",
     sb_st_disputed: "Disputed",
-    // Shared-notification message keys (mirrored to ProfileStore, translated
-    // at render time like the Lost & Found structured notifications)
-    sbn_req_borrower: "Your request to borrow {item} from {owner} has been submitted.",
-    sbn_req_owner: "{borrower} wants to borrow your {item}.",
-    sbn_accepted: "{owner} accepted your request for {item}. Arrange collection.",
-    sbn_rejected: "{owner} rejected your request for {item}.",
-    sbn_cancelled: "The borrowing request for {item} was cancelled.",
-    sbn_ready_borrower: "Ready for collection: {item} at {loc}.",
-    sbn_ready_owner: "Ready for collection: {item} — hand it to {borrower}.",
-    sbn_collect_updated: "Collection details changed for {item}. Re-confirm the new arrangement.",
-    sbn_collect_confirmed: "{who} confirmed the collection arrangement for {item}.",
-    sbn_borrowing: "{borrower} now has your {item}. Due back {due}.",
-    sbn_ext_request: "{who} requested an extension for {item}.",
-    sbn_ext_approved: "Extension approved for {item}. New deadline {due}.",
-    sbn_ext_rejected: "Extension rejected for {item}. Original deadline unchanged.",
-    sbn_return_updated: "Return arrangement changed for {item}. Please confirm.",
-    sbn_return_confirmed: "{who} confirmed the return arrangement for {item}.",
-    sbn_return_window: "Return window open for {item}. Please confirm the handover.",
-    sbn_completed_borrower: "Borrowing completed: {item}. Thank you for returning it!",
-    sbn_completed_owner: "Transaction completed: {item} is back with you.",
-    sbn_reminder: "Upcoming return deadline: {item} is due {due}.",
-    sbn_overdue: "{item} is overdue — {borrower} still has it.",
-    sbn_conflict: "Overdue {item} may conflict with another reservation. Please arrange a revised schedule.",
-    sbn_reward: "+10 points for successfully lending {item}! Thank you for lending.",
-    sbn_review: "{who} left you a {score}-star review.",
-    sbn_report: "Issue report saved: {category}. Reference {ref}.",
-    sbn_message: "New message from {who} about {item}.",
-    sbn_offer: "{who} offered “{item}” for your request “{request}”.",
-    sbn_offer_accepted: "{who} accepted your offer of {item}. Confirm collection details.",
-    sbn_offer_declined: "{who} declined your offer.",
     sb_act_details: "Details",
     sb_act_message: "Message",
     sb_act_view_txn: "View Transaction Details",
@@ -262,7 +232,7 @@ const I18N = {
     sb_dt_avail_now: "Now",
     sb_dt_owner_set: " (set by owner)",
     sb_dt_free_note: "Free to borrow · no deposit · owner approval required",
-    sb_dt_sample_note: "This is a sample catalogue item shown for demo purposes. Sample listings cannot be edited or deleted.",
+    sb_dt_sample_note: "This is a sample catalogue item shown under your demo account context. Switch demo users to manage listings.",
     sb_dt_manage_note: "Manage this listing from My Activity. Others see it in Browse and Quick Borrow while it's available.",
     sb_dt_free_phase: "Borrowing is free. The owner must approve before any handover.",
     sb_choose_sub_ph: "Choose a subcategory…",
@@ -294,7 +264,6 @@ const I18N = {
     v_name_req: "Item name is required.",
     v_cat_req: "Choose a main category.",
     v_sub_req: "Choose a subcategory.",
-    v_urgency_req: "Choose an urgency level.",
     v_desc_req: "A short description is required.",
     v_loc_req: "Choose a collection location.",
     v_qty: "Quantity must be a whole number between 1 and 20.",
@@ -320,10 +289,8 @@ const I18N = {
     toast_published: "Listing published! It's now visible in Browse and Quick Borrow.",
     toast_req_updated: "Request updated.",
     toast_req_published: "Request published! It's now visible in Community Requests.",
-    toast_req_reset: "Form cleared.",
     toast_req_cancelled: "Request cancelled.",
     toast_gone: "That listing no longer exists.",
-    toast_signin_required: "Please sign in with your SapePunya account first (Profile page).",
     toast_own_edit: "You can only edit your own listings.",
     toast_type_item: "Type the item you need first, e.g. “calculator”.",
     toast_req_gone: "This request is no longer available.",
@@ -350,9 +317,20 @@ const I18N = {
     tx_choose_loc_time: "Choose a location and time.",
     /* borrow-form modal */
     bf_owner: "Owner: ",
-    bf_free_note_a: "Free to borrow · owner approval required · max ",
+    bf_free_note_a: "Free to borrow · owner approval required · Max borrowing time: ",
     bf_qty: "Quantity",
     bf_qty_avail: "available in this period.",
+    bf_none_avail: "None available in this period (already reserved). Try different dates.",
+    bf_unit_days: "days",
+    bf_unit_hours: "hours",
+    bf_qty_range_a: "Quantity must be between 1 and ",
+    bf_qty_range_b: ".",
+    bf_err_durmax_a: "Duration exceeds the owner's maximum of ",
+    bf_err_durmax_b: ".",
+    bf_err_stock_a: "Only ",
+    bf_err_stock_b: " of ",
+    bf_err_stock_c: " available in that period (accepted reservations exist). Try different dates.",
+    bf_err_none: "No copies of this item are available in the selected period. Try different dates.",
     bf_date: "Preferred collection date *",
     bf_time: "Preferred collection time *",
     bf_dur: "Borrowing duration *",
@@ -529,7 +507,6 @@ const I18N = {
     lf_sort_new: "Sort: Newest reports",
     lf_sort_match: "Sort: AI similarity score",
     lf_filters: "Filters",
-    sb_filters: "Filters",
     lf_filter_all_cat: "All categories",
     lf_filter_all_loc: "All locations",
     lf_filter_all_status: "All statuses",
@@ -863,7 +840,7 @@ const I18N = {
     menu_profile: "Profile",
     menu_reset_demo: "Reset Demo",
     reset_title: "Reset demo?",
-    reset_message: "This resets only Rewards data for this account: points balance and history, vouchers, daily check-ins, spin wheel and scratch card, and invite-friend progress. Your pet, profile, notifications and borrowing data are kept.",
+    reset_message: "This will reset everything for this account: your pet and its care progress, points balance and history, vouchers, check-ins, referrals, notifications, activity, reviews and profile fields — so you can try the whole demo from scratch.",
     reset_cancel: "Cancel",
     reset_confirm: "Reset everything",
     reset_done: "Demo reset — everything is fresh again! 🐾",
@@ -1205,34 +1182,6 @@ const I18N = {
     sb_st_returned: "Dipulangkan / Selesai",
     sb_st_overdue: "Tertunggak",
     sb_st_disputed: "Dipertikaikan",
-    sbn_req_borrower: "Permintaan anda untuk meminjam {item} daripada {owner} telah dihantar.",
-    sbn_req_owner: "{borrower} ingin meminjam {item} anda.",
-    sbn_accepted: "{owner} menerima permintaan anda untuk {item}. Aturkan kutipan.",
-    sbn_rejected: "{owner} menolak permintaan anda untuk {item}.",
-    sbn_cancelled: "Permintaan pinjaman untuk {item} telah dibatalkan.",
-    sbn_ready_borrower: "Sedia untuk kutipan: {item} di {loc}.",
-    sbn_ready_owner: "Sedia untuk kutipan: {item} — serahkan kepada {borrower}.",
-    sbn_collect_updated: "Butiran kutipan untuk {item} telah berubah. Sahkan aturan baharu.",
-    sbn_collect_confirmed: "{who} mengesahkan aturan kutipan untuk {item}.",
-    sbn_borrowing: "{borrower} kini mempunyai {item} anda. Tarikh akhir balik {due}.",
-    sbn_ext_request: "{who} meminta lanjutan tempoh untuk {item}.",
-    sbn_ext_approved: "Lanjutan tempoh diluluskan untuk {item}. Tarikh akhir baharu {due}.",
-    sbn_ext_rejected: "Lanjutan tempoh ditolak untuk {item}. Tarikh akhir asal tidak berubah.",
-    sbn_return_updated: "Aturan pemulangan untuk {item} telah berubah. Sila sahkan.",
-    sbn_return_confirmed: "{who} mengesahkan aturan pemulangan untuk {item}.",
-    sbn_return_window: "Tetingkap pemulangan dibuka untuk {item}. Sila sahkan serahan.",
-    sbn_completed_borrower: "Pinjaman selesai: {item}. Terima kasih kerana memulangkannya!",
-    sbn_completed_owner: "Transaksi selesai: {item} kembali kepada anda.",
-    sbn_reminder: "Tarikh akhir pemulangan: {item} perlu dipulangkan {due}.",
-    sbn_overdue: "{item} telah tertunggak — {borrower} masih memegangnya.",
-    sbn_conflict: "{item} yang tertunggak mungkin bertembung dengan tempahan lain. Sila atur jadual baharu.",
-    sbn_reward: "+10 mata kerana berjaya meminjamkan {item}! Terima kasih kerana berkongsi.",
-    sbn_review: "{who} memberikan ulasan {score}-bintang kepada anda.",
-    sbn_report: "Laporan isu disimpan: {category}. Rujukan {ref}.",
-    sbn_message: "Mesej baharu daripada {who} tentang {item}.",
-    sbn_offer: "{who} menawarkan “{item}” untuk permintaan anda “{request}”.",
-    sbn_offer_accepted: "{who} menerima tawaran anda untuk {item}. Sahkan butiran kutipan.",
-    sbn_offer_declined: "{who} menolak tawaran anda.",
     sb_act_details: "Butiran",
     sb_act_message: "Mesej",
     sb_act_view_txn: "Lihat Butiran Transaksi",
@@ -1267,7 +1216,7 @@ const I18N = {
     sb_dt_avail_now: "Sekarang",
     sb_dt_owner_set: " (ditetapkan oleh pemilik)",
     sb_dt_free_note: "Percuma dipinjam · tanpa deposit · kelulusan pemilik diperlukan",
-    sb_dt_sample_note: "Ini item katalog contoh yang dipaparkan untuk demo sahaja. Senarai contoh tidak boleh diedit atau dipadam.",
+    sb_dt_sample_note: "Ini item katalog contoh yang dipaparkan dalam konteks akaun demo anda. Tukar pengguna demo untuk mengurus senarai.",
     sb_dt_manage_note: "Urus senarai ini dari Aktiviti Saya. Orang lain melihatnya di Lihat Item dan Pinjam Pantas semasa ia tersedia.",
     sb_dt_free_phase: "Peminjaman percuma. Pemilik mesti meluluskan sebelum sebarang serahan.",
     sb_choose_sub_ph: "Pilih subkategori…",
@@ -1299,7 +1248,6 @@ const I18N = {
     v_name_req: "Nama item diperlukan.",
     v_cat_req: "Pilih kategori utama.",
     v_sub_req: "Pilih subkategori.",
-    v_urgency_req: "Pilih tahap ketersegeran.",
     v_desc_req: "Penerangan ringkas diperlukan.",
     v_loc_req: "Pilih lokasi kutipan.",
     v_qty: "Kuantiti mesti nombor bulat antara 1 dan 20.",
@@ -1325,10 +1273,8 @@ const I18N = {
     toast_published: "Senarai diterbitkan! Kini terlihat di Lihat Item dan Pinjam Pantas.",
     toast_req_updated: "Permintaan dikemas kini.",
     toast_req_published: "Permintaan diterbitkan! Kini terlihat di Permintaan Komuniti.",
-    toast_req_reset: "Borang dikosongkan.",
     toast_req_cancelled: "Permintaan dibatalkan.",
     toast_gone: "Senarai itu tidak lagi wujud.",
-    toast_signin_required: "Sila log masuk dengan akaun SapePunya anda dahulu (laman Profil).",
     toast_own_edit: "Anda hanya boleh menyunting senarai anda sendiri.",
     toast_type_item: "Taip item yang anda perlukan dahulu, cth. “kalkulator”.",
     toast_req_gone: "Permintaan ini tidak lagi tersedia.",
@@ -1355,9 +1301,20 @@ const I18N = {
     tx_choose_loc_time: "Pilih lokasi dan masa.",
     /* borrow-form modal */
     bf_owner: "Pemilik: ",
-    bf_free_note_a: "Percuma dipinjam · kelulusan pemilik diperlukan · maksimum ",
+    bf_free_note_a: "Percuma dipinjam · kelulusan pemilik diperlukan · Masa pinjaman maksimum: ",
     bf_qty: "Kuantiti",
     bf_qty_avail: "tersedia dalam tempoh ini.",
+    bf_none_avail: "Tiada tersedia dalam tempoh ini (telah ditempah). Cuba tarikh lain.",
+    bf_unit_days: "hari",
+    bf_unit_hours: "jam",
+    bf_qty_range_a: "Kuantiti mesti antara 1 dan ",
+    bf_qty_range_b: ".",
+    bf_err_durmax_a: "Tempoh melebihi maksimum pemilik sebanyak ",
+    bf_err_durmax_b: ".",
+    bf_err_stock_a: "Hanya ",
+    bf_err_stock_b: " daripada ",
+    bf_err_stock_c: " tersedia dalam tempoh itu (tempahan diluluskan wujud). Cuba tarikh lain.",
+    bf_err_none: "Tiada salinan item ini tersedia dalam tempoh yang dipilih. Cuba tarikh lain.",
     bf_date: "Tarikh kutipan pilihan *",
     bf_time: "Masa kutipan pilihan *",
     bf_dur: "Tempoh pinjaman *",
@@ -1531,7 +1488,6 @@ const I18N = {
     lf_clear_all: "Kosongkan semua",
     lf_sort_new: "Susun: Laporan terbaharu",
     lf_sort_match: "Susun: Skor kesamaan AI",
-    sb_filters: "Penapis",
     lf_filters: "Penapis",
     lf_filter_all_cat: "Semua kategori",
     lf_filter_all_loc: "Semua lokasi",
@@ -1864,7 +1820,7 @@ const I18N = {
     menu_profile: "Profil",
     menu_reset_demo: "Set Semula Demo",
     reset_title: "Set semula demo?",
-    reset_message: "Ini akan menetapkan semula data Ganjaran sahaja untuk akaun ini: baki mata dan sejarah, baucar, daftar harian, roda putar dan kad gores, serta kemajuan rujukan rakan. Haiwan peliharaan, profil, pemberitahuan dan data pinjaman anda dikekalkan.",
+    reset_message: "Ini akan menetapkan semula semua perkara untuk akaun ini: haiwan anda dan kemajuan penjagaannya, baki mata dan sejarah, baucar, daftar harian, rujukan, pemberitahuan, aktiviti, ulasan dan medan profil — supaya anda boleh cuba seluruh demo dari permulaan.",
     reset_cancel: "Batal",
     reset_confirm: "Set semula semua",
     reset_done: "Demo telah diset semula — semuanya baharu semula! 🐾",
@@ -2250,7 +2206,7 @@ const I18N = {
     menu_profile: "个人资料",
     menu_reset_demo: "重置演示",
     reset_title: "重置演示？",
-    reset_message: "这将仅重置此账户的奖励相关数据：积分余额与历史、优惠券、每日签到、转盘与刮刮卡，以及邀请好友进度。宠物、个人资料、通知和借用数据会保留。",
+    reset_message: "这将重置此账户的所有内容：宠物与照顾进度、积分余额与历史、优惠券、每日签到、推荐、通知、活动、评价和资料字段 — 让你从头体验整个演示。",
     reset_cancel: "取消",
     reset_confirm: "重置全部",
     reset_done: "演示已重置 — 一切恢复初始！🐾",
@@ -2711,7 +2667,6 @@ function buildHeader() {
             <div class="account-menu__dropdown" hidden>
               <a class="account-menu__item" href="profile.html" data-i18n="menu_profile">${t("menu_profile")}</a>
               <button class="account-menu__item account-menu__item--danger" id="reset-demo-btn" data-i18n="menu_reset_demo">${t("menu_reset_demo")}</button>
-              <button class="account-menu__item account-menu__item--danger" id="menu-logout-btn" data-i18n="acct_logout">${t("acct_logout")}</button>
             </div>
           </div>
         </div>
@@ -2759,13 +2714,6 @@ function buildHeader() {
       closeMenu();
       openResetDemoModal();
     });
-    menuDrop.querySelector("#menu-logout-btn")?.addEventListener("click", () => {
-      closeMenu();
-      localStorage.removeItem("sape_punya_session"); // same key Account.logout() clears
-      showToast(typeof t === "function" ? t("acct_logout") : "Logged out.");
-      // Go to the sign-in page (profile.html renders the auth card when signed out)
-      window.location.href = "profile.html";
-    });
   }
 
   applyLanguage();
@@ -2774,13 +2722,6 @@ function buildHeader() {
   renderNotifBadge();
   document.addEventListener("rewards:changed", renderPoints);
   document.addEventListener("profile:changed", renderNotifBadge);
-
-  // Notification bell: on profile.html itself the link only re-sets the same
-  // hash (no hashchange event), so switch to the Notifications tab directly.
-  host.querySelector(".notif-bell")?.addEventListener("click", () => {
-    if (!document.getElementById("profile-main")) return; // other pages: normal navigation
-    if (typeof showProfileTab === "function") showProfileTab("notifications");
-  });
 }
 
 // Unread notification count in the header. profile.js provides the exact
@@ -2822,11 +2763,10 @@ function renderPoints() {
 }
 
 /* ---------- Reset Demo (account menu) ----------
- * Resets ONLY Rewards-related demo data for the signed-in account:
- * points ledger (incl. vouchers, check-ins/streaks, invite-friend rewards),
- * daily game limits (spin wheel / scratch card) and referral claims.
- * My Pet, profile, notifications, activity, reviews, Lost & Found,
- * Smart Borrowing data and the login session are left untouched. */
+ * Full demo reset for the signed-in account: removes the pet and care
+ * progress AND all demo data (points ledger, vouchers, check-in history,
+ * referrals, notifications, activity, reviews, profile fields, daily games)
+ * so every feature can be tried from scratch. Other accounts are untouched. */
 function openResetDemoModal() {
   let modal = document.getElementById("reset-demo-modal");
   if (!modal) {
@@ -2856,22 +2796,30 @@ function openResetDemoModal() {
   modal.hidden = false;
   modal.querySelector("#reset-demo-confirm").onclick = () => {
     modal.hidden = true;
-    // Resolve the account directly from the session store: profile.js (which
-    // defines Account) is not loaded on every page, e.g. rewards.html where
-    // the daily games live — so Account.current() would be undefined there.
-    let email = "guest"; // signed-out users play daily games as "guest"
-    try {
-      const raw = localStorage.getItem("sape_punya_session");
-      if (raw) {
-        const sess = JSON.parse(raw);
-        if (sess && sess.email) email = sess.email;
-      }
-    } catch (e) { /* no/corrupt session → guest */ }
+    const me = (typeof Account !== "undefined" && Account.current()) || null;
+    if (!me) { showToast("Sign in first."); return; }
+    const email = me.email;
 
-    // 1. Points ledger: points, vouchers, check-ins/streaks, spend history
+    // 1. Pet + care progress
+    if (typeof PetStore !== "undefined" && PetStore.reset) PetStore.reset(petAccountId(me));
+
+    // 2. Points ledger: vouchers, check-ins, streaks, referrals, history
     localStorage.removeItem(Store.KEY);
 
-    // 2. Daily games (spin wheel / scratch card limits) keyed per account
+    // 3. Per-account profile demo stores
+    ["sape_punya_notifications", "sape_punya_activity", "sape_punya_reviews",
+     "sape_punya_profile"].forEach((key) => {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return;
+        const all = JSON.parse(raw);
+        // stores are keyed by email (or wrapped objects keyed by email)
+        delete all[email];
+        localStorage.setItem(key, JSON.stringify(all));
+      } catch (e) { /* ignore malformed */ }
+    });
+
+    // 4. Daily games (spin/scratch limits) keyed per account
     try {
       const raw = localStorage.getItem(DAILY_GAMES_KEY);
       if (raw) {
@@ -2880,29 +2828,20 @@ function openResetDemoModal() {
       }
     } catch (e) { /* ignore */ }
 
-    // 3. Referrals store: drop this account's invite-friend records
+    // 5. Referrals store: drop this account's referral records
     try {
       if (typeof saveReferrals === "function" && typeof referralsAll === "function") {
         const d = referralsAll();
         delete d.claimedBy[email];
-        delete d.claimedFor[email];
         saveReferrals(d);
       }
     } catch (e) { /* ignore */ }
 
-    // Pet, profile, notifications, activity, reviews, Lost & Found,
-    // Smart Borrowing stores and the login session are intentionally NOT reset.
-
     showToast(t("reset_done"));
+    document.dispatchEvent(new CustomEvent("pet:reset"));
     document.dispatchEvent(new CustomEvent("rewards:changed"));
     document.dispatchEvent(new CustomEvent("profile:changed"));
     if (typeof renderAll === "function") renderAll();
-    // Rewards page: the spin/scratch bento cards read dailyGamesFor() inside
-    // renderDailyLogin, so re-render the active view to clear "Come back tomorrow".
-    if (document.getElementById("rewards-tabs") && typeof showView === "function") {
-      const active = document.querySelector(".rewards-tab.is-active")?.dataset.view;
-      showView(active || "checkin");
-    }
   };
 }
 
@@ -4133,13 +4072,6 @@ function openScratchCard() {
 
   overlay.hidden = false;
   initScratchCanvas();
-  // Already claimed today: the silver layer is gone, so tell the user why
-  // they can't scratch instead of showing the default instruction.
-  document.querySelector(".scratch-modal__hint").textContent = scratchRevealed
-    ? "You've already scratched today. Come back tomorrow for a new card!"
-    : "Rub the silver layer with your mouse or finger to reveal the reward.";
-  const canvasEl = document.getElementById("scratch-canvas");
-  if (canvasEl) canvasEl.style.pointerEvents = scratchRevealed ? "none" : "";
   if (scratchRevealed) {
     // show the fully revealed card for an already-claimed day
     if (scratchCtx) scratchCtx.clearRect(0, 0, 280, 160);
@@ -4343,8 +4275,7 @@ document.addEventListener("DOMContentLoaded", () => {
       revealScratch();
     });
     document.getElementById("scratch-close")?.addEventListener("click", closeScratchCard);
-    // "Reveal reward" button removed from the modal — rubbing the silver
-    // layer reveals the prize (auto-reveals at ~50% scratched).
+    document.getElementById("scratch-reveal")?.addEventListener("click", revealScratch);
 
     // Invite Friends popup
     document.getElementById("invite-open-btn")?.addEventListener("click", openInviteModal);

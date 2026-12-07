@@ -85,6 +85,59 @@ const BorrowTx = {
 
   me() { return BorrowStore.currentUser(); },
 
+  /* ================= Demo User Switcher ================= */
+
+  buildUserSwitcher() {
+    const wrap = document.getElementById("user-switcher");
+    if (!wrap) return;
+    const me = this.me();
+    const others = BORROW_USERS.filter((u) => u.id !== me.id);
+    // re-render safe: rebuild the whole widget each call (button + menu)
+    wrap.innerHTML = `
+      <button type="button" class="uswitch__btn" id="uswitch-btn"
+        aria-haspopup="menu" aria-expanded="false" title="Demo user switcher (simulated — not real authentication)">
+        <span class="uswitch__avatar">${me.name.charAt(0)}</span>
+        <span class="uswitch__meta">
+          <span class="uswitch__name">${me.name}</span>
+          <span class="uswitch__hint">Demo user ▾</span>
+        </span>
+      </button>
+      <div class="uswitch__menu" id="uswitch-menu" role="menu" hidden>
+        <p class="uswitch__note">Demo mode: switching simulates another student's view on this device.
+        Not real authentication.</p>
+        ${others.map((u) => `
+          <button type="button" role="menuitem" class="uswitch__item" data-uid="${u.id}">
+            <span class="uswitch__avatar uswitch__avatar--sm">${u.name.charAt(0)}</span>
+            <span><strong>${u.name}</strong> <span class="uswitch__meta-id">${u.displayId} · ★ ${u.rating}</span></span>
+          </button>`).join("")}
+      </div>`;
+
+    const btn = document.getElementById("uswitch-btn");
+    const menu = document.getElementById("uswitch-menu");
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const open = !menu.hidden;
+      menu.hidden = open;
+      btn.setAttribute("aria-expanded", String(!open));
+    });
+    document.addEventListener("click", (e) => {
+      if (!menu.hidden && !menu.contains(e.target) && e.target !== btn) {
+        menu.hidden = true;
+        btn.setAttribute("aria-expanded", "false");
+      }
+    });
+    menu.querySelectorAll("[data-uid]").forEach((b) => {
+      b.addEventListener("click", () => {
+        BorrowStore.switchUser(b.dataset.uid);
+        BorrowModule.onUserSwitched();
+        this.rerenderAll();
+        this.buildUserSwitcher(); // refresh the label to the new identity
+        menu.hidden = true;
+        btn.setAttribute("aria-expanded", "false");
+      });
+    });
+  },
+
   /* ================= Notifications ================= */
 
   /* open a ref string like "txn:xxx" / "conv:xxx" / "offer:xxx" */
@@ -109,19 +162,9 @@ const BorrowTx = {
 
   /* ================= Borrowing request form ================= */
 
-  /* Account-dependent mutations require a signed-in main account. Returns
-   * true when allowed; otherwise shows a sign-in prompt and returns false.
-   * Unauthenticated browsing stays available. */
-  requireSignIn() {
-    if (BorrowStore.sessionUser()) return true;
-    BorrowModule.toast(t("toast_signin_required"));
-    return false;
-  },
-
   openBorrowForm(itemId, preset) {
     const item = BorrowStore.findItem(itemId);
     if (!item) { BorrowModule.toast(t("toast_gone")); return; }
-    if (!this.requireSignIn()) return;
     const me = this.me();
     const owner = BorrowStore.ownerOfItem(item);
 
@@ -140,9 +183,6 @@ const BorrowTx = {
 
     // stock: listed qty minus active overlapping reservations (item qty vs 1 for mocks)
     const baseQty = item.own ? (item.qty || 1) : 1;
-    // quantity is a request amount, not stock-bound: allow 1–10; inventory is
-    // revalidated against overlapping reservations at submit time
-    const maxQty = 10;
 
     body.innerHTML = `
       <div class="borrow-form">
@@ -152,14 +192,14 @@ const BorrowTx = {
             <strong>${item.name}</strong>
             <p>${[item.brand, item.model].filter(Boolean).join(" · ") || item.sub}</p>
             <p class="borrow-form__owner">${t("bf_owner")}${owner.name} · ★ ${owner.rating}</p>
-            <p class="borrow-form__free">${t("bf_free_note_a")}${item.maxDays}${t("sb_dt_owner_set")}</p>
+            <p class="borrow-form__free">${t("bf_free_note_a")}${BorrowTx.fmtMaxDays(item.maxDays)}${t("sb_dt_owner_set")}</p>
           </div>
         </div>
         <div class="lend-grid">
           <div class="qb-field">
             <label for="bform-qty">${t("bf_qty")}</label>
-            <input type="number" id="bform-qty" min="1" max="${maxQty}" step="1" value="1">
-            ${baseQty > 1 ? `<p class="lend-field-msg">${baseQty} ${t("bf_qty_avail")}</p>` : ""}
+            <input type="number" id="bform-qty" min="1" max="1" step="1" value="1">
+            <p class="lend-field-msg" id="bform-avail" data-avail="1"></p>
           </div>
           <div class="qb-field">
             <label for="bform-date">${t("bf_date")}</label>
@@ -178,7 +218,7 @@ const BorrowTx = {
                 <option value="days" selected>${t("sb_unit_days")}</option>
               </select>
             </div>
-            <p class="lend-field-msg" id="bform-maxhint">${t("bf_max_a")}${item.maxDays}${t("bf_max_b")}</p>
+            <p class="lend-field-msg" id="bform-maxhint"></p>
           </div>
           <div class="qb-field">
             <label for="bform-return">${t("bf_return")}</label>
@@ -218,14 +258,11 @@ const BorrowTx = {
     const unitEl = document.getElementById("bform-unit");
     const retEl = document.getElementById("bform-return");
     const errEl = document.getElementById("bform-error");
+    const qtyEl = document.getElementById("bform-qty");
+    const availEl = document.getElementById("bform-avail");
+    const sendBtn = document.getElementById("bform-send");
 
-    const parseMaxDays = () => {
-      const m = String(item.maxDays).match(/^(\d+)\s*(hours?|days?)$/i);
-      if (!m) return { n: 3, unit: "days" };
-      return { n: Number(m[1]), unit: /hour/i.test(m[2]) ? "hours" : "days" };
-    };
-    const max = parseMaxDays();
-    document.getElementById("bform-maxhint").textContent = `${BorrowTx.i18n("bf_max_a")}${max.n} ${max.unit}${BorrowTx.i18n("bf_max_b")}`;
+    document.getElementById("bform-maxhint").textContent = `${BorrowTx.i18n("bf_max_a")}${BorrowTx.fmtMaxDays(item.maxDays)}${BorrowTx.i18n("bf_max_b")}`;
 
     const updateReturn = () => {
       const d = dateEl.value, t = timeEl.value;
@@ -235,8 +272,45 @@ const BorrowTx = {
       const ms = unitEl.value === "hours" ? n * 3600e3 : n * 86400e3;
       retEl.value = isNaN(start.getTime()) ? "" : new Date(start.getTime() + ms).toLocaleString();
     };
-    [dateEl, timeEl, durEl, unitEl].forEach((el) => el.addEventListener("change", updateReturn));
+
+    /* Available stock for the currently selected date/time/duration window.
+     * baseQty (listed copies) minus quantities reserved in that window. */
+    const updateAvail = () => {
+      const d = dateEl.value, tm = timeEl.value;
+      const n = Number(durEl.value) || 0;
+      let avail = baseQty;
+      if (d && tm && n >= 1) {
+        const start = new Date(`${d}T${tm}`);
+        if (!isNaN(start.getTime())) {
+          const ms = unitEl.value === "hours" ? n * 3600e3 : n * 86400e3;
+          const end = new Date(start.getTime() + ms);
+          avail = Math.max(0, baseQty - BorrowStore.reservedQtyInWindow(item.id, start.toISOString(), end.toISOString()));
+        }
+      }
+      qtyEl.max = String(avail);
+      availEl.dataset.avail = String(avail);
+      availEl.textContent = `${avail} ${BorrowTx.i18n("bf_qty_avail")}`;
+      if (avail === 0) {
+        availEl.classList.add("lend-field-error");
+        availEl.textContent = BorrowTx.i18n("bf_none_avail");
+      } else {
+        availEl.classList.remove("lend-field-error");
+      }
+      // keep the typed quantity within what is actually available
+      const cur = Number(qtyEl.value);
+      if (Number.isInteger(cur) && cur > avail) qtyEl.value = String(avail);
+      // block submit when nothing is available in the chosen period
+      sendBtn.disabled = avail === 0;
+      sendBtn.title = avail === 0 ? BorrowTx.i18n("bf_none_avail") : "";
+      return avail;
+    };
+
+    [dateEl, timeEl, durEl, unitEl].forEach((el) => {
+      el.addEventListener("change", updateReturn);
+      el.addEventListener("change", updateAvail);
+    });
     updateReturn();
+    updateAvail();
 
     body.querySelector("#bform-cancel").addEventListener("click", () => { modal.hidden = true; });
     modal.addEventListener("click", (e) => { if (e.target === modal) modal.hidden = true; });
@@ -245,6 +319,20 @@ const BorrowTx = {
     });
     document.getElementById("bform-duration")?.focus();
   },
+
+    /* Parse an owner-set duration limit given as a number (treated as days)
+     * or as a string like "3 days" / "12 hours". */
+    parseMaxDays(v) {
+      const m = String(v).match(/^(\d+)\s*(hours?|days?)$/i);
+      if (!m) return { n: Number(v) || 3, unit: "days" };
+      return { n: Number(m[1]), unit: /hour/i.test(m[2]) ? "hours" : "days" };
+    },
+
+    /* "3 days" / "12 hours" (translated units) for user-visible labels. */
+    fmtMaxDays(v) {
+      const m = this.parseMaxDays(v);
+      return `${m.n} ${this.i18n(m.unit === "hours" ? "bf_unit_hours" : "bf_unit_days")}`;
+    },
 
   todayISO() {
     const d = new Date();
@@ -270,19 +358,22 @@ const BorrowTx = {
     const urgency = document.getElementById("bform-urgency").value;
     const message = document.getElementById("bform-message").value.trim();
 
-    if (!Number.isInteger(qty) || qty < 1 || qty > 10) return fail("Quantity must be between 1 and 10.");
+    if (!Number.isInteger(qty) || qty < 1) {
+      return fail(`${t("bf_qty_range_a")}${baseQty}${t("bf_qty_range_b")}`);
+    }
     if (!date || !time) return fail("Please choose a collection date and time.");
     const start = new Date(`${date}T${time}`);
     if (isNaN(start.getTime())) return fail("Invalid collection date/time.");
     if (start.getTime() < Date.now() - 60e3) return fail("Collection time cannot be in the past.");
     if (!Number.isInteger(dur) || dur < 1) return fail("Duration must be at least 1.");
 
-    const maxM = String(item.maxDays).match(/^(\d+)\s*(hours?|days?)$/i);
-    if (maxM) {
-      const maxN = Number(maxM[1]);
-      const maxHours = /hour/i.test(maxM[2]) ? maxN : maxN * 24;
+    const maxM = BorrowTx.parseMaxDays(item.maxDays);
+    {
+      const maxHours = maxM.unit === "hours" ? maxM.n : maxM.n * 24;
       const reqHours = unit === "hours" ? dur : dur * 24;
-      if (reqHours > maxHours) return fail(`Duration exceeds the owner's maximum of ${maxN} ${maxM[2]}.`);
+      if (reqHours > maxHours) {
+        return fail(`${t("bf_err_durmax_a")}${BorrowTx.fmtMaxDays(item.maxDays)}${t("bf_err_durmax_b")}`);
+      }
     }
 
     const ms = unit === "hours" ? dur * 3600e3 : dur * 86400e3;
@@ -298,10 +389,15 @@ const BorrowTx = {
       return fail("You already have an active request for this item in an overlapping period.");
     }
 
-    // stock check vs overlapping reservations
+    // stock check vs overlapping reservations (fresh re-check at submit time)
     const reserved = BorrowStore.reservedQtyInWindow(item.id, start.toISOString(), end.toISOString());
+    const availNow = Math.max(0, baseQty - reserved);
+    if (!Number.isInteger(qty) || qty > availNow) {
+      return fail(`${t("bf_qty_range_a")}${availNow}${t("bf_qty_range_b")}`);
+    }
+    if (availNow === 0) return fail(t("bf_err_none"));
     if (reserved + qty > baseQty) {
-      return fail(`Only ${baseQty - reserved} of ${baseQty} available in that period (accepted reservations exist). Try different dates.`);
+      return fail(`${t("bf_err_stock_a")}${availNow}${t("bf_err_stock_b")}${baseQty}${t("bf_err_stock_c")}`);
     }
 
     const modal = document.getElementById("borrow-form-modal");
@@ -329,10 +425,8 @@ const BorrowTx = {
     // link conversation to txn + system message
     BorrowStore.updateConversationMeta(conv.id, { txnId: txn.id });
     BorrowStore.addMessage(conv.id, null, `Borrowing request submitted: ${qty}× ${item.name}, collection ${start.toLocaleString()} at ${location}, return ${end.toLocaleString()}. Status: Pending.`);
-    // Two distinct notifications with two distinct recipients: the actual
-    // item owner and the submitting borrower.
-    BorrowStore.notify(owner.id, "request", "sbn_req_owner", { borrower: me.name, item: item.name }, "txn:" + txn.id);
-    BorrowStore.notify(me.id, "request", "sbn_req_borrower", { item: item.name, owner: owner.name }, "txn:" + txn.id);
+    BorrowStore.notify(owner.id, "request", `${me.name} requested to borrow ${item.name}.`, "txn:" + txn.id);
+    if (conv.participants.includes(me.id)) BorrowStore.notify(me.id, "request", `Request sent to ${owner.name} for ${item.name}.`, "txn:" + txn.id);
 
     modal.hidden = true;
     BorrowModule.toast(`${t("tx_req_sent_a")}${owner.name}${t("tx_req_sent_b")}`);
@@ -376,7 +470,7 @@ const BorrowTx = {
     });
     const conv = BorrowStore.getOrCreateConversation(txn.itemId, txn.borrowerId, txn.ownerId, txn.id, null);
     BorrowStore.addMessage(conv.id, null, "Request accepted. Please confirm your collection arrangements below.");
-    BorrowStore.notify(txn.borrowerId, "accept", "sbn_accepted", { owner: this.me().name, item: item.name }, "txn:" + txn.id);
+    BorrowStore.notify(txn.borrowerId, "accept", `Your request for ${item.name} was accepted. Confirm collection details.`, "txn:" + txn.id);
     BorrowModule.toast(t("tx_accepted_res"));
     this.rerenderAll();
     return true;
@@ -389,7 +483,7 @@ const BorrowTx = {
     BorrowStore.updateTxn(txn.id, { status: this.STATUS.REJECTED });
     const conv = BorrowStore.getOrCreateConversation(txn.itemId, txn.borrowerId, txn.ownerId, txn.id, null);
     BorrowStore.addMessage(conv.id, null, "Request rejected by the owner.");
-    BorrowStore.notify(txn.borrowerId, "reject", "sbn_rejected", { owner: this.me().name, item: BorrowStore.findItem(txn.itemId)?.name || "an item" }, "txn:" + txn.id);
+    BorrowStore.notify(txn.borrowerId, "reject", `Your request for ${BorrowStore.findItem(txn.itemId)?.name || "an item"} was rejected.`, "txn:" + txn.id);
     BorrowModule.toast("Request rejected.");
     this.rerenderAll();
     return true;
@@ -404,7 +498,7 @@ const BorrowTx = {
     const conv = BorrowStore.getOrCreateConversation(txn.itemId, txn.borrowerId, txn.ownerId, txn.id, null);
     BorrowStore.addMessage(conv.id, null, "Request cancelled. Any reservation for this period was released.");
     const other = txn.borrowerId === this.me().id ? txn.ownerId : txn.borrowerId;
-    BorrowStore.notify(other, "cancel", "sbn_cancelled", { item: BorrowStore.findItem(txn.itemId)?.name || "an item" }, "txn:" + txn.id);
+    BorrowStore.notify(other, "cancel", `The borrowing request for ${BorrowStore.findItem(txn.itemId)?.name || "an item"} was cancelled.`, "txn:" + txn.id);
     BorrowModule.toast("Request cancelled.");
     this.rerenderAll();
     return true;
@@ -430,12 +524,12 @@ const BorrowTx = {
     if (BorrowStore.findTxn(txn.id).ownerConfirmedCollection && BorrowStore.findTxn(txn.id).borrowerConfirmedCollection) {
       BorrowStore.updateTxn(txn.id, { status: this.STATUS.READY });
       BorrowStore.addMessage(conv.id, null, "Both parties confirmed — this item is Ready for Collection. Handover confirmation comes in the next phase.");
-      BorrowStore.notify(txn.borrowerId, "ready", "sbn_ready_borrower", { item: BorrowStore.findItem(txn.itemId)?.name || "", loc: txn.collectionLocation }, "txn:" + txn.id);
-      BorrowStore.notify(txn.ownerId, "ready", "sbn_ready_owner", { item: BorrowStore.findItem(txn.itemId)?.name || "", borrower: BorrowStore.userById(txn.borrowerId)?.name || "the borrower" }, "txn:" + txn.id);
+      BorrowStore.notify(txn.borrowerId, "ready", `Ready for Collection: ${BorrowStore.findItem(txn.itemId)?.name || ""} at ${txn.collectionLocation}.`, "txn:" + txn.id);
+      BorrowStore.notify(txn.ownerId, "ready", `Ready for Collection: ${BorrowStore.findItem(txn.itemId)?.name || ""} — hand it to ${BorrowStore.userById(txn.borrowerId)?.name || "the borrower"}.`, "txn:" + txn.id);
       BorrowModule.toast(t("tx_both_ready"));
     } else {
       BorrowStore.notify(me.id === txn.ownerId ? txn.borrowerId : txn.ownerId, "collect",
-        "sbn_collect_confirmed", { who: me.name, item: BorrowStore.findItem(txn.itemId)?.name || "your item" }, "txn:" + txn.id);
+        `${me.name} confirmed collection. Your confirmation is needed.`, "txn:" + txn.id);
       BorrowModule.toast(t("tx_confirm_saved"));
     }
     this.rerenderAll();
@@ -481,7 +575,7 @@ const BorrowTx = {
     const conv = BorrowStore.getOrCreateConversation(txn.itemId, txn.borrowerId, txn.ownerId, txn.id, null);
     BorrowStore.addMessage(conv.id, null, `Collection details updated: ${start.toLocaleString()} at ${newLocation || txn.collectionLocation}. Both parties must confirm again.`);
     const other = txn.borrowerId === this.me().id ? txn.ownerId : txn.borrowerId;
-    BorrowStore.notify(other, "collect", "sbn_collect_updated", { item: item?.name || "your item" }, "txn:" + txn.id);
+    BorrowStore.notify(other, "collect", `Collection details changed for ${item?.name || "your item"}. Re-confirm the new arrangement.`, "txn:" + txn.id);
     BorrowModule.toast(t("tx_details_reset"));
     this.rerenderAll();
     return true;
@@ -840,17 +934,10 @@ const BorrowTx = {
     const form = panel.querySelector("#chat-form");
     form.addEventListener("submit", (e) => {
       e.preventDefault();
-      if (!this.requireSignIn()) return;
       const input = panel.querySelector("#chat-text");
       const text = input.value.trim();
       if (!text) return;
       BorrowStore.addMessage(conv.id, me.id, text);
-      // notify the recipient (never the sender) about the new message
-      const recipientId = conv.participants.find((p) => p !== me.id);
-      if (recipientId) {
-        BorrowStore.notify(recipientId, "message", "sbn_message",
-          { who: me.name, item: BorrowStore.findItem(conv.itemId)?.name || "an item" }, "conv:" + conv.id);
-      }
       input.value = "";
       this.renderChatPanel(conv);
       this.renderConversationList();
@@ -864,7 +951,6 @@ const BorrowTx = {
   /* ================= Community offers ================= */
 
   openOfferForm(requestId) {
-    if (!this.requireSignIn()) return;
     const r = BorrowStore.load().requests.find((x) => x.id === requestId);
     if (!r) return;
     const me = this.me();
@@ -934,7 +1020,7 @@ const BorrowTx = {
         date: new Date().toISOString(),
       });
       BorrowStore.addMessage(conv.id, null, `Offer sent: ${item.name} for “${r.item}”. Duration requested: ${r.duration}.`);
-      BorrowStore.notify(requester.id, "offer", "sbn_offer", { who: me.name, item: item.name, request: r.item }, "offer:" + offer.id);
+      BorrowStore.notify(requester.id, "offer", `${me.name} offered “${item.name}” for your request “${r.item}”.`, "offer:" + offer.id);
       modal.hidden = true;
       BorrowModule.toast(t("offer_sent"));
       this.rerenderAll();
@@ -1000,7 +1086,7 @@ const BorrowTx = {
     });
     const conv = BorrowStore.getOrCreateConversation(o.itemId, o.requesterId, o.lenderId, txn.id, o.requestId);
     BorrowStore.addMessage(conv.id, null, "Offer accepted — borrowing request created and accepted. Please confirm your collection arrangements.");
-    BorrowStore.notify(o.lenderId, "accept", "sbn_offer_accepted", { who: me.name, item: item.name }, "txn:" + txn.id);
+    BorrowStore.notify(o.lenderId, "accept", `${me.name} accepted your offer of ${item.name}. Confirm collection details.`, "txn:" + txn.id);
     BorrowModule.toast(t("offer_accepted"));
     this.rerenderAll();
     return true;
@@ -1011,7 +1097,7 @@ const BorrowTx = {
     if (!o || o.status !== "sent") return false;
     if (o.requesterId !== this.me().id) return false;
     BorrowStore.updateOffer(o.id, { status: "declined" });
-    BorrowStore.notify(o.lenderId, "offer", "sbn_offer_declined", { who: this.me().name }, "req:" + o.requestId);
+    BorrowStore.notify(o.lenderId, "offer", `${this.me().name} declined your offer.`, "req:" + o.requestId);
     BorrowModule.toast(t("offer_declined"));
     this.rerenderAll();
     return true;
@@ -1083,3 +1169,6 @@ function t_participant(txn, user) {
   return txn && user && (txn.borrowerId === user.id || txn.ownerId === user.id);
 }
 
+document.addEventListener("DOMContentLoaded", () => {
+  BorrowTx.buildUserSwitcher();
+});
