@@ -7,8 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=106">
-  <link rel="stylesheet" href="css/quick-borrow.css?v=285">
+  <link rel="stylesheet" href="css/styles.css?v=103">
+  <link rel="stylesheet" href="css/quick-borrow.css?v=281">
   <link rel="stylesheet" href="css/qb-datetime.css?v=2">
 </head>
 <body>
@@ -32,6 +32,7 @@
       <!-- Module 2 secondary navigation -->
       <nav class="modnav" aria-label="Smart Borrowing sections" id="modnav">
         <div class="modnav__inner" id="borrow-nav"><!-- built by borrow.js --></div>
+        <div class="uswitch" id="user-switcher"></div>
       </nav>
     </div>
 
@@ -66,8 +67,8 @@
 
     </section>
 
-    <!-- Browse -->
-    <div id="view-workspace" hidden><section class="search-wrap" aria-label="Search and filters">
+    <!-- Smart search -->
+    <div id="view-workspace" hidden><section class="search-wrap" aria-label="Smart search">
       <div class="search-shell">
         <div class="search-shell__field">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
@@ -76,11 +77,78 @@
           <input type="search" id="search-input" data-i18n-ph="sb_search_ph" placeholder="Search items, brands or models — e.g. “Casio calculator”"
             aria-label="Search borrowing items by keyword">
         </div>
-        <button type="button" id="borrow-filter-toggle" class="btn-secondary btn-small" aria-expanded="false" aria-controls="borrow-filter-panel" data-i18n="sb_filters">Filters</button>
+        <button type="button" class="btn-smart" id="smart-search-btn" title="Interpret a natural language request">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+          <span data-i18n="sb_smart_search">Smart Search</span>
+        </button>
+        <div class="search-shell__field" style="flex:0 1 240px;">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <select id="search-location" aria-label="Your current campus location">
+            <option value="">Your location</option>
+          </select>
+        </div>
+        <button type="button" class="btn-imgsearch" id="img-search-btn">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg>
+          <span data-i18n="sb_search_photo">Search by photo</span>
+        </button>
+        <input type="file" id="img-search-file" accept="image/*" hidden>
+        <div class="img-preview" id="img-preview" hidden></div>
+        <button type="button" class="img-remove" id="img-remove" hidden aria-label="Remove uploaded image">×</button>
       </div>
 
-      <!-- Collapsible filter panel (mirrors Lost & Found's Filters panel) -->
-      <div class="filter-panel" id="borrow-filter-panel" hidden>
+      <!-- Understood Requirements panel (Smart Search) -->
+      <div class="ai-panel" id="ai-panel" hidden>
+        <div class="ai-panel__head">
+          <h3>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+            Understood Requirements
+          </h3>
+          <span class="ai-panel__mode" id="ai-mode-label">deterministic matching</span>
+        </div>
+        <p class="ai-panel__orig" id="ai-orig-query"></p>
+        <div class="ai-chips" id="ai-chips"></div>
+        <div class="ai-uncertain" id="ai-uncertain" hidden></div>
+        <div class="ai-panel__actions">
+          <button type="button" class="btn-filter btn-filter--done" id="ai-apply">Apply Search</button>
+          <button type="button" class="btn-filter btn-filter--clear" id="ai-clear">Clear Interpretation</button>
+        </div>
+      </div>
+
+      <!-- Hybrid match results -->
+      <div class="ai-matches" id="ai-matches" hidden>
+        <div class="ai-matches__head">
+          <h4>Best matches for your request</h4>
+          <span class="detail__phase">Match Score is a transparent ranking (category 35 · specs 25 · availability 20 · location 15 · owner rating 5) — not a probability.</span>
+        </div>
+        <div class="qb-grid" id="ai-match-grid"></div>
+        <div class="ai-nomatch" id="ai-nomatch" hidden>
+          <p class="grid-empty__title">No exact match found for your request.</p>
+          <p class="grid-empty__text">Try removing optional preferences, widening the campus location, adjusting the period — or post a request so owners can offer.</p>
+          <button type="button" class="btn-filter btn-filter--done" id="ai-post-request">Post a Request</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Browse -->
+    <section class="qb-section" id="browse" aria-label="Browse items">
+      <div class="qb-section__head">
+        <div>
+          <h2 class="qb-section__title" data-i18n="sb_browse_title">Browse items</h2>
+          <p class="qb-section__hint" data-i18n="sb_browse_hint">Everything here is free to borrow. Tap a card for condition, rules and duration.</p>
+        </div>
+        <p class="result-line"><strong id="result-count">0</strong> <span data-i18n="sb_items_found">items found</span></p>
+      </div>
+
+      <!-- V2.7 top filter panel: dropdown-based, replaces old checkbox sidebar -->
+      <div class="filter-bar" role="group" aria-label="Browse filters">
         <label class="filter-bar__field">
           <span data-i18n="sb_filter_category">Category</span>
           <select id="filter-category-new"></select>
@@ -118,16 +186,6 @@
           </select>
         </label>
         <button type="button" class="btn-filter btn-filter--clear" id="fclear" data-i18n="sb_clear_filters">Clear Filters</button>
-      </div>
-    </section>
-
-    <section class="qb-section" id="browse" aria-label="Browse items">
-      <div class="qb-section__head">
-        <div>
-          <h2 class="qb-section__title" data-i18n="sb_browse_title">Browse items</h2>
-          <p class="qb-section__hint" data-i18n="sb_browse_hint">Everything here is free to borrow. Tap a card for condition, rules and duration.</p>
-        </div>
-        <p class="result-line"><strong id="result-count">0</strong> <span data-i18n="sb_items_found">items found</span></p>
       </div>
 
             <div class="item-grid" id="item-grid"><!-- built by borrow.js --></div>
@@ -402,8 +460,7 @@
             <div class="qb-field">
               <label for="req-urgency">Urgency *</label>
               <select id="req-urgency" required>
-                <option value="" selected disabled hidden>Choose an urgency…</option>
-                <option value="Normal">Normal</option>
+                <option value="Normal" selected>Normal</option>
                 <option value="Urgent">Urgent</option>
                 <option value="Emergency">Emergency</option>
               </select>
@@ -433,8 +490,6 @@
             <div class="qb-field">
               <label for="req-location">Preferred collection location *</label>
               <select id="req-location" required></select>
-              <input type="text" id="req-location-custom" hidden maxlength="80"
-                placeholder="Enter your own location — e.g. Block C meeting room" aria-label="Custom collection location">
             </div>
             <div class="qb-field lend-span2">
               <label for="req-message">Additional message</label>
@@ -471,7 +526,6 @@
           <span class="fsub__box" aria-hidden="true"></span>
           My requests only
         </label>
-        <button type="button" class="btn-filter btn-filter--clear" id="req-filter-clear" data-i18n="sb_clear_filters">Clear Filters</button>
       </div>
 
       <div class="req-grid" id="req-grid"></div>
@@ -624,14 +678,13 @@
 
   <div class="toast" id="toast" role="status"></div>
 
-  <script src="js/main.js?v=214"></script>
-  <script src="js/profile.js?v=210"></script>
-  <script src="js/borrow-data.js?v=106"></script>
-  <script src="js/qb-datetime.js?v=3"></script>
-  <script src="js/borrow.js?v=106"></script>
-  <script src="js/borrow-tx.js?v=103"></script>
-  <script src="js/borrow-lifecycle.js?v=102"></script>
-  <script src="js/borrow-rewards.js?v=103"></script>
+  <script src="js/main.js?v=208"></script>
+  <script src="js/borrow-data.js?v=105"></script>
+  <script src="js/qb-datetime.js?v=2"></script>
+  <script src="js/borrow.js?v=102"></script>
+  <script src="js/borrow-tx.js?v=102"></script>
+  <script src="js/borrow-lifecycle.js?v=101"></script>
+  <script src="js/borrow-rewards.js?v=101"></script>
   <script src="js/borrow-ai.js?v=101"></script>
   <script>
     // Page-level wiring: hero CTAs + filter collapse (kept inline to leave
@@ -674,6 +727,132 @@
       document.getElementById("report-details-close")?.addEventListener("click", () => {
         document.getElementById("report-details-modal").hidden = true;
       });
+      // ===== Phase V2.6: Smart Search (deterministic NL + hybrid matching) =====
+      const aiPanel = document.getElementById("ai-panel");
+      const aiChips = document.getElementById("ai-chips");
+      const aiUnc = document.getElementById("ai-uncertain");
+      const aiMode = document.getElementById("ai-mode-label");
+      const aiOrig = document.getElementById("ai-orig-query");
+      const aiMatches = document.getElementById("ai-matches");
+      const aiGrid = document.getElementById("ai-match-grid");
+      let lastCriteria = null;
+
+      const esc = (s) => BorrowTx.escapeHTML(s);
+      document.getElementById("smart-search-btn")?.addEventListener("click", () => {
+        const q = document.getElementById("search-input").value.trim();
+        if (!q) {
+          const t = document.getElementById("toast");
+          t.textContent = "Type what you need first, e.g. “I need a calculator for my exam tomorrow”.";
+          t.classList.add("is-visible");
+          setTimeout(() => t.classList.remove("is-visible"), 2600);
+          return;
+        }
+        const avail = BorrowAI.checkServiceAvailability();
+        const criteria = BorrowAI.interpretQuery(q);
+        lastCriteria = criteria;
+        aiMode.textContent = criteria.matchedVia === "deterministic"
+          ? "deterministic matching (no AI provider configured)"
+          : "AI interpreted";
+        aiOrig.textContent = "Your request: “" + q + "”";
+
+        const chips = [];
+        chips.push(`<span class="ai-chip"><strong>Item keywords:</strong> ${esc(criteria.itemKeywords.join(", ") || "—")}</span>`);
+        chips.push(`<span class="ai-chip"><strong>Subcategory:</strong> ${esc(criteria.subcategories.join(", ") || "—")}</span>`);
+        if (criteria.brand) chips.push(`<span class="ai-chip"><strong>Brand:</strong> ${esc(criteria.brand)}</span>`);
+        chips.push(`<span class="ai-chip"><strong>Location:</strong> ${esc(criteria.location || "Not specified")}</span>`);
+        chips.push(`<span class="ai-chip"><strong>Urgency:</strong> ${esc(criteria.urgency)}</span>`);
+        if (criteria.purpose) chips.push(`<span class="ai-chip"><strong>Purpose:</strong> ${esc(criteria.purpose)}</span>`);
+        if (criteria.timeHint) chips.push(`<span class="ai-chip"><strong>Preferred time:</strong> ${esc(criteria.timeHint)}</span>`);
+        aiChips.innerHTML = chips.join("");
+        if (criteria.uncertain.length) {
+          aiUnc.hidden = false;
+          aiUnc.innerHTML = criteria.uncertain.map((u) => `<p>⚠ ${esc(u)}</p>`).join("");
+        } else { aiUnc.hidden = true; aiUnc.innerHTML = ""; }
+        aiPanel.hidden = false;
+
+        // deterministic hybrid matching over the real catalogue
+        BorrowModule.hideViews?.();
+        const { matches } = BorrowAI.matchItems(criteria);
+        aiMatches.hidden = false;
+        document.getElementById("ai-nomatch").hidden = matches.length > 0;
+        aiGrid.innerHTML = matches.map(({ item, score, reasons }) => `
+          <article class="qb-card">
+            <img src="${BorrowModule.itemImage(item)}" alt="${esc(item.name)}">
+            <div class="qb-card__body">
+              <div class="qb-card__score"><span class="qb-card__score-num">${score}%</span> Match Score</div>
+              <h4>${esc(item.name)}</h4>
+              <p class="qb-card__loc">${esc(item.location)} · by ${esc(BorrowStore.ownerOfItem(item).name)}</p>
+              <ul class="qb-card__reasons">${reasons.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>
+              <button type="button" class="btn-borrow" data-ai-borrow="${item.id}">View &amp; request</button>
+            </div>
+          </article>`).join("");
+        aiGrid.querySelectorAll("[data-ai-borrow]").forEach((b) => {
+          b.addEventListener("click", () => {
+            const item = BorrowStore.findItem(b.dataset.aiBorrow);
+            if (!item) return;
+            BorrowAI.matchPrefill = { criteria: lastCriteria };
+            BorrowTx.openBorrowForm(item.id, {
+              date: BorrowTx.todayISO(),
+              location: lastCriteria.location || item.location,
+              urgency: lastCriteria.urgency,
+            });
+          });
+        });
+        document.getElementById("ai-post-request")?.addEventListener("click", () => {
+          BorrowModule.openRequestForm(null);
+          // prefill AFTER openRequestForm (its form.reset() clears earlier values)
+          if (lastCriteria) {
+            const set = (id, v) => { const el = document.getElementById(id); if (el && v) el.value = v; };
+            set("req-item", lastCriteria.itemKeywords.join(" "));
+            if (lastCriteria.brand) set("req-brand", lastCriteria.brand);
+            if (lastCriteria.location) set("req-location", lastCriteria.location);
+            if (lastCriteria.urgency === "Urgent") set("req-urgency", "Urgent");
+            if (lastCriteria.purpose) {
+              const msg = document.getElementById("req-message");
+              if (msg && !msg.value) msg.value = "Purpose: " + lastCriteria.purpose;
+            }
+            lastCriteria.subcategories.forEach((s) => {
+              const catSel = document.getElementById("req-category");
+              const subSel = document.getElementById("req-sub");
+              const cat = (window.BORROW_CATEGORIES || []).find((c) => c.subs.includes(s));
+              if (cat && catSel) { catSel.value = cat.id; catSel.dispatchEvent(new Event("change")); }
+              if (subSel) subSel.value = s;
+            });
+          }
+        });
+        aiPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      document.getElementById("ai-clear")?.addEventListener("click", () => {
+        aiPanel.hidden = true;
+        aiMatches.hidden = true;
+        document.getElementById("search-input").value = "";
+        BorrowModule.keyword = "";
+        lastCriteria = null;
+        // restore the browse grid to its pre-Smart-Search state: revert keyword,
+        // subcategory selection and location that a previous Apply may have set
+        BorrowModule.areaFilter = "";
+        ["filter-category-new", "filter-sub-new", "filter-area-new", "filter-brand",
+         "filter-condition", "filter-location"].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.value = "";
+        });
+        const av = document.getElementById("filter-availability");
+        if (av) av.value = "all";
+        BorrowModule.renderGrid();
+        document.getElementById("browse")?.scrollIntoView({ behavior: "smooth" });
+      });
+      document.getElementById("ai-apply")?.addEventListener("click", () => {
+        if (!lastCriteria) return;
+        // use the primary single keyword (multi-word phrases don't substring-match);
+        // subcategory filter does the precise narrowing
+        BorrowModule.keyword = lastCriteria.itemKeywords[0] || "";
+        document.getElementById("search-input").value = BorrowModule.keyword;
+        BorrowModule.selectedSubs = new Set(lastCriteria.subcategories);
+        BorrowModule.locationFilter = lastCriteria.location;
+        BorrowModule.renderGrid();
+        BorrowModule.renderSubPanel();
+        document.getElementById("browse")?.scrollIntoView({ behavior: "smooth" });
+      });
       document.addEventListener("keydown", (e) => {
         if (e.key !== "Escape") return;
         ["borrow-form-modal", "collection-modal", "offer-modal", "extension-modal", "extension-review-modal", "return-arrange-modal", "completion-modal", "reward-modal", "rating-modal", "review-summary-modal", "report-modal", "report-details-modal"].forEach((id) => {
@@ -688,12 +867,11 @@
         document.getElementById("quick-borrow")?.scrollIntoView({ behavior: "smooth" });
         document.getElementById("qb-item")?.focus({ preventScroll: true });
       });
-      // Collapsible filter panel (Lost & Found pattern): toggle open/closed
-      const bft = document.getElementById("borrow-filter-toggle");
-      const bfp = document.getElementById("borrow-filter-panel");
-      bft?.addEventListener("click", () => {
-        bfp.hidden = !bfp.hidden;
-        bft.setAttribute("aria-expanded", String(!bfp.hidden));
+      const ft = document.getElementById("filter-toggle");
+      const fg = document.getElementById("filter-grid");
+      ft?.addEventListener("click", () => {
+        const collapsed = fg.classList.toggle("is-collapsed");
+        ft.setAttribute("aria-expanded", String(!collapsed));
       });
     });
   </script>

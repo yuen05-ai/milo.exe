@@ -2311,7 +2311,14 @@ function applyLanguage() {
 /* ---------- Points ledger (localStorage, shared across pages) ---------- */
 
 const Store = {
-  KEY: "milo_rewards_v2",
+  // v3: the ledger is namespaced per account (lower-cased email, "guest" when
+  // signed out) inside one wrapper blob; voucher stock stays shared. The old
+  // "milo_rewards_v2" key is no longer read — its demo data is retired.
+  KEY: "milo_rewards_v3",
+
+  // Roster emails that keep the seeded demo ledger (Account.SAMPLES in
+  // js/profile.js). Newly registered accounts start EMPTY.
+  ROSTER_EMAILS: ["aisyah@student.uum.edu.my", "weijian@student.uum.edu.my"],
 
   // Points rules (Module 3)
   RULES: {
@@ -2348,7 +2355,6 @@ const Store = {
         },
       ],
       redeemed: [],
-      voucherStock: {},
       checkins: [],
       milestonesClaimed: [],
       referrals: [
@@ -2358,37 +2364,81 @@ const Store = {
     };
   },
 
+  /* The signed-in identity for the per-account ledger. "guest" when signed
+   * out — the same convention pets.js (petAccountId) uses. */
+  ownerKey() {
+    return accountKey();
+  },
+
+  // A brand-new account: zero points, no history, no check-ins, no referrals.
+  empty() {
+    return {
+      transactions: [],
+      redeemed: [],
+      checkins: [],
+      milestonesClaimed: [],
+      referrals: [],
+    };
+  },
+
   load() {
+    let wrap = {};
     try {
       const raw = localStorage.getItem(this.KEY);
-      if (raw) {
-        const data = JSON.parse(raw);
-        if (Array.isArray(data.transactions)) {
-          // backfill fields added in later versions of the demo.
-          // DEMO ONLY: sample referrals are added so the Invite Friends flow
-          // is testable on profiles created before this feature existed.
-          data.redeemed ||= [];
-          data.voucherStock ||= {};
-          data.checkins ||= [];
-          data.milestonesClaimed ||= [];
-          if (!data.referrals || !data.referrals.length) {
-            // DEMO ONLY: sample referrals so the Invite Friends flow is testable.
-            // A profile saved by an older demo version has an empty array here.
-            data.referrals = [
-              { id: "ref-demo-1", name: "Nur Aisyah (demo)", status: "claimable", date: new Date().toISOString() },
-              { id: "ref-demo-2", name: "Lim Wei Jian (demo)", status: "pending", date: new Date().toISOString() },
-            ];
-          }
-          this._migrate(data);
-          return data;
-        }
+      if (raw) wrap = JSON.parse(raw) || {};
+    } catch (e) { wrap = {}; }
+    if (typeof wrap !== "object" || Array.isArray(wrap)) wrap = {};
+    if (typeof wrap.stock !== "object" || !wrap.stock) wrap.stock = {}; // shared voucher stock
+    if (!wrap.accounts || typeof wrap.accounts !== "object") wrap.accounts = {};
+    const owner = this.ownerKey();
+    let data = wrap.accounts[owner];
+    if (data && Array.isArray(data.transactions)) {
+      // backfill fields added in later versions of the demo.
+      // DEMO ONLY: sample referrals are added so the Invite Friends flow
+      // is testable on profiles created before this feature existed.
+      data.redeemed ||= [];
+      data.checkins ||= [];
+      data.milestonesClaimed ||= [];
+      if (!Array.isArray(data.referrals)) data.referrals = [];
+      if (this.ROSTER_EMAILS.includes(owner) && !data.referrals.length) {
+        // DEMO ONLY: sample referrals so the Invite Friends flow is testable
+        // on the seeded roster accounts.
+        data.referrals = [
+          { id: "ref-demo-1", name: "Nur Aisyah (demo)", status: "claimable", date: new Date().toISOString() },
+          { id: "ref-demo-2", name: "Lim Wei Jian (demo)", status: "pending", date: new Date().toISOString() },
+        ];
       }
-    } catch (e) {
-      /* corrupted storage — fall through to seed */
+      this._migrate(data);
+      this._wrap = wrap;
+      return data;
     }
-    const data = this.seed();
+    // no ledger for this identity yet: roster accounts get the demo seed,
+    // everyone else (registered accounts, guest) starts EMPTY
+    data = this.ROSTER_EMAILS.includes(owner) ? this.seed() : this.empty();
+    delete data.voucherStock; // stock lives on the shared wrapper, not per account
+    this._migrate(data);
+    wrap.accounts[owner] = data;
+    this._wrap = wrap;
     this.save(data);
     return data;
+  },
+
+  save(data) {
+    // persist the whole wrapper so other accounts' ledgers survive a write
+    let wrap = this._wrap;
+    if (!wrap) {
+      try {
+        wrap = JSON.parse(localStorage.getItem(this.KEY) || "{}") || {};
+      } catch (e) { wrap = {}; }
+      if (typeof wrap !== "object" || Array.isArray(wrap)) wrap = {};
+      if (typeof wrap.stock !== "object" || !wrap.stock) wrap.stock = {};
+      if (!wrap.accounts || typeof wrap.accounts !== "object") wrap.accounts = {};
+    }
+    const owner = this.ownerKey();
+    wrap.accounts[owner] = data || this.empty();
+    this._wrap = wrap;
+    localStorage.setItem(this.KEY, JSON.stringify(wrap));
+    document.dispatchEvent(new CustomEvent("rewards:changed"));
   },
 
   // One-time migrations over existing records.
@@ -2487,11 +2537,6 @@ const Store = {
     }
   },
 
-  save(data) {
-    localStorage.setItem(this.KEY, JSON.stringify(data));
-    document.dispatchEvent(new CustomEvent("rewards:changed"));
-  },
-
   balance(data) {
     const txs = data.transactions;
     return txs.length ? txs[0].balanceAfter : 0;
@@ -2551,6 +2596,23 @@ const Store = {
     return true;
   },
 };
+
+/* Signed-in account on ANY page. profile.js (which defines the global
+ * Account) is not loaded on every page — on those, mirror it from the same
+ * session localStorage keys via readSessionAccount() so per-account data
+ * (points ledger, daily games, referral codes) uses the same identity
+ * everywhere instead of falling back to "guest". */
+function currentAccount() {
+  if (typeof Account !== "undefined" && Account.current()) return Account.current();
+  return readSessionAccount() || null;
+}
+
+/* Lower-cased account email for use as a per-account storage key; "guest"
+ * when signed out. */
+function accountKey() {
+  const me = currentAccount();
+  return me ? String(me.email).toLowerCase() : "guest";
+}
 
 /* ---------- Malaysia calendar day helpers ---------- */
 
@@ -2615,7 +2677,7 @@ function buildHeader() {
   // header avatar shows the signed-in user's initials (falls back to "SP").
   // profile.js (which defines Account/ProfileStore) is not loaded on every
   // page, so read the same localStorage stores directly as a fallback.
-  const headerMe = (typeof Account !== "undefined" && Account.current()) || readSessionAccount() || null;
+  const headerMe = currentAccount();
   const headerInitials = headerMe
     ? String(headerMe.name || "?").split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase()
     : "SP";
@@ -2796,7 +2858,7 @@ function openResetDemoModal() {
   modal.hidden = false;
   modal.querySelector("#reset-demo-confirm").onclick = () => {
     modal.hidden = true;
-    const me = (typeof Account !== "undefined" && Account.current()) || null;
+    const me = currentAccount();
     if (!me) { showToast("Sign in first."); return; }
     const email = me.email;
 
@@ -2889,10 +2951,14 @@ function initTheme() {
 /* ---------- Demo profile (no account system yet — Module 4) ---------- */
 
 function getProfile() {
-  let name = localStorage.getItem("sape_punya_display_name");
+  // per-account display name, falling back to the account's registered name;
+  // the old single "sape_punya_display_name" key leaked one name to all users.
+  const acc = currentAccount();
+  const key = "sape_punya_display_name_" + (acc ? acc.email.toLowerCase() : "guest");
+  let name = localStorage.getItem(key);
   if (!name) {
-    name = "Demo Student";
-    localStorage.setItem("sape_punya_display_name", name);
+    name = (acc && acc.name) || "Demo Student";
+    localStorage.setItem(key, name);
   }
   const initials = name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
   return { name, initials, demo: true };
@@ -3125,8 +3191,11 @@ function esc(s) {
   return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
+// Voucher stock is SHARED across accounts (one physical voucher pool) and
+// lives on the storage wrapper, not inside any account's ledger.
 function getStock(data, v) {
-  if (data.voucherStock[v.id] !== undefined) return data.voucherStock[v.id];
+  const stock = Store._wrap ? Store._wrap.stock : null;
+  if (stock && stock[v.id] !== undefined) return stock[v.id];
   return v.stock;
 }
 
@@ -3305,13 +3374,20 @@ function claimCheckin() {
 /* ---------- Invite Friends ---------- */
 
 function myReferralCode() {
-  // DEMO: stable per-browser code. Real code must come from the user account (Module 4).
-  let code = localStorage.getItem("milo_referral_code");
-  if (!code) {
-    code = "MILO-" + Math.random().toString(36).slice(2, 8).toUpperCase();
-    localStorage.setItem("milo_referral_code", code);
+  // Per-account code inside milo_referrals_v1.codes — lower-cased email key
+  // ("guest" when signed out). The old global "milo_referral_code" key is
+  // retired; it leaked one account's code to every account.
+  const me = currentAccount();
+  const owner = me ? String(me.email).toLowerCase() : "guest";
+  const d = referralsAll();
+  if (!d.codes[owner]) {
+    let code;
+    do { code = "SPX-" + Math.random().toString(36).slice(2, 6).toUpperCase(); }
+    while (Object.values(d.codes).includes(code));
+    d.codes[owner] = code;
+    saveReferrals(d);
   }
-  return code;
+  return d.codes[owner];
 }
 
 function renderInvite() {
@@ -3495,7 +3571,7 @@ function openRedeemModal(voucherId) {
 
   // once-per-user guard: a voucher already redeemed by this user can't open
   // the confirmation modal at all (deep-armed via devtools, stale tabs, etc.)
-  const meEmail = (typeof Account !== "undefined" && Account.current())?.email || "guest";
+  const meEmail = accountKey();
   if (data.redeemed.some((r) => (r.rewardId || r.voucherId) === v.id && (r.ownerEmail || "guest") === meEmail)) {
     showToast(t("already_redeemed") || "You have already redeemed this voucher.");
     return;
@@ -3532,7 +3608,7 @@ function confirmRedeem() {
   // Re-validate at confirmation time (balance, stock, expiry) and enforce
   // the once-per-user rule: a voucher already redeemed by this user cannot be
   // redeemed again even if the store UI is bypassed.
-  const meEmail = (typeof Account !== "undefined" && Account.current())?.email || "guest";
+  const meEmail = accountKey();
   if (data.redeemed.some((r) => (r.rewardId || r.voucherId) === v.id && (r.ownerEmail || "guest") === meEmail)) {
     showToast(t("already_redeemed") || "You have already redeemed this voucher.");
     closeRedeemModal();
@@ -3553,8 +3629,8 @@ function confirmRedeem() {
     { key: "reason_redeem_item", params: { name: v.name } });
 
   const d = Store.load();
-  d.voucherStock[v.id] = stock - 1;
-  const owner = (typeof Account !== "undefined" && Account.current())?.email || "guest";
+  Store._wrap.stock[v.id] = stock - 1;
+  const owner = accountKey();
   d.redeemed.unshift({
     id: "rw-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7),
     rewardId: v.id,
@@ -3833,12 +3909,14 @@ function dailyGamesAll() {
 }
 
 function dailyGamesFor(email) {
-  return dailyGamesAll()[email] || {};
+  // keys are lower-cased emails ("guest" signed out) so Ac@x and ac@x share
+  // one daily lockout instead of getting two
+  return dailyGamesAll()[String(email || "guest").toLowerCase()] || {};
 }
 
 function saveDailyGames(email, games) {
   const all = dailyGamesAll();
-  all[email] = games;
+  all[String(email || "guest").toLowerCase()] = games;
   localStorage.setItem(DAILY_GAMES_KEY, JSON.stringify(all));
 }
 
@@ -3947,7 +4025,7 @@ function renderDailyLogin() {
   // rendered by renderStamps. Only spin/scratch lockouts are handled here.)
 
   // Spin card
-  const me = (typeof Account !== "undefined" && Account.current()) || null;
+  const me = currentAccount();
   const games = me ? dailyGamesFor(me.email) : dailyGamesFor("guest");
   const spun = games.spinDate === today;
   const spinBtn = document.getElementById("bento-spin-btn");
@@ -3984,7 +4062,7 @@ function spinWheel() {
   const btn = document.getElementById("bento-spin-btn");
   if (btn.disabled || spinning) return;
   const today = malaysiaToday();
-  const me = (typeof Account !== "undefined" && Account.current()) || null;
+  const me = currentAccount();
   const email = me ? me.email : "guest";
   const games = dailyGamesFor(email);
   if (games.spinDate === today) { renderDailyLogin(); return; } // already used / reserved
@@ -4052,7 +4130,7 @@ function openScratchCard() {
   const overlay = document.getElementById("scratch-overlay");
   if (!overlay || overlay.hidden === false) return;
   const today = malaysiaToday();
-  const me = (typeof Account !== "undefined" && Account.current()) || null;
+  const me = currentAccount();
   const email = me ? me.email : "guest";
 
   const games = dailyGamesFor(email);
@@ -4144,7 +4222,7 @@ function revealScratch() {
   scratchDone = true;
 
   const today = malaysiaToday();
-  const me = (typeof Account !== "undefined" && Account.current()) || null;
+  const me = currentAccount();
   const email = me ? me.email : "guest";
   const games = dailyGamesFor(email);
   if (games.scratchDate === today) return; // never award twice
@@ -4190,20 +4268,6 @@ function referralsAll() {
 
 function saveReferrals(d) { localStorage.setItem(REFERRAL_KEY, JSON.stringify(d)); }
 
-function myReferralCode() {
-  const me = (typeof Account !== "undefined" && Account.current()) || null;
-  const owner = me ? me.email : "guest";
-  const d = referralsAll();
-  if (!d.codes[owner]) {
-    let code;
-    do { code = "SPX-" + Math.random().toString(36).slice(2, 6).toUpperCase(); }
-    while (Object.values(d.codes).includes(code));
-    d.codes[owner] = code;
-    saveReferrals(d);
-  }
-  return d.codes[owner];
-}
-
 function inviteLinkFor(code) {
   return location.origin + location.pathname.replace(/[^/]*$/, "") + "index.html?ref=" + code;
 }
@@ -4226,13 +4290,14 @@ function closeInviteModal() {
    the referrer (if a valid ref code was used), once per new account. */
 function payReferralReward(newEmail, refCode) {
   if (!refCode) return;
+  const newKey = String(newEmail || "").toLowerCase(); // stable per-account record key
   const d = referralsAll();
-  if (d.claimedBy[newEmail]) return;                 // duplicate reward blocked
+  if (d.claimedBy[newKey]) return;                   // duplicate reward blocked
   const referrerEmail = Object.keys(d.codes).find((e) => d.codes[e] === refCode);
   if (!referrerEmail) return;                        // unknown code
-  if (referrerEmail.toLowerCase() === newEmail.toLowerCase()) return; // self-referral blocked
+  if (referrerEmail.toLowerCase() === newKey) return; // self-referral blocked
 
-  d.claimedBy[newEmail] = refCode;
+  d.claimedBy[newKey] = refCode;
   (d.claimedFor[refCode] ||= []).push(newEmail);
   saveReferrals(d);
 
@@ -4249,6 +4314,23 @@ function payReferralReward(newEmail, refCode) {
 /* ---------- Boot ---------- */
 
 document.addEventListener("DOMContentLoaded", () => {
+  // One-time cleanup of retired v2 storage (Task: per-account data isolation).
+  // Everything retired below is demo data; per-account data now lives in the
+  // namespaced keys written by Store (milo_rewards_v3), LF (milo_lost_found_v3)
+  // and the per-account display-name keys. Nothing here is recoverable-on-purpose:
+  //   milo_rewards_v2            — shared points ledger (was leaking across accounts)
+  //   milo_lost_found_v2         — shared L&F blob keyed to literal "me"
+  //   milo_referral_code         — one global referral code shared by all accounts
+  //   sape_punya_display_name    — one global display name shared by all accounts
+  //   milo_borrow_v1.activeUserId — no longer trusted (identity derives from the account)
+  try {
+    if (!localStorage.getItem("sape_punya_v3_migration_done")) {
+      ["milo_rewards_v2", "milo_lost_found_v2", "milo_referral_code", "sape_punya_display_name"]
+        .forEach((k) => localStorage.removeItem(k));
+      localStorage.setItem("sape_punya_v3_migration_done", "1");
+    }
+  } catch (e) { /* storage unavailable — ignore */ }
+
   initTheme();
   buildHeader();
 
