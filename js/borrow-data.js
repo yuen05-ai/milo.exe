@@ -381,14 +381,25 @@ const BORROW_USERS = SAPE_DEMO_USERS; // canonical roster lives in js/demo-users
  * - "current"  -> the logged-in account (usr-demo-self plays the session user)
  * - a fixed address -> that Account.SAMPLES demo account
  * - undefined -> null (notifications stay inside the borrow module only) */
+/* Resolve a borrow user's notification email (the OWNER's inbox):
+ * - "current"  -> the logged-in account (usr-demo-self plays the session user)
+ * - a fixed address -> that mapped demo account (Account.SAMPLES roster)
+ * - no email   -> a stable per-persona address derived from the roster entry
+ *                 ("<displayId>@student.uum.edu.my"), matching the account the
+ *                 global Switch Demo User creates for that persona — so every
+ *                 notification lands in its owner's OWN per-account inbox,
+ *                 never a shared one.
+ * Returns null only for guests ("current" while signed out) — a guest has no
+ * inbox to receive anything. */
 function borrowUserEmail(userId) {
   const u = BORROW_USERS.find((x) => x.id === userId);
-  if (!u || !u.email) return null;
+  if (!u) return null;
   if (u.email === "current") {
     const me = typeof Account !== "undefined" ? Account.current() : null;
     return me ? me.email : null;
   }
-  return u.email;
+  if (u.email) return u.email;
+  return u.displayId.toLowerCase().replace(/[^a-z0-9]+/g, "") + "@student.uum.edu.my";
 }
 
 /* Shared hash link for a borrow notification ref ("txn:x" / "conv:x" /
@@ -909,8 +920,10 @@ const BorrowStore = {
     });
     this.save();
 
-    // Mirror to the shared header/notification system (guarded: profile.js may
-    // not be loaded, and mapped users may have no account).
+    // Mirror to the OWNER's per-account inbox in the shared header/notification
+    // system (guarded: profile.js may not be loaded). The recipient is the
+    // mapped account of the NOTIFIED user — never the currently signed-in
+    // account — so notifications stay isolated per demo user.
     if (typeof ProfileStore !== "undefined" && typeof borrowUserEmail === "function") {
       const email = borrowUserEmail(userId);
       if (email) {

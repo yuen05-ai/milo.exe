@@ -414,3 +414,10 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 document.addEventListener("lang:changed", renderPetPage);
+
+// Demo User Switch: re-render the pet page for the newly selected account
+// (petAccountId re-derives from the session, so each account keeps its own pet).
+document.addEventListener("session:changed", () => {
+  if (!document.getElementById("pet-page")) return;
+  renderPetPage();
+});

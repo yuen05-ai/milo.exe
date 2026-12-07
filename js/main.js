@@ -783,6 +783,7 @@ const I18N = {
     lf_why_brand: "Similar brand ({brand}).",
     lf_why_model: "Matching model description ({model}).",
     lf_why_name: "Very similar item names.",
+    lf_why_name_words: "Both names mention: {word}.",
     lf_why_location: "Found within the same campus location ({loc}).",
     lf_why_time_close: "Reported within a similar time period ({n} day(s) apart).",
     lf_why_time_week: "Reported about a week apart ({n} days).",
@@ -1773,6 +1774,7 @@ const I18N = {
     lf_why_brand: "Jenama serupa ({brand}).",
     lf_why_model: "Penerangan model sepadan ({model}).",
     lf_why_name: "Nama barang sangat serupa.",
+    lf_why_name_words: "Kedua-dua nama menyebut: {word}.",
     lf_why_location: "Dijumpai di lokasi kampus yang sama ({loc}).",
     lf_why_time_close: "Dilaporkan dalam tempoh masa yang serupa ({n} hari beza).",
     lf_why_time_week: "Dilaporkan kira-kira seminggu beza ({n} hari).",
@@ -2954,11 +2956,15 @@ function buildHeader() {
   renderNotifBadge();
   document.addEventListener("rewards:changed", renderPoints);
   document.addEventListener("profile:changed", renderNotifBadge);
+  // Demo User Switch: rebuild points pill + notification badge immediately
+  document.addEventListener("session:changed", () => { renderPoints(); renderNotifBadge(); });
 }
 
 // Unread notification count in the header. profile.js provides the exact
 // count via window.sapeUnreadCount when loaded; other pages read the same
-// localStorage store ("sape_punya_notifications") directly.
+// localStorage store ("sape_punya_notifications") directly. Keys are
+// lower-cased emails (ProfileStore.nKey), so the badge shows ONLY the current
+// user's unread count — never another account's.
 function readUnreadCount() {
   if (typeof window.sapeUnreadCount === "function") return window.sapeUnreadCount();
   const me = readSessionAccount();
@@ -2966,8 +2972,8 @@ function readUnreadCount() {
   try {
     const raw = localStorage.getItem("sape_punya_notifications");
     const all = raw ? JSON.parse(raw) : {};
-    const entry = all[me.email];
-    // store format: { _v3: true, list: [...] } (current) or a plain array (legacy)
+    const entry = all[String(me.email).toLowerCase()];
+    // store format: { _v: 2, list: [...] } (current) or a plain array (legacy)
     const list = Array.isArray(entry) ? entry : (entry && Array.isArray(entry.list) ? entry.list : []);
     return list.filter((n) => !n.read).length;
   } catch (e) { return 0; }
@@ -3031,6 +3037,7 @@ function openResetDemoModal() {
     const me = currentAccount();
     if (!me) { showToast("Sign in first."); return; }
     const email = me.email;
+    const emailKey = email.toLowerCase(); // notification store keys are lower-cased
 
     // 1. Pet + care progress
     if (typeof PetStore !== "undefined" && PetStore.reset) PetStore.reset(petAccountId(me));
@@ -3038,15 +3045,23 @@ function openResetDemoModal() {
     // 2. Points ledger: vouchers, check-ins, streaks, referrals, history
     localStorage.removeItem(Store.KEY);
 
-    // 3. Per-account profile demo stores
+    // 3. Per-account profile demo stores. The notification store is keyed by
+    // lower-cased email (ProfileStore.nKey) — delete BOTH the lower-cased key
+    // and any legacy mixed-case key for this account, and only this account.
     ["sape_punya_notifications", "sape_punya_activity", "sape_punya_reviews",
      "sape_punya_profile"].forEach((key) => {
       try {
         const raw = localStorage.getItem(key);
         if (!raw) return;
         const all = JSON.parse(raw);
-        // stores are keyed by email (or wrapped objects keyed by email)
-        delete all[email];
+        const isNotifs = key === "sape_punya_notifications";
+        if (isNotifs) {
+          delete all[emailKey];
+          Object.keys(all).forEach((k) => { if (k.toLowerCase() === emailKey) delete all[k]; });
+        } else {
+          delete all[email];
+          delete all[emailKey];
+        }
         localStorage.setItem(key, JSON.stringify(all));
       } catch (e) { /* ignore malformed */ }
     });
@@ -3056,6 +3071,7 @@ function openResetDemoModal() {
       const raw = localStorage.getItem(DAILY_GAMES_KEY);
       if (raw) {
         const all = JSON.parse(raw);
+        if (all[emailKey]) { delete all[emailKey]; localStorage.setItem(DAILY_GAMES_KEY, JSON.stringify(all)); }
         if (all[email]) { delete all[email]; localStorage.setItem(DAILY_GAMES_KEY, JSON.stringify(all)); }
       }
     } catch (e) { /* ignore */ }

@@ -239,30 +239,59 @@ const LF = {
     const reasons = [];
     let score = 0;
 
-    if (lost.category === found.category) { score += 25; reasons.push(t("lf_why_cat").replace("{cat}", lost.category)); }
+    /* Identity signals describe WHAT the item is (brand, model, exact name,
+     * shared name words). Generic category alone is NOT an identity signal —
+     * "Personal Belongings" covers umbrellas, bottles and bags — so it can
+     * support a match but never establish one by itself. Weak signals
+     * (colour, location, time) never push a pair over the threshold alone. */
+    // categories generic enough that a shared value means almost nothing
+    const GENERIC_CATS = ["Personal Belongings", "Others"];
+    let identitySignals = 0;
+
+    const norm = (s) => String(s || "").toLowerCase().trim();
+    const words = (s) => norm(s).split(/[^a-z0-9]+/).filter((w) => w.length >= 3);
+
+    // Item-name word overlap: shared meaningful words (e.g. "water bottle")
+    const lostWords = words(lost.name);
+    const foundWords = new Set(words(found.name));
+    const sharedWords = lostWords.filter((w) => foundWords.has(w));
+    if (sharedWords.length) {
+      score += Math.min(20, 10 + 5 * (sharedWords.length - 1));
+      identitySignals++;
+      reasons.push(t("lf_why_name_words").replace("{word}", sharedWords.join(", ")));
+    }
+
+    if (lost.category === found.category) {
+      // a shared generic category ("Personal Belongings", "Others") is weak
+      // context, not evidence — a smaller bonus keeps black umbrellas from
+      // riding on shared category + colour
+      score += GENERIC_CATS.includes(lost.category) ? 10 : 25;
+      if (!GENERIC_CATS.includes(lost.category)) identitySignals++;
+      reasons.push(t("lf_why_cat").replace("{cat}", lost.category));
+    }
 
     if (lost.colour && found.colour &&
-        lost.colour.toLowerCase() === found.colour.toLowerCase()) {
-      score += 20; reasons.push(t("lf_why_colour").replace("{colour}", lost.colour));
+        norm(lost.colour) === norm(found.colour)) {
+      score += 15; reasons.push(t("lf_why_colour").replace("{colour}", lost.colour));
     } else if (lost.colour && found.colour &&
-               found.colour.toLowerCase().includes(lost.colour.toLowerCase().split(" ")[0])) {
-      score += 10; reasons.push(t("lf_why_colour_partial").replace("{a}", lost.colour).replace("{b}", found.colour));
+               norm(found.colour).includes(norm(lost.colour).split(" ")[0])) {
+      score += 8; reasons.push(t("lf_why_colour_partial").replace("{a}", lost.colour).replace("{b}", found.colour));
     }
 
     if (lost.brand && found.brand &&
-        lost.brand.toLowerCase() === found.brand.toLowerCase()) {
-      score += 20; reasons.push(t("lf_why_brand").replace("{brand}", lost.brand));
+        norm(lost.brand) === norm(found.brand)) {
+      score += 20; identitySignals++; reasons.push(t("lf_why_brand").replace("{brand}", lost.brand));
     }
 
     if (lost.model && found.model &&
-        lost.model.toLowerCase() === found.model.toLowerCase()) {
-      score += 15; reasons.push(t("lf_why_model").replace("{model}", lost.model));
-    } else if (lost.name.toLowerCase() === found.name.toLowerCase()) {
-      score += 12; reasons.push(t("lf_why_name"));
+        norm(lost.model) === norm(found.model)) {
+      score += 15; identitySignals++; reasons.push(t("lf_why_model").replace("{model}", lost.model));
+    } else if (norm(lost.name) && norm(lost.name) === norm(found.name)) {
+      score += 12; identitySignals++; reasons.push(t("lf_why_name"));
     }
 
     if (lost.location === found.location) {
-      score += 12; reasons.push(t("lf_why_location").replace("{loc}", lost.location));
+      score += 10; reasons.push(t("lf_why_location").replace("{loc}", lost.location));
     }
 
     const days = Math.abs((Date.parse(lost.date) - Date.parse(found.date)) / 86400e3);
@@ -272,7 +301,17 @@ const LF = {
       score += 4; reasons.push(t("lf_why_time_week").replace("{n}", Math.round(days)));
     }
 
-    return { score: Math.min(100, score), reasons };
+    // Different categories are a strong negative: "Personal Belongings" vs
+    // "Electronics" should never surface as a candidate pair.
+    if (lost.category !== found.category) score -= 15;
+
+    // No identity signal at all → cap below the 40% match threshold so
+    // colour/location/time alone can never produce a "match".
+    if (identitySignals === 0) {
+      score = Math.min(score, 30);
+    }
+
+    return { score: Math.max(0, Math.min(100, score)), reasons };
   },
 
   matchLevel(score) {
@@ -450,9 +489,11 @@ const LF = {
    * text (LF events are page-specific, unlike the seeded structured ones). */
   lfAccountId() {
     // profile.js declares Account as a top-level const — it is a global
-    // binding but not a window property, so test with typeof.
+    // binding but not a window property, so test with typeof. The returned
+    // email is LOWER-CASED: notification-store keys are lower-cased inboxes
+    // (ProfileStore.nKey), so LF events land in the signed-in user's own inbox.
     const me = typeof Account !== "undefined" ? Account.current() : null;
-    return me ? me.email : "guest";
+    return me ? String(me.email).toLowerCase() : "guest";
   },
 
   lfNotifications() {
@@ -1898,3 +1939,11 @@ const LF = {
 };
 
 document.addEventListener("DOMContentLoaded", () => LF.init());
+
+// Demo User Switch: re-render all views (and the AI-matches badge) for the
+// newly selected account — visibility rules and notification state re-derive
+// from the new identity (meId()).
+document.addEventListener("session:changed", () => {
+  if (!LF.data) return; // page not initialised
+  LF.renderAll();
+});

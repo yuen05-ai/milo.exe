@@ -136,13 +136,17 @@ const ProfileStore = {
   getProfile(email) {
     const raw = localStorage.getItem(this.PROFILE);
     const all = raw ? JSON.parse(raw) : {};
-    return all[email] || {};
+    // lower-cased key (consistent with the notification store) with a
+    // mixed-case legacy fallback so existing profiles keep working
+    return all[String(email || "").toLowerCase()] || all[email] || {};
   },
 
   setProfile(email, patch) {
     const raw = localStorage.getItem(this.PROFILE);
     const all = raw ? JSON.parse(raw) : {};
-    all[email] = Object.assign({}, all[email], patch);
+    const key = String(email || "").toLowerCase();
+    all[key] = Object.assign({}, all[email] || all[key] || {}, patch);
+    if (all[email] && email !== key) delete all[email]; // fold legacy key
     localStorage.setItem(this.PROFILE, JSON.stringify(all));
   },
 
@@ -238,17 +242,59 @@ const ProfileStore = {
     return true;
   },
 
+  /* ---------- Notifications (per-account inbox) ----------
+   * Storage: "sape_punya_notifications" = { [ownerKey]: { _v, list } } where
+   * ownerKey is the LOWER-CASED account email. Every write/read below goes
+   * through nKey(email) so "A@x" and "a@x" always resolve to the SAME inbox —
+   * mixed-case keys were the leak that let one user's notifications appear in
+   * another user's list. A one-time migration folds legacy mixed-case keys
+   * into their lower-cased inbox (nothing is discarded). */
+  nKey(email) {
+    return String(email || "").toLowerCase();
+  },
+
+  // Fold legacy mixed-case keys into the lower-cased inbox once per store.
+  _migrateNotifs(all) {
+    let changed = false;
+    Object.keys(all).forEach((k) => {
+      const lk = k.toLowerCase();
+      if (lk === k) return;
+      const src = all[k];
+      const dst = all[lk];
+      if (dst && Array.isArray(dst.list) && Array.isArray(src.list)) {
+        // merge by id: keep entries the destination doesn't already have
+        const seen = new Set(dst.list.map((n) => n.id));
+        src.list.forEach((n) => { if (!seen.has(n.id)) dst.list.push(n); });
+        dst.list.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+      } else if (!dst) {
+        all[lk] = src;
+      }
+      delete all[k];
+      changed = true;
+    });
+    return changed;
+  },
+
   notifications(email) {
     const raw = localStorage.getItem(this.NOTIFS);
     const all = raw ? JSON.parse(raw) : {};
-    if (all[email] && all[email]._v === 2) return all[email].list;
+    if (typeof all !== "object" || all === null || Array.isArray(all)) {
+      // corrupted/legacy plain-array store: start clean rather than crash
+      all = {};
+    }
+    if (this._migrateNotifs(all)) {
+      localStorage.setItem(this.NOTIFS, JSON.stringify(all));
+    }
+    const key = this.nKey(email);
+    if (all[key] && all[key]._v === 2) return all[key].list;
     if (!this.isRoster(email)) {
       // New accounts start with an empty inbox — the demo seed is roster-only.
-      all[email] = { _v: 2, list: [] };
+      all[key] = { _v: 2, list: [] };
       localStorage.setItem(this.NOTIFS, JSON.stringify(all));
       return [];
     }
-    // DEMO seed covering all notification types from the spec.
+    // DEMO seed covering all notification types from the spec — assigned to
+    // the roster account that owns this inbox, never shared with others.
     // Stored as structured { msgKey, params } so the text is translated at
     // render time — switching language re-renders notifications in that
     // language. _v forces a reseed for users who have the old English seeds.
@@ -263,7 +309,7 @@ const ProfileStore = {
       { id: "n8", type: "points", msgKey: "dn_points", params: { pts: 5 }, date: "2026-12-02T08:05:00", read: false, link: "rewards.html" },
       { id: "n9", type: "achievement", msgKey: "dn_achievement", params: { name: "First Time Helper" }, date: "2026-11-20T18:00:00", read: true, link: "rewards.html" },
     ];
-    all[email] = { _v: 2, list: demo };
+    all[this.nKey(email)] = { _v: 2, list: demo };
     localStorage.setItem(this.NOTIFS, JSON.stringify(all));
     return demo;
   },
@@ -271,9 +317,12 @@ const ProfileStore = {
   saveNotifications(email, list) {
     const raw = localStorage.getItem(this.NOTIFS);
     const all = raw ? JSON.parse(raw) : {};
+    if (typeof all !== "object" || all === null || Array.isArray(all)) all = {};
+    this._migrateNotifs(all);
     // keep the _v wrapper so notifications() recognises the entry instead of
-    // reseeding the demo data and discarding saved changes
-    all[email] = { _v: 2, list };
+    // reseeding the demo data and discarding saved changes. Written under the
+    // lower-cased owner key ONLY — other users' inboxes are untouched.
+    all[this.nKey(email)] = { _v: 2, list };
     localStorage.setItem(this.NOTIFS, JSON.stringify(all));
     document.dispatchEvent(new CustomEvent("profile:changed"));
   },
@@ -1087,5 +1136,13 @@ document.addEventListener("DOMContentLoaded", () => {
 // (static markup is translated by applyLanguage's data-i18n pass).
 document.addEventListener("lang:changed", () => {
   if (!document.getElementById("profile-main")) return; // my-pet.html renders via pets.js
+  renderAll();
+});
+
+// Demo User Switch: immediately re-render every profile view (overview,
+// notifications, activity, reviews, auth card) for the newly selected user.
+document.addEventListener("session:changed", () => {
+  if (document.getElementById("pet-page")) return; // my-pet.html renders via pets.js
+  if (typeof initProfileTabs === "function") initProfileTabs(); // re-resolve ?user= view
   renderAll();
 });
