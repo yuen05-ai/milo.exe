@@ -73,7 +73,7 @@ const BorrowRewards = {
       borrowerId: txn.borrowerId,
       amount: this.AMOUNT,
       reason: `Successful lending: ${BorrowLife.txnItemSnapshot(txn).name}`,
-      itemSnapshot: BorrowLife.txnItemSnapshot(t),
+      itemSnapshot: BorrowLife.txnItemSnapshot(txn),
       status: "recorded",
       integrationStatus: "awaiting-integration", // future unified account rewards
       date: new Date().toISOString(),
@@ -89,7 +89,13 @@ const BorrowRewards = {
     });
     BorrowStore.addTxnEvent(txn.id, "reward-" + ref, "Lending reward recorded: +10 points (demo ledger, awaiting integration).");
     BorrowTx.sysMsg(txn.id, "Lending reward recorded: +10 points to the lender (Module 2 demo ledger).");
-    BorrowStore.notify(txn.ownerId, "reward", `+10 points for successfully lending ${BorrowLife.txnItemSnapshot(txn).name}! Thank you for lending.`, "txn:" + txn.id);
+    BorrowStore.notify(txn.ownerId, "reward", "sbn_reward", { item: BorrowLife.txnItemSnapshot(txn).name }, "txn:" + txn.id);
+    // Credit the SHARED points ledger (milo_rewards_v2) for the actual lender.
+    // Idempotent per transaction via eventRef; no borrower deduction (borrowing is free).
+    if (typeof Store !== "undefined" && typeof Store.awardIfNew === "function") {
+      const recipient = BorrowStore.userById(txn.ownerId);
+      Store.awardIfNew(ref, BorrowRewards.AMOUNT, `Lent “${BorrowLife.txnItemSnapshot(txn).name}” (+10 lending points)`, "borrow");
+    }
     return reward;
   },
 
@@ -328,7 +334,7 @@ const BorrowRewards = {
     BorrowStore.updateTxn(txnId, { reviewSubmitted: rs });
     BorrowStore.addTxnEvent(txnId, "review-" + role + "-" + Date.now(),
       `${role === "borrower" ? "Borrower" : "Owner"} submitted a ${score}-star review.`);
-    BorrowStore.notify(recipientId, "review", `${me.name} left you a ${score}-star review.`, "txn:" + txnId);
+    BorrowStore.notify(recipientId, "review", "sbn_review", { who: me.name, score: score }, "txn:" + txnId);
     BorrowModule.toast("Review submitted. Thank you!");
     BorrowLife.afterTxnChange(txnId);
     return true;
@@ -459,7 +465,7 @@ const BorrowRewards = {
     });
     // private indicator in the reporter's own txn view only (no public effect)
     BorrowStore.addTxnEvent(txnId, "report-" + report.id, `${me.displayId} submitted an issue report (private).`);
-    BorrowStore.notify(me.id, "report", `Issue report saved: ${category}. Reference ${report.id}.`, "report:" + report.id);
+    BorrowStore.notify(me.id, "report", "sbn_report", { category: category, ref: report.id }, "report:" + report.id);
     BorrowModule.toast(`Your issue report has been saved. Reference: ${report.id}`);
     BorrowLife.afterTxnChange(txnId);
     return report;

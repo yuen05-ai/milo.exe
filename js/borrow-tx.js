@@ -109,9 +109,19 @@ const BorrowTx = {
 
   /* ================= Borrowing request form ================= */
 
+  /* Account-dependent mutations require a signed-in main account. Returns
+   * true when allowed; otherwise shows a sign-in prompt and returns false.
+   * Unauthenticated browsing stays available. */
+  requireSignIn() {
+    if (BorrowStore.sessionUser()) return true;
+    BorrowModule.toast(t("toast_signin_required"));
+    return false;
+  },
+
   openBorrowForm(itemId, preset) {
     const item = BorrowStore.findItem(itemId);
     if (!item) { BorrowModule.toast(t("toast_gone")); return; }
+    if (!this.requireSignIn()) return;
     const me = this.me();
     const owner = BorrowStore.ownerOfItem(item);
 
@@ -316,8 +326,10 @@ const BorrowTx = {
     // link conversation to txn + system message
     BorrowStore.updateConversationMeta(conv.id, { txnId: txn.id });
     BorrowStore.addMessage(conv.id, null, `Borrowing request submitted: ${qty}× ${item.name}, collection ${start.toLocaleString()} at ${location}, return ${end.toLocaleString()}. Status: Pending.`);
-    BorrowStore.notify(owner.id, "request", `${me.name} requested to borrow ${item.name}.`, "txn:" + txn.id);
-    if (conv.participants.includes(me.id)) BorrowStore.notify(me.id, "request", `Request sent to ${owner.name} for ${item.name}.`, "txn:" + txn.id);
+    // Two distinct notifications with two distinct recipients: the actual
+    // item owner and the submitting borrower.
+    BorrowStore.notify(owner.id, "request", "sbn_req_owner", { borrower: me.name, item: item.name }, "txn:" + txn.id);
+    BorrowStore.notify(me.id, "request", "sbn_req_borrower", { item: item.name, owner: owner.name }, "txn:" + txn.id);
 
     modal.hidden = true;
     BorrowModule.toast(`${t("tx_req_sent_a")}${owner.name}${t("tx_req_sent_b")}`);
@@ -361,7 +373,7 @@ const BorrowTx = {
     });
     const conv = BorrowStore.getOrCreateConversation(txn.itemId, txn.borrowerId, txn.ownerId, txn.id, null);
     BorrowStore.addMessage(conv.id, null, "Request accepted. Please confirm your collection arrangements below.");
-    BorrowStore.notify(txn.borrowerId, "accept", `Your request for ${item.name} was accepted. Confirm collection details.`, "txn:" + txn.id);
+    BorrowStore.notify(txn.borrowerId, "accept", "sbn_accepted", { owner: this.me().name, item: item.name }, "txn:" + txn.id);
     BorrowModule.toast(t("tx_accepted_res"));
     this.rerenderAll();
     return true;
@@ -374,7 +386,7 @@ const BorrowTx = {
     BorrowStore.updateTxn(txn.id, { status: this.STATUS.REJECTED });
     const conv = BorrowStore.getOrCreateConversation(txn.itemId, txn.borrowerId, txn.ownerId, txn.id, null);
     BorrowStore.addMessage(conv.id, null, "Request rejected by the owner.");
-    BorrowStore.notify(txn.borrowerId, "reject", `Your request for ${BorrowStore.findItem(txn.itemId)?.name || "an item"} was rejected.`, "txn:" + txn.id);
+    BorrowStore.notify(txn.borrowerId, "reject", "sbn_rejected", { owner: this.me().name, item: BorrowStore.findItem(txn.itemId)?.name || "an item" }, "txn:" + txn.id);
     BorrowModule.toast("Request rejected.");
     this.rerenderAll();
     return true;
@@ -389,7 +401,7 @@ const BorrowTx = {
     const conv = BorrowStore.getOrCreateConversation(txn.itemId, txn.borrowerId, txn.ownerId, txn.id, null);
     BorrowStore.addMessage(conv.id, null, "Request cancelled. Any reservation for this period was released.");
     const other = txn.borrowerId === this.me().id ? txn.ownerId : txn.borrowerId;
-    BorrowStore.notify(other, "cancel", `The borrowing request for ${BorrowStore.findItem(txn.itemId)?.name || "an item"} was cancelled.`, "txn:" + txn.id);
+    BorrowStore.notify(other, "cancel", "sbn_cancelled", { item: BorrowStore.findItem(txn.itemId)?.name || "an item" }, "txn:" + txn.id);
     BorrowModule.toast("Request cancelled.");
     this.rerenderAll();
     return true;
@@ -415,12 +427,12 @@ const BorrowTx = {
     if (BorrowStore.findTxn(txn.id).ownerConfirmedCollection && BorrowStore.findTxn(txn.id).borrowerConfirmedCollection) {
       BorrowStore.updateTxn(txn.id, { status: this.STATUS.READY });
       BorrowStore.addMessage(conv.id, null, "Both parties confirmed — this item is Ready for Collection. Handover confirmation comes in the next phase.");
-      BorrowStore.notify(txn.borrowerId, "ready", `Ready for Collection: ${BorrowStore.findItem(txn.itemId)?.name || ""} at ${txn.collectionLocation}.`, "txn:" + txn.id);
-      BorrowStore.notify(txn.ownerId, "ready", `Ready for Collection: ${BorrowStore.findItem(txn.itemId)?.name || ""} — hand it to ${BorrowStore.userById(txn.borrowerId)?.name || "the borrower"}.`, "txn:" + txn.id);
+      BorrowStore.notify(txn.borrowerId, "ready", "sbn_ready_borrower", { item: BorrowStore.findItem(txn.itemId)?.name || "", loc: txn.collectionLocation }, "txn:" + txn.id);
+      BorrowStore.notify(txn.ownerId, "ready", "sbn_ready_owner", { item: BorrowStore.findItem(txn.itemId)?.name || "", borrower: BorrowStore.userById(txn.borrowerId)?.name || "the borrower" }, "txn:" + txn.id);
       BorrowModule.toast(t("tx_both_ready"));
     } else {
       BorrowStore.notify(me.id === txn.ownerId ? txn.borrowerId : txn.ownerId, "collect",
-        `${me.name} confirmed collection. Your confirmation is needed.`, "txn:" + txn.id);
+        "sbn_collect_confirmed", { who: me.name, item: BorrowStore.findItem(txn.itemId)?.name || "your item" }, "txn:" + txn.id);
       BorrowModule.toast(t("tx_confirm_saved"));
     }
     this.rerenderAll();
@@ -466,7 +478,7 @@ const BorrowTx = {
     const conv = BorrowStore.getOrCreateConversation(txn.itemId, txn.borrowerId, txn.ownerId, txn.id, null);
     BorrowStore.addMessage(conv.id, null, `Collection details updated: ${start.toLocaleString()} at ${newLocation || txn.collectionLocation}. Both parties must confirm again.`);
     const other = txn.borrowerId === this.me().id ? txn.ownerId : txn.borrowerId;
-    BorrowStore.notify(other, "collect", `Collection details changed for ${item?.name || "your item"}. Re-confirm the new arrangement.`, "txn:" + txn.id);
+    BorrowStore.notify(other, "collect", "sbn_collect_updated", { item: item?.name || "your item" }, "txn:" + txn.id);
     BorrowModule.toast(t("tx_details_reset"));
     this.rerenderAll();
     return true;
@@ -825,10 +837,17 @@ const BorrowTx = {
     const form = panel.querySelector("#chat-form");
     form.addEventListener("submit", (e) => {
       e.preventDefault();
+      if (!this.requireSignIn()) return;
       const input = panel.querySelector("#chat-text");
       const text = input.value.trim();
       if (!text) return;
       BorrowStore.addMessage(conv.id, me.id, text);
+      // notify the recipient (never the sender) about the new message
+      const recipientId = conv.participants.find((p) => p !== me.id);
+      if (recipientId) {
+        BorrowStore.notify(recipientId, "message", "sbn_message",
+          { who: me.name, item: BorrowStore.findItem(conv.itemId)?.name || "an item" }, "conv:" + conv.id);
+      }
       input.value = "";
       this.renderChatPanel(conv);
       this.renderConversationList();
@@ -842,6 +861,7 @@ const BorrowTx = {
   /* ================= Community offers ================= */
 
   openOfferForm(requestId) {
+    if (!this.requireSignIn()) return;
     const r = BorrowStore.load().requests.find((x) => x.id === requestId);
     if (!r) return;
     const me = this.me();
@@ -911,7 +931,7 @@ const BorrowTx = {
         date: new Date().toISOString(),
       });
       BorrowStore.addMessage(conv.id, null, `Offer sent: ${item.name} for “${r.item}”. Duration requested: ${r.duration}.`);
-      BorrowStore.notify(requester.id, "offer", `${me.name} offered “${item.name}” for your request “${r.item}”.`, "offer:" + offer.id);
+      BorrowStore.notify(requester.id, "offer", "sbn_offer", { who: me.name, item: item.name, request: r.item }, "offer:" + offer.id);
       modal.hidden = true;
       BorrowModule.toast(t("offer_sent"));
       this.rerenderAll();
@@ -977,7 +997,7 @@ const BorrowTx = {
     });
     const conv = BorrowStore.getOrCreateConversation(o.itemId, o.requesterId, o.lenderId, txn.id, o.requestId);
     BorrowStore.addMessage(conv.id, null, "Offer accepted — borrowing request created and accepted. Please confirm your collection arrangements.");
-    BorrowStore.notify(o.lenderId, "accept", `${me.name} accepted your offer of ${item.name}. Confirm collection details.`, "txn:" + txn.id);
+    BorrowStore.notify(o.lenderId, "accept", "sbn_offer_accepted", { who: me.name, item: item.name }, "txn:" + txn.id);
     BorrowModule.toast(t("offer_accepted"));
     this.rerenderAll();
     return true;
@@ -988,7 +1008,7 @@ const BorrowTx = {
     if (!o || o.status !== "sent") return false;
     if (o.requesterId !== this.me().id) return false;
     BorrowStore.updateOffer(o.id, { status: "declined" });
-    BorrowStore.notify(o.lenderId, "offer", `${this.me().name} declined your offer.`, "req:" + o.requestId);
+    BorrowStore.notify(o.lenderId, "offer", "sbn_offer_declined", { who: this.me().name }, "req:" + o.requestId);
     BorrowModule.toast(t("offer_declined"));
     this.rerenderAll();
     return true;

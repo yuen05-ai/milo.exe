@@ -35,10 +35,16 @@ const Account = {
   // Configured university email domains (sample data — replace with backend config).
   DOMAINS: ["student.uum.edu.my", "uum.edu.my"],
 
-  // Sample pre-seeded accounts for trying login/public views.
+  // Sample pre-seeded accounts for trying login/public views. Mirrors the
+  // demo owners in js/borrow-data.js (BORROW_USERS) so Smart Borrowing
+  // identities, notifications and rewards resolve to real sign-in accounts.
   SAMPLES: [
     { email: "aisyah@student.uum.edu.my", name: "Nur Aisyah", verified: true },
     { email: "weijian@student.uum.edu.my", name: "Lim Wei Jian", verified: true },
+    { email: "danish@student.uum.edu.my", name: "Danish Hakim", verified: true },
+    { email: "meiling@student.uum.edu.my", name: "Choo Mei Ling", verified: true },
+    { email: "arvind@student.uum.edu.my", name: "Arvind Sivakumar", verified: true },
+    { email: "siti@student.uum.edu.my", name: "Siti Nurhaliza", verified: true },
   ],
 
   load() {

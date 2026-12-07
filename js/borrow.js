@@ -606,6 +606,7 @@ const BorrowModule = {
     scope.querySelectorAll("[data-wish]").forEach((btn) => {
       btn.addEventListener("click", (e) => {
         e.stopPropagation();
+        if (!BorrowTx.requireSignIn()) return;
         const on = BorrowWishlist.toggle(btn.dataset.wish);
         btn.classList.toggle("is-on", on);
         btn.setAttribute("aria-pressed", String(on));
@@ -993,6 +994,7 @@ const BorrowModule = {
   },
 
   openLendForm(existing) {
+    if (!BorrowTx.requireSignIn()) return;
     this.hideViews();
     this.showView("lend");
     const form = document.getElementById("lend-form");
@@ -1177,6 +1179,7 @@ const BorrowModule = {
   },
 
   submitLendForm() {
+    if (!BorrowTx.requireSignIn()) return;
     this.clearFieldErrors("lend-form");
     const get = (id) => (document.getElementById(id)?.value || "").trim();
     let bad = null;
@@ -1467,6 +1470,7 @@ const BorrowModule = {
   },
 
   openRequestForm(existing) {
+    if (!BorrowTx.requireSignIn()) return;
     // V2.7.8: ensure the Community Requests view is visible (callers may be in
     // browse / quickborrow / smart-search views), without re-rendering the grid
     const reqView = document.getElementById("view-requests");
@@ -1553,6 +1557,7 @@ const BorrowModule = {
   },
 
   submitRequestForm() {
+    if (!BorrowTx.requireSignIn()) return;
     this.clearFieldErrors("request-form");
     const get = (id) => (document.getElementById(id)?.value || "").trim();
     let bad = null;
