@@ -375,18 +375,7 @@ const BORROW_ITEMS = [
  * BORROW_USERS powers the Demo User Switcher. BORROW_CURRENT_USER is the default
  * identity for sessions created before the switcher existed (schema ≤ 2). */
 
-const BORROW_USERS = [
-  // email = demo account this user mirrors to (Account.SAMPLES in js/profile.js).
-  // usr-demo-self maps to whichever account is currently logged in (resolved at
-  // notify time). Users without an email stay borrow-module-only.
-  { id: "usr-demo-self", name: "Kai Wen", displayId: "KaiWen_UUM", rating: 4.8, trips: 7, email: "current" },
-  { id: "usr-aisyah", name: "Nur Aisyah", displayId: "Aisyah2399", rating: 4.9, trips: 23, email: "aisyah@student.uum.edu.my" },
-  { id: "usr-weijian", name: "Lim Wei Jian", displayId: "Weijian07", rating: 4.7, trips: 15, email: "weijian@student.uum.edu.my" },
-  { id: "usr-danish", name: "Danish Hakim", displayId: "Danish.03", rating: 4.8, trips: 31 },
-  { id: "usr-meiling", name: "Choo Mei Ling", displayId: "MeiLing_2", rating: 5.0, trips: 12 },
-  { id: "usr-arvind", name: "Arvind Sivakumar", displayId: "Arvind_S", rating: 4.6, trips: 9 },
-  { id: "usr-siti", name: "Siti Nurhaliza", displayId: "SitiNur_88", rating: 4.8, trips: 20 },
-];
+const BORROW_USERS = SAPE_DEMO_USERS; // canonical roster lives in js/demo-users.js
 
 /* Resolve a borrow user's notification email:
  * - "current"  -> the logged-in account (usr-demo-self plays the session user)

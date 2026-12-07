@@ -845,6 +845,9 @@ const I18N = {
     // account menu + Reset Demo
     menu_profile: "Profile",
     menu_reset_demo: "Reset Demo",
+    menu_switch_title: "Switch Demo User",
+    menu_switch_hint: "Switch the whole demo to this student",
+    menu_switch_done: "Now viewing: ",
     reset_title: "Reset demo?",
     reset_message: "This will reset everything for this account: your pet and its care progress, points balance and history, vouchers, check-ins, referrals, notifications, activity, reviews and profile fields — so you can try the whole demo from scratch.",
     reset_cancel: "Cancel",
@@ -1831,6 +1834,9 @@ const I18N = {
     invitecard_history: "Lihat sejarah rujukan →",
     menu_profile: "Profil",
     menu_reset_demo: "Set Semula Demo",
+    menu_switch_title: "Tukar Pengguna Demo",
+    menu_switch_hint: "Tukar seluruh demo kepada pelajar ini",
+    menu_switch_done: "Sedang melihat: ",
     reset_title: "Set semula demo?",
     reset_message: "Ini akan menetapkan semula semua perkara untuk akaun ini: haiwan anda dan kemajuan penjagaannya, baki mata dan sejarah, baucar, daftar harian, rujukan, pemberitahuan, aktiviti, ulasan dan medan profil — supaya anda boleh cuba seluruh demo dari permulaan.",
     reset_cancel: "Batal",
@@ -2717,6 +2723,65 @@ function fmtCountdown(ms) {
   return h > 0 ? `${h}h ${m}m` : `${m}m`;
 }
 
+/* ---------- Switch Demo User (account menu) ----------
+ * Reuses the canonical demo roster (js/demo-users.js — aliased as BORROW_USERS
+ * in js/borrow-data.js; no second list). Switching = signing the mapped demo
+ * account in via the SAME session mechanism as Account.login(), so every
+ * per-account store (points, notifications, activity, pets, referral codes,
+ * daily-game lockouts, borrow wishlists) re-derives from the new email.
+ *
+ * - Roster users with a real email: that account is signed in (created+verified
+ *   on the fly if it doesn't exist yet — demo-only, no password stored).
+ * - "current" (usr-demo-self): keeps the existing signed-in account untouched.
+ * - Roster users without an email: a linked demo account is created on the fly
+ *   (stable address <displayId>@student.uum.edu.my, borrowUserId tag) so the
+ *   borrow module's Demo User Switcher recognises the same persona later. */
+function demoSwitchableUsers() {
+  const roster = (typeof SAPE_DEMO_USERS !== "undefined" && SAPE_DEMO_USERS) || [];
+  return roster.filter((u) => u.email !== "current");
+}
+
+function demoSwitchToUser(userId) {
+  const u = demoSwitchableUsers().find((x) => x.id === userId);
+  if (!u) return { ok: false, error: "Unknown demo user." };
+  let email = u.email;
+  if (!email) {
+    // persona without a demo account: derive a stable address from the user id
+    email = u.displayId.toLowerCase().replace(/[^a-z0-9]+/g, "") + "@student.uum.edu.my";
+  }
+  // DEMO: make sure the account exists + is verified (simulated auth — the
+  // real flow requires opening a verification email; the switcher skips that
+  // so personas are instantly usable).
+  if (typeof Account !== "undefined") {
+    if (!Account.find(email)) {
+      Account.load();
+      const list = Account.load();
+      list.push({ email, name: u.name, verified: true, faculty: "", location: "", badges: [], borrowUserId: u.id });
+      Account.save(list);
+    } else {
+      // existing account: tag it with the borrow persona id if unmapped
+      const list = Account.load();
+      const acc = list.find((a) => a.email.toLowerCase() === email.toLowerCase());
+      if (acc && !acc.borrowUserId) { acc.borrowUserId = u.id; Account.save(list); }
+    }
+    Account.verify(email);
+    localStorage.setItem(Account.SESSION, JSON.stringify({ email }));
+  } else {
+    // no profile.js on this page: write the session keys directly
+    const list = JSON.parse(localStorage.getItem("sape_punya_accounts") || "[]");
+    if (!list.some((a) => a.email.toLowerCase() === email.toLowerCase())) {
+      list.push({ email, name: u.name, verified: true, faculty: "", location: "", badges: [], borrowUserId: u.id });
+    }
+    localStorage.setItem("sape_punya_accounts", JSON.stringify(list));
+    localStorage.setItem("sape_punya_session", JSON.stringify({ email }));
+  }
+  // Reset in-memory caches so every module re-derives from the new identity
+  if (typeof Store !== "undefined") Store._wrap = null;
+  if (typeof BorrowStore !== "undefined") BorrowStore._sessionOverride = null;
+  document.dispatchEvent(new CustomEvent("session:changed"));
+  return { ok: true, user: u, email };
+}
+
 /* ---------- Header injection (shared across all pages) ---------- */
 
 // Minimal session reader for pages that don't load profile.js: mirrors
@@ -2801,6 +2866,20 @@ function buildHeader() {
             <div class="account-menu__dropdown" hidden>
               <a class="account-menu__item" href="profile.html" data-i18n="menu_profile">${t("menu_profile")}</a>
               <button class="account-menu__item account-menu__item--danger" id="reset-demo-btn" data-i18n="menu_reset_demo">${t("menu_reset_demo")}</button>
+              <div class="account-menu__divider"></div>
+              <p class="account-menu__section" data-i18n="menu_switch_title">${t("menu_switch_title")}</p>
+              <div class="account-menu__users" id="demo-user-list">
+                ${demoSwitchableUsers().map((u) => `
+                  <button type="button" class="account-menu__user${headerMe && u.email && headerMe.email.toLowerCase() === u.email.toLowerCase() ? " is-current" : ""}"
+                    data-demo-user="${u.id}" title="${t("menu_switch_hint")}">
+                    <span class="account-menu__user-avatar">${String(u.name || "?").split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase()}</span>
+                    <span class="account-menu__user-meta">
+                      <span class="account-menu__user-name">${u.name}</span>
+                      <span class="account-menu__user-id">${u.displayId} · ★ ${u.rating}</span>
+                    </span>
+                    ${headerMe && u.email && headerMe.email.toLowerCase() === u.email.toLowerCase() ? `<span class="account-menu__user-check">✓</span>` : ""}
+                  </button>`).join("")}
+              </div>
             </div>
           </div>
         </div>
@@ -2847,6 +2926,25 @@ function buildHeader() {
     menuDrop.querySelector("#reset-demo-btn")?.addEventListener("click", () => {
       closeMenu();
       openResetDemoModal();
+    });
+
+    // Switch Demo User: swap the signed-in account, then rebuild the header
+    // (avatar, points pill, notification badge) and let page modules re-render
+    // via the "session:changed" event.
+    menuDrop.querySelectorAll("[data-demo-user]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const res = demoSwitchToUser(btn.dataset.demoUser);
+        closeMenu();
+        if (!res.ok) { showToast(res.error || "Switch failed."); return; }
+        showToast(`${t("menu_switch_done")}${res.user.name}`);
+        buildHeader(); // refresh avatar, points pill, badge, menu state
+        document.dispatchEvent(new CustomEvent("profile:changed"));
+        if (typeof BorrowModule !== "undefined" && typeof BorrowModule.onUserSwitched === "function") {
+          BorrowModule.onUserSwitched();
+        } else if (typeof renderAll === "function") {
+          renderAll();
+        }
+      });
     });
   }
 

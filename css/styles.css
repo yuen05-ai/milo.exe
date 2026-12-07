@@ -269,6 +269,86 @@ body {
 
 .account-menu__item--danger { color: var(--danger, #c0392b); }
 
+/* --- Switch Demo User section inside the account dropdown --- */
+.account-menu__divider {
+  height: 1px;
+  background: var(--line);
+  margin: 6px 4px;
+}
+
+.account-menu__section {
+  margin: 2px 12px 6px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted, #8892a0);
+}
+
+.account-menu__users {
+  max-height: 240px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.account-menu__user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  padding: 7px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  font: inherit;
+  color: var(--ink);
+}
+
+.account-menu__user:hover { background: var(--bg); }
+
+.account-menu__user.is-current { background: var(--bg); }
+
+.account-menu__user-avatar {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--brand), var(--brand-deep));
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.account-menu__user-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.account-menu__user-name {
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.account-menu__user-id {
+  font-size: 0.72rem;
+  color: var(--muted, #8892a0);
+}
+
+.account-menu__user-check {
+  margin-left: auto;
+  color: var(--brand);
+  font-weight: 800;
+}
+
 /* Notification bell with unread badge (links to profile.html#notifications) */
 .notif-bell {
   position: relative;
@@ -2039,100 +2119,18 @@ input.auth-input:focus-visible {
   margin: 8px auto 0;
 }
 
-/* Signed out: hide the "Profile" title & subtitle above the sign-in card */
-.is-hidden-signed-out { display: none; }
-
 .auth-card {
   padding: 26px 26px 22px;
 }
 
-/* Redesigned sign-in card: flat white, rounded, soft shadow, no gradients */
-.auth-card,
-.profile-page .auth-card.card {
-  background: var(--surface);
-  border-radius: 22px;
-  box-shadow: 0 10px 30px rgba(30, 43, 58, 0.10);
-}
-
-.profile-page .auth-card.card::before { display: none; }
-
-.auth-card__head {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-bottom: 6px;
-}
-
-.auth-card__icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 52px;
-  height: 52px;
-  border-radius: 14px;
-  background: var(--brand-soft);
-  color: var(--brand);
-  flex-shrink: 0;
-}
-
 .auth-card__title {
-  margin: 0;
-  font-size: 1.75rem;
-  font-weight: 800;
-  color: var(--ink);
+  margin: 0 0 6px;
+  font-size: 1.35rem;
 }
 
 .auth-card .auth-status {
-  margin-bottom: 18px;
-  font-size: 1rem;
-  color: var(--ink-soft);
+  margin-bottom: 16px;
 }
-
-/* Email input with leading icon */
-.auth-input-wrap {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-
-.auth-input__icon {
-  position: absolute;
-  left: 14px;
-  display: inline-flex;
-  color: var(--ink-soft);
-  pointer-events: none;
-}
-
-.auth-input-wrap .auth-input,
-.auth-form .auth-input-wrap .auth-input {
-  width: 100%;
-  padding: 13px 14px 13px 44px;
-  font-size: 1rem;
-  background: var(--bg);
-  border-radius: 12px;
-}
-
-/* Solid full-width Sign in button */
-.auth-card__submit {
-  width: 100%;
-  border-radius: 999px;
-  padding: 14px 24px;
-  font-size: 1.05rem;
-  margin-top: 10px;
-}
-
-/* Forgot password: plain centred text link */
-.auth-forgot {
-  background: none;
-  border: none;
-  padding: 4px;
-  cursor: pointer;
-  font-weight: 700;
-  font-size: 0.95rem;
-  color: var(--brand);
-}
-
-.auth-forgot:hover { text-decoration: underline; }
 
 .auth-form {
   display: flex;
@@ -2142,10 +2140,12 @@ input.auth-input:focus-visible {
 
 .auth-label {
   font-weight: 700;
-  font-size: 1rem;
+  font-size: 0.9rem;
 }
 
 .auth-form .auth-input { padding: 11px 13px; font-size: 0.95rem; }
+
+.auth-form .btn-primary { margin-top: 6px; }
 
 .auth-result--error { color: var(--danger); font-weight: 600; }
 .auth-result--ok { color: var(--success); font-weight: 600; }
