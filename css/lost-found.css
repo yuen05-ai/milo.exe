@@ -315,8 +315,9 @@
 
 .lf-toolbar__row--kind { margin-top: 12px; }
 
-/* Sort select pushed to the right of the top row */
-.lf-toolbar__sort { margin-left: auto; }
+/* Sort select follows the search box (no auto-margin, so no dead gap
+ * between the textbox and the dropdown). */
+.lf-toolbar__sort { margin-left: 0; }
 
 /* Collapsible filter panel: four equal-width controls */
 .lf-filterpanel {
@@ -347,6 +348,10 @@
 .lf-clearall::before { content: "× "; }
 
 .lf-clearall:hover { text-decoration: underline; }
+
+/* "Clear all" sits at the right end of the chips row (below the Filters
+ * button) so the search textbox row has no trailing empty gap. */
+.lf-clearall--row { margin-left: auto; }
 
 .lf-clearall[hidden] { display: none; }
 

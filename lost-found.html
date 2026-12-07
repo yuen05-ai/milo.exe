@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Lost &amp; Found · milo.exe</title>
   <link rel="stylesheet" href="css/styles.css?v=103">
-  <link rel="stylesheet" href="css/lost-found.css?v=10">
+  <link rel="stylesheet" href="css/lost-found.css?v=12">
 <style>
 .lf-grid--overview {position:relative;isolation:isolate}
 .lf-grid--overview::before{content:"";position:absolute;inset:-10px -16px -16px;z-index:-1;border-radius:20px;background:#f4f7fb;pointer-events:none}
@@ -70,7 +70,6 @@
           <div class="lf-search">
             <input type="search" id="lf-search" class="lf-input lf-input--grow" placeholder="Search by item name — e.g. “calculator”" data-i18n-ph="lf_search_ph" aria-label="Search items by name">
           </div>
-          <button type="button" id="lf-filter-clear" class="lf-clearall" hidden data-i18n="lf_clear_all">Clear all</button>
           <select id="lf-sort" class="lf-input lf-toolbar__sort" aria-label="Sort results">
             <option value="new" data-i18n="lf_sort_new">Sort: Newest reports</option>
             <option value="match" data-i18n="lf_sort_match">Sort: AI similarity score</option>
@@ -81,6 +80,7 @@
           <button type="button" class="lf-chip is-active" data-kind="all" data-i18n="lf_chip_all">All</button>
           <button type="button" class="lf-chip" data-kind="lost" data-i18n="lf_chip_lost">Lost items</button>
           <button type="button" class="lf-chip" data-kind="found" data-i18n="lf_chip_found">Found items</button>
+          <button type="button" id="lf-filter-clear" class="lf-clearall lf-clearall--row" hidden data-i18n="lf_clear_all">Clear all</button>
         </div>
         <div class="lf-filterpanel" id="lf-filter-panel" hidden>
           <select id="lf-filter-category" class="lf-input" aria-label="Filter by category"><option value="" data-i18n="lf_filter_all_cat">All categories</option></select>
@@ -336,9 +336,9 @@
   </div>
 
   <!-- Reuses the shared toast markup/styles from css/styles.css + showToast() from main.js?v=98 -->
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>  <script src="js/main.js?v=208"></script>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>  <script src="js/main.js?v=209"></script>
   <script src="js/profile.js?v=206"></script>
-  <script src="js/lost-found.js?v=208"></script>
+  <script src="js/lost-found.js?v=209"></script>
   <script src="js/chat-launcher.js?v=10"></script>
   <script src="js/sape-assistant-knowledge.js?v=10"></script>
   <script src="js/sape-assistant.js?v=11"></script>

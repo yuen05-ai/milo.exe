@@ -18,7 +18,10 @@
  */
 
 const LF = {
-  KEY: "milo_lost_found_v2",
+  // v3: every record is owned by an account identity (signed-in email,
+  // lower-cased) instead of the literal "me", so accounts stop sharing
+  // one "You (demo student)" identity. The v2 blob (all-demo data) is retired.
+  KEY: "milo_lost_found_v3",
 
   CATEGORIES: ["Stationery", "Electronics", "Clothing & Accessories", "Personal Belongings", "Documents", "Sports Equipment", "Others"],
 
@@ -37,12 +40,23 @@ const LF = {
     "Others": "📦",
   },
 
-  // Demo users; "me" plays both roles in the demonstration flows.
+  // Demo users; the signed-in account is its own identity (see meId()).
+  // Seed records are owned by the roster accounts' emails; any other signed-in
+  // email gets a dynamic entry so its name renders correctly.
   USERS: {
     me: { id: "me", name: "You (demo student)" },
+    "aisyah@student.uum.edu.my": { id: "aisyah@student.uum.edu.my", name: "Nur Aisyah" },
+    "weijian@student.uum.edu.my": { id: "weijian@student.uum.edu.my", name: "Lim Wei Jian" },
     aisyah: { id: "aisyah", name: "Nur Aisyah" },
     weijian: { id: "weijian", name: "Lim Wei Jian" },
     farah: { id: "farah", name: "Farah Nadia" },
+  },
+
+  // Signed-in account email (lower-cased) or "guest". Records created while
+  // signed in are owned by this id; guest data stays under "guest".
+  meId() {
+    const me = typeof Account !== "undefined" ? Account.current() : null;
+    return me ? String(me.email).toLowerCase() : "guest";
   },
 
   TABS: [
@@ -68,7 +82,8 @@ const LF = {
     return {
       items: [
         {
-          id: "it-seed-1", kind: "lost", ownerId: "me",
+          // PUBLIC lost report (open) — demonstrates rule 1: visible to everyone
+          id: "it-seed-1", kind: "lost", ownerId: "weijian@student.uum.edu.my",
           name: "Casio Scientific Calculator", brand: "Casio", model: "FX-991EX",
           category: "Electronics", colour: "Black",
           desc: "Came with a slide-on hard cover.",
@@ -78,7 +93,9 @@ const LF = {
           status: "Potential Match",
         },
         {
-          id: "it-seed-2", kind: "found", ownerId: "aisyah",
+          // FOUND by Aisyah — matches Wei Jian's lost calculator above, so HE
+          // sees it via AI Matches (limited card); nobody else sees it anywhere
+          id: "it-seed-2", kind: "found", ownerId: "aisyah@student.uum.edu.my",
           name: "Casio Scientific Calculator", brand: "Casio", model: "FX-991EX",
           category: "Electronics", colour: "Black",
           desc: "Found on a desk after the afternoon lecture.",
@@ -88,7 +105,8 @@ const LF = {
           status: "Potential Match",
         },
         {
-          id: "it-seed-3", kind: "lost", ownerId: "weijian",
+          // second public lost report (different owner)
+          id: "it-seed-3", kind: "lost", ownerId: "aisyah@student.uum.edu.my",
           name: "Hydro Flask Water Bottle", brand: "Hydro Flask", model: "",
           category: "Personal Belongings", colour: "Mint green",
           desc: "24oz bottle with a sticker on it.",
@@ -98,6 +116,7 @@ const LF = {
           status: "Lost",
         },
         {
+          // FOUND with no matching lost report — private to Farah only
           id: "it-seed-4", kind: "found", ownerId: "farah",
           name: "Student ID Card Holder", brand: "", model: "",
           category: "Documents", colour: "Blue",
@@ -108,7 +127,8 @@ const LF = {
           status: "Found",
         },
         {
-          id: "it-seed-5", kind: "found", ownerId: "aisyah",
+          // FOUND with an ACTIVE claim by Wei Jian — he can still see it
+          id: "it-seed-5", kind: "found", ownerId: "aisyah@student.uum.edu.my",
           name: "Black Umbrella", brand: "", model: "",
           category: "Personal Belongings", colour: "Black",
           desc: "Compact umbrella left in the cafeteria.",
@@ -118,6 +138,7 @@ const LF = {
           status: "Claim Pending",
         },
         {
+          // CLOSED lost report — hidden from public Browse, owner still sees it
           id: "it-seed-6", kind: "lost", ownerId: "farah",
           name: "Wireless Earbuds", brand: "Anker", model: "Soundcore",
           category: "Electronics", colour: "White",
@@ -127,26 +148,30 @@ const LF = {
           status: "Closed",
         },
         {
-          id: "it-seed-7", kind: "found", ownerId: "me",
+          // RETURNED found item — completed handover history below is visible
+          // ONLY to Aisyah (finder) and Farah (claimant)
+          id: "it-seed-7", kind: "found", ownerId: "aisyah@student.uum.edu.my",
           name: "Anker Wireless Earbuds", brand: "Anker", model: "Soundcore",
           category: "Electronics", colour: "White",
           desc: "Charging case found near the court entrance.",
           chars: null, photo: "images/borrow-items/earbuds.png", date: d(4).date, time: "19:30",
           location: "Sports Centre", collection: "Sports Centre reception",
           verify: "Small blue dot of paint on the bottom of the case",
-          status: "Claim Pending",
+          status: "Returned",
         },
       ],
       claims: [
         {
-          id: "cl-seed-2", itemId: "it-seed-7", claimantId: "weijian", finderId: "me",
+          // active claim: Aisyah's found earbuds <- Farah claims
+          id: "cl-seed-2", itemId: "it-seed-7", claimantId: "farah", finderId: "aisyah@student.uum.edu.my",
           marking: "A blue dot of paint on the bottom of the case",
           condition: "Good, charges fine",
           extra: 'The right earbud has a small "L" sticker.',
-          status: "Pending", date: new Date(Date.now() - 3600e3).toISOString(),
+          status: "Accepted", date: new Date(Date.now() - 2 * 86400e3).toISOString(),
         },
         {
-          id: "cl-seed-1", itemId: "it-seed-5", claimantId: "weijian", finderId: "aisyah",
+          // active claim: Aisyah's found umbrella <- Wei Jian claims
+          id: "cl-seed-1", itemId: "it-seed-5", claimantId: "weijian", finderId: "aisyah@student.uum.edu.my",
           marking: "Carved initial “W” on the wooden handle",
           condition: "Good condition, umbrella opens smoothly",
           extra: "I bought it at the campus bookstore last semester.",
@@ -155,13 +180,15 @@ const LF = {
       ],
       handovers: [
         {
-          id: "hv-seed-1", itemId: "it-seed-6", claimantId: "farah", finderId: "aisyah",
+          // COMPLETED return of the found earbuds: Aisyah -> Farah. Only these
+          // two accounts see this history/chat (rule 4).
+          id: "hv-seed-1", itemId: "it-seed-7", claimantId: "farah", finderId: "aisyah@student.uum.edu.my",
           location: "Sports Centre reception", status: "Completed",
           finderConfirmed: true, claimantConfirmed: true,
-          rewardShown: true, date: new Date().toISOString(),
+          rewardShown: true, date: new Date(Date.now() - 86400e3).toISOString(),
           chat: [
             { from: "farah", text: "Hi! I can collect it tomorrow at the reception.", at: new Date(Date.now() - 86400e3).toISOString() },
-            { from: "aisyah", text: "Sure, I'll drop it off after my 2pm class.", at: new Date(Date.now() - 86400e3 + 3600e3).toISOString() },
+            { from: "aisyah@student.uum.edu.my", text: "Sure, I'll drop it off after my 2pm class.", at: new Date(Date.now() - 86400e3 + 3600e3).toISOString() },
           ],
         },
       ],
@@ -191,7 +218,16 @@ const LF = {
   },
 
   userName(id) {
-    return (this.USERS[id] || {}).name || "Unknown student";
+    const known = this.USERS[id];
+    if (known) return known.name;
+    // dynamic identity: any signed-in account email (id = the email) renders
+    // the local part; roster accounts are mapped above.
+    if (typeof id === "string" && id.includes("@")) {
+      const acc = typeof Account !== "undefined" ? Account.find(id) : null;
+      if (acc && acc.name) return acc.name;
+      return id.split("@")[0];
+    }
+    return "Unknown student";
   },
 
   /* ---------- AI matcher (DEMO scoring rule) ---------- */
@@ -236,22 +272,6 @@ const LF = {
     return { score: Math.min(100, score), reasons };
   },
 
-  computeMatches(data) {
-    const losts = data.items.filter((i) => i.kind === "lost" && !["Returned", "Closed"].includes(i.status));
-    const founds = data.items.filter((i) => i.kind === "found" && !["Returned", "Closed"].includes(i.status));
-    const matches = [];
-    for (const lost of losts) {
-      for (const found of founds) {
-        if (lost.ownerId === found.ownerId) continue;
-        const { score, reasons } = this.matchScore(lost, found);
-        if (score >= 40) {
-          matches.push({ id: lost.id + "~~" + found.id, lost, found, score, reasons });
-        }
-      }
-    }
-    return matches.sort((a, b) => b.score - a.score);
-  },
-
   matchLevel(score) {
     if (score >= 85) return "high";
     if (score >= 60) return "medium";
@@ -280,6 +300,86 @@ const LF = {
   },
 
   fmtWhen(item) { return `${item.date} · ${item.time}`; },
+
+  /* ================= Visibility rules (central) =================
+   * - LOST reports are public while open (not Returned/Closed).
+   * - FOUND reports are private: visible only to the finder who posted it,
+   *   to the owner of a matching open lost report (limited "possible match"
+   *   view — private verify details hidden elsewhere), and to a claimant with
+   *   an active claim/handover on it.
+   * - Returned/Closed records stay visible only to the two involved
+   *   accounts (finder + claimant via the linked handover/claim).
+   * - Signed-out guests see only open lost reports. */
+  isInvolved(record, who) {
+    const id = who || this.meId();
+    if (!record) return false;
+    if (record.ownerId === id || record.finderId === id || record.claimantId === id) return true;
+    // handover: also involved when it references one of my items
+    if (record.itemId && this.data) {
+      const item = this.data.items.find((i) => i.id === record.itemId);
+      if (item && item.ownerId === id) return true;
+    }
+    return false;
+  },
+
+  /* Active claim or handover involving me on this item? */
+  hasActiveClaimOrHandover(itemId, who) {
+    const id = who || this.meId();
+    const claims = (this.data.claims || []).filter((c) => c.itemId === itemId);
+    const handovers = (this.data.handovers || []).filter((h) => h.itemId === itemId);
+    return claims.some((c) =>
+        (c.claimantId === id || c.finderId === id) && c.status !== "Rejected") ||
+      handovers.some((h) => this.isInvolved(h, id));
+  },
+
+  canSee(item, who) {
+    const id = who || this.meId();
+    if (!item) return false;
+    if (item.kind === "lost") return !["Returned", "Closed"].includes(item.status) || this.isInvolved(item, id);
+    // found item
+    if (this.isInvolved(item, id)) return true;                        // (a) finder
+    if (this.hasActiveClaimOrHandover(item.id, id)) return true;       // (c) claimant
+    // (b) owner of a matching open lost report (via the demo matcher)
+    if (["Returned", "Closed"].includes(item.status)) return false;
+    const myOpenLost = (this.data.items || []).filter((i) =>
+      i.kind === "lost" && i.ownerId === id && !["Returned", "Closed"].includes(i.status));
+    return myOpenLost.some((lost) => lost.ownerId !== item.ownerId && this.matchScore(lost, item).score >= 40);
+  },
+
+  /* Items visible to the current viewer (guest → open lost reports only). */
+  visibleItems(data) {
+    const d = data || this.data;
+    return d.items.filter((i) => this.canSee(i));
+  },
+
+  /* Items shown in the PUBLIC Browse list: open lost reports only. */
+  publicItems(data) {
+    const d = data || this.data;
+    return d.items.filter((i) => i.kind === "lost" && !["Returned", "Closed"].includes(i.status));
+  },
+
+  /* Matches involving MY lost reports only, against found items the
+   * counterpart may be shown (private verify details are hidden by the
+   * renderers when I am not the finder). */
+  computeMatches(data) {
+    const id = this.meId();
+    const losts = data.items.filter((i) =>
+      i.kind === "lost" && !["Returned", "Closed"].includes(i.status) &&
+      (id === "guest" || i.ownerId === id));
+    const founds = data.items.filter((i) =>
+      i.kind === "found" && !["Returned", "Closed"].includes(i.status) && this.canSee(i, id));
+    const matches = [];
+    for (const lost of losts) {
+      for (const found of founds) {
+        if (lost.ownerId === found.ownerId) continue;
+        const { score, reasons } = this.matchScore(lost, found);
+        if (score >= 40) {
+          matches.push({ id: lost.id + "~~" + found.id, lost, found, score, reasons });
+        }
+      }
+    }
+    return matches.sort((a, b) => b.score - a.score);
+  },
 
   /* ---------- Boot ---------- */
 
@@ -552,7 +652,7 @@ const LF = {
       const item = {
         id: this.uid("it"),
         kind: "lost",
-        ownerId: "me",
+        ownerId: this.meId(),
         name: val("lf-lost-name"),
         brand: val("lf-lost-brand"),
         model: val("lf-lost-model"),
@@ -635,7 +735,7 @@ const LF = {
       const item = {
         id: this.uid("it"),
         kind: "found",
-        ownerId: "me",
+        ownerId: this.meId(),
         name: val("lf-found-name"),
         brand: val("lf-found-brand"),
         model: "",
@@ -817,11 +917,11 @@ const LF = {
     const matchScores = {};
     this.computeMatches(this.data).forEach((m) => {
       matchScores[m.lost.id] = Math.max(matchScores[m.lost.id] || 0, m.score);
-      matchScores[m.found.id] = Math.max(matchScores[m.found.id] || 0, m.score);
     });
 
-    let items = this.data.items.filter((i) => {
-      if (this.browseKind !== "all" && i.kind !== this.browseKind) return false;
+    // PUBLIC Browse: open LOST reports only. Found items are never listed
+    // here — the finder sees them in My Reports, the owner via AI Matches.
+    let items = this.publicItems().filter((i) => {
       if (q && !i.name.toLowerCase().includes(q)) return false;
       if (cat && i.category !== cat) return false;
       if (loc && i.location !== loc) return false;
@@ -841,7 +941,7 @@ const LF = {
   },
 
   itemCard(item, matchScore) {
-    const mine = item.ownerId === "me";
+    const mine = item.ownerId === this.meId();
     const flipFront = `
       <div class="lf-flip__face lf-flip__front">
         <div class="lf-flip__photo-wrap">${this.photoHtml(item, "lf-itemcard__photo")}</div>
@@ -928,6 +1028,9 @@ const LF = {
   openDetail(id) {
     const item = this.data.items.find((i) => i.id === id);
     if (!item) return;
+    // Central visibility guard: blocks detail access from stale rows, AI
+    // Matches links, or a direct hash/URL for items this viewer cannot see.
+    if (!this.canSee(item)) return;
 
     const flowIdx = this.STATUS_FLOW.indexOf(item.status);
     // Segmented progress bar: one 6px segment per STATUS_FLOW step, filled up
@@ -939,9 +1042,13 @@ const LF = {
     const flowLine = `<span class="lf-flowline"><strong>${this.statusLabel(item.status)}</strong> · ${t("lf_step_of").replace("{n}", flowIdx + 1).replace("{total}", this.STATUS_FLOW.length)}</span>`;
 
     const isFound = item.kind === "found";
-    const mine = item.ownerId === "me";
+    const mine = item.ownerId === this.meId();
+    // For a matched found item seen via AI Matches (not my post), the private
+    // collection point and ownership-verification details stay hidden — the
+    // finder reveals them only after the claim is accepted.
+    const limitedFound = isFound && !mine;
     const canClaim = isFound && !mine && !["Returned", "Closed"].includes(item.status);
-    const claims = this.data.claims.filter((c) => c.itemId === item.id);
+    const claims = mine ? this.data.claims.filter((c) => c.itemId === item.id) : [];
 
     // Label/value pair, skipped entirely when the value is empty (no "—").
     const pair = (label, value, full) => {
@@ -970,12 +1077,14 @@ const LF = {
       <dl class="lf-detailgrid">
         ${pair(isFound ? t("lf_dt_found_when") : t("lf_dt_lost_when"), this.fmtWhen(item))}
         ${pair(isFound ? t("lf_dt_found_loc") : t("lf_dt_lost_loc"), this.locLabel(item.location))}
-        ${isFound ? pair(t("lf_dt_collect_loc"), item.collection, true) : ""}
+        ${isFound && !limitedFound ? pair(t("lf_dt_collect_loc"), item.collection, true) : ""}
       </dl>
       <dl class="lf-detailgrid">
         ${pair(t("lf_dt_desc"), this.descLabel(item), true)}
         ${pair(t("lf_dt_ident"), item.chars, true)}
       </dl>
+      ${limitedFound && item.verify ? `
+      <p class="lf-finenote" style="padding:0">🔒 ${t("lf_verify_hidden_note")}</p>` : ""}
       <p class="lf-modal__reporter">${t("lf_reporter_line").replace("{who}", this.escape(this.userName(item.ownerId))).replace("{you}", mine ? " (" + t("lf_you") + ")" : "")}</p>
       <div class="lf-flow">
         <div class="lf-flowbar">${segHtml}</div>
@@ -1033,7 +1142,7 @@ const LF = {
 
   openClaimForm(itemId) {
     const item = this.data.items.find((i) => i.id === itemId);
-    if (!item) return;
+    if (!item || !this.canSee(item) || item.ownerId === this.meId()) return;
     this.openModal(`
       <h3>${t("lf_claim_form_title").replace("{name}", this.escape(this.itemLabel(item)))}</h3>
       <p class="lf-finenote" style="padding:0">${t("lf_claim_form_note")}</p>
@@ -1067,7 +1176,7 @@ const LF = {
       const claim = {
         id: this.uid("cl"),
         itemId,
-        claimantId: "me",
+        claimantId: this.meId(),
         finderId: item.ownerId,
         marking: document.getElementById("lf-claim-marking").value.trim(),
         condition: document.getElementById("lf-claim-condition").value.trim(),
@@ -1081,8 +1190,8 @@ const LF = {
       this.closeModal();
       showToast(t("lf_claim_submitted"));
       this.notify(t("lf_notify_claim_mine").replace("{name}", item.name), "claims");
-      if (item.ownerId !== "me") {
-        this.notify(t("lf_notify_claim_finder").replace("{who}", this.userName("me")).replace("{name}", item.name), "claims");
+      if (item.ownerId !== this.meId()) {
+        this.notify(t("lf_notify_claim_finder").replace("{who}", this.userName(this.meId())).replace("{name}", item.name), "claims");
       }
     });
   },
@@ -1130,8 +1239,8 @@ const LF = {
 
   handoverCard(hv) {
     const item = this.data.items.find((i) => i.id === hv.itemId);
-    const mineFinder = hv.finderId === "me";
-    const mineClaimant = hv.claimantId === "me";
+    const mineFinder = hv.finderId === this.meId();
+    const mineClaimant = hv.claimantId === this.meId();
     const bothDone = hv.finderConfirmed && hv.claimantConfirmed;
     const completed = hv.status === "Completed";
     const otherName = mineFinder ? this.userName(hv.claimantId) : this.userName(hv.finderId);
@@ -1145,8 +1254,8 @@ const LF = {
         ${chip(confirmed)}
       </div>`;
     const chatLog = (hv.chat || []).map((m) => `
-      <div class="lf-chat__msg ${m.from === "me" ? "lf-chat__msg--me" : "lf-chat__msg--them"}">
-        <p class="lf-chat__sender">${m.from === "me" ? t("lf_you_sender") : this.escape(this.userName(m.from))}</p>
+      <div class="lf-chat__msg ${m.from === this.meId() ? "lf-chat__msg--me" : "lf-chat__msg--them"}">
+        <p class="lf-chat__sender">${m.from === this.meId() ? t("lf_you_sender") : this.escape(this.userName(m.from))}</p>
         <p class="lf-chat__text">${this.escape(m.text)}</p>
         <time>${new Date(m.at).toLocaleString([], { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}</time>
       </div>`).join("");
@@ -1233,7 +1342,7 @@ const LF = {
       // Demo reward notification for the finder. Integration point: call
       // Store.awardIfNew("lf-return-" + item.id, 20, reason, "lostfound")
       // here once Module 3 cross-module wiring is approved.
-      if (!hv.rewardShown && hv.finderId === "me") {
+      if (!hv.rewardShown && hv.finderId === this.meId()) {
         hv.rewardShown = true;
         this.openModal(`
           <div class="lf-successbox">
@@ -1258,12 +1367,12 @@ const LF = {
     const text = input.value.trim();
     if (!text) return;
     hv.chat = hv.chat || [];
-    hv.chat.push({ from: "me", text, at: new Date().toISOString() });
+    hv.chat.push({ from: this.meId(), text, at: new Date().toISOString() });
     this.save(this.data);
     input.value = "";
 
     // Demo auto-reply from the other party so the chat feels alive.
-    const other = hv.finderId === "me" ? hv.claimantId : hv.finderId;
+    const other = hv.finderId === this.meId() ? hv.claimantId : hv.finderId;
     setTimeout(() => {
       hv.chat.push({
         from: other,
@@ -1318,7 +1427,7 @@ const LF = {
 
   openEdit(id) {
     const item = this.data.items.find((i) => i.id === id);
-    if (!item || item.ownerId !== "me") return;
+    if (!item || item.ownerId !== this.meId()) return;
     const isLost = item.kind === "lost";
     this.openModal(`
       <h3>${isLost ? t("lf_edit_lost") : t("lf_edit_found")}</h3>
@@ -1391,7 +1500,7 @@ const LF = {
 
   confirmDelete(id) {
     const item = this.data.items.find((i) => i.id === id);
-    if (!item || item.ownerId !== "me") return;
+    if (!item || item.ownerId !== this.meId()) return;
     this.openModal(`
       <h3>${t("lf_delete_title")}</h3>
       <p>${t("lf_delete_desc").replace("{name}", this.escape(this.itemLabel(item)))}</p>
@@ -1422,9 +1531,16 @@ const LF = {
 
   renderOverview() {
     const d = this.data;
+    const me = this.meId();
+    // Privacy: stats never leak other people's found items. Lost counts are
+    // public totals; found/claims/returned counts are personal to the viewer.
     const matches = this.computeMatches(d);
-    const pendingClaims = d.claims.filter((c) => c.status === "Pending").length;
-    const returned = d.items.filter((i) => i.status === "Returned").length;
+    const publicLost = this.publicItems(d);
+    const myFound = d.items.filter((i) => i.kind === "found" && i.ownerId === me);
+    const pendingClaims = d.claims.filter((c) =>
+      c.status === "Pending" && this.isInvolved(c)).length;
+    const returned = d.items.filter((i) =>
+      i.status === "Returned" && this.isInvolved(i)).length;
 
     const stat = (value, label, cls) => `
       <div class="lf-stat lf-stat--${cls}">
@@ -1432,8 +1548,8 @@ const LF = {
         <p class="lf-stat__label">${label}</p>
       </div>`;
     document.getElementById("lf-stats").innerHTML =
-      stat(d.items.filter((i) => i.kind === "lost").length, t("lf_stat_lost"), "lost") +
-      stat(d.items.filter((i) => i.kind === "found").length, t("lf_stat_found"), "found") +
+      stat(publicLost.length, t("lf_stat_lost"), "lost") +
+      stat(myFound.length, t("lf_stat_found"), "found") +
       stat(matches.length, t("lf_stat_matches"), "match") +
       stat(pendingClaims, t("lf_stat_pending"), "claims") +
       stat(returned, t("lf_stat_returned"), "returned");
@@ -1448,8 +1564,12 @@ const LF = {
         <div class="lf-minilist__side">${extra || this.statusBadge(item.status)}</div>
       </li>`;
 
-    const recentLost = d.items.filter((i) => i.kind === "lost").sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time)).slice(0, 4);
-    const recentFound = d.items.filter((i) => i.kind === "found").sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time)).slice(0, 4);
+    // public open lost reports + (signed-in) my own lost reports, newest first
+    const recentLost = publicLost.slice()
+      .sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time)).slice(0, 4);
+    // found items: only ones I posted (or am otherwise allowed to see)
+    const recentFound = d.items.filter((i) => i.kind === "found" && this.canSee(i))
+      .sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time)).slice(0, 4);
     document.getElementById("lf-recent-lost").innerHTML =
       recentLost.map((i) => mini(i)).join("") || `<li class="lf-empty-min">${t("lf_no_lost_reports")}</li>`;
     document.getElementById("lf-recent-found").innerHTML =
@@ -1473,8 +1593,9 @@ const LF = {
       "Student Centre": S('<circle cx="9" cy="8" r="3"/><path d="M3.5 20c.5-3.5 2.7-5.5 5.5-5.5s5 2 5.5 5.5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.6c2.6.3 4.1 2.2 4.5 5.4"/>'),
     };
     const counts = this.LOCATIONS.map((loc) => ({
+      // public lost reports only (heatmap is a public stat)
       loc,
-      n: d.items.filter((i) => i.location === loc && i.kind === "lost").length,
+      n: this.publicItems(d).filter((i) => i.location === loc).length,
     }));
     const total = counts.reduce((s, c) => s + c.n, 0);
     const totalBadge = document.getElementById("lf-heatmap-total");
@@ -1512,7 +1633,7 @@ const LF = {
       const title = m.lost.name === m.found.name
         ? this.escape(m.lost.name)
         : `${this.escape(m.lost.name)} ↔ ${this.escape(m.found.name)}`;
-      const side = (item, kindLabel, cls) => `
+      const side = (item, kindLabel, cls, limited) => `
         <div class="lf-matchcard__side">
           ${this.photoHtml(item, "lf-thumb")}
           <div class="lf-matchcard__sideinfo">
@@ -1521,8 +1642,12 @@ const LF = {
             <p class="lf-matchcard__line">${this.catLabel(item.category)} · ${this.escape(item.colour || "")}</p>
             <p class="lf-matchcard__line">${this.locLabel(item.location)} · ${this.fmtWhen(item)}</p>
             <p class="lf-matchcard__line">${t("lf_reported_by_line").replace("{who}", this.escape(this.userName(item.ownerId)))}</p>
+            ${limited ? `<p class="lf-matchcard__line">🔒 ${t("lf_match_limited")}</p>` : ""}
           </div>
         </div>`;
+      // Found side is a LIMITED "possible match" card unless I am the finder:
+      // no collection point / private verification details are shown here.
+      const iAmFinder = m.found.ownerId === this.meId();
       return `
         <div class="lf-matchcard lf-matchcard--${level}">
           <div class="lf-matchcard__head">
@@ -1535,8 +1660,8 @@ const LF = {
           <div class="lf-scorebar"><span class="lf-scorebar__fill--${level}" style="width:${m.score}%"></span></div>
           <p class="lf-matchcard__caption">${t("lf_similarity")}</p>
           <div class="lf-matchcard__grid">
-            ${side(m.lost, t("lf_k_lost"), "lost")}
-            ${side(m.found, t("lf_k_found"), "found")}
+            ${side(m.lost, t("lf_k_lost"), "lost", false)}
+            ${side(m.found, t("lf_k_found"), "found", !iAmFinder)}
           </div>
           <details class="lf-matchcard__why">
             <summary>${t("lf_why").replace("{n}", m.reasons.length)}</summary>
@@ -1545,7 +1670,7 @@ const LF = {
           <div class="lf-matchcard__actions">
             <button type="button" class="btn-secondary btn-small" data-m-lost="${m.lost.id}">${t("lf_view_lost")}</button>
             <button type="button" class="btn-secondary btn-small" data-m-found="${m.found.id}">${t("lf_view_found")}</button>
-            ${m.found.ownerId !== "me" && !["Returned", "Closed"].includes(m.found.status)
+            ${!iAmFinder && !["Returned", "Closed"].includes(m.found.status)
               ? `<button type="button" class="btn-primary btn-small" data-m-claim="${m.found.id}">${t("lf_submit_claim")}</button>` : ""}
           </div>
         </div>`;
@@ -1560,7 +1685,7 @@ const LF = {
   },
 
   renderMyReports() {
-    const mine = this.data.items.filter((i) => i.ownerId === "me");
+    const mine = this.data.items.filter((i) => i.ownerId === this.meId());
     const matchScores = {};
     this.computeMatches(this.data).forEach((m) => {
       matchScores[m.lost.id] = Math.max(matchScores[m.lost.id] || 0, m.score);
@@ -1576,7 +1701,9 @@ const LF = {
       myFound.map((i) => this.itemCard(i, matchScores[i.id])).join("") ||
       `<div class="lf-empty" style="grid-column:1/-1"><div class="lf-empty__icon">📦</div><h3>${t("lf_no_found")}</h3><p>${t("lf_no_found_desc")}</p></div>`;
 
-    const myMatches = this.computeMatches(this.data).filter((m) => m.lost.ownerId === "me" || m.found.ownerId === "me");
+    // AI Matches tab shows matches for MY lost reports only (rule 3); the
+    // computeMatches helper already filters both sides by visibility.
+    const myMatches = this.computeMatches(this.data);
     const row = (title, meta, side, detailId) => `
       <li data-detail="${detailId}" role="button" tabindex="0">
         <div class="lf-minilist__meta"><p class="lf-minilist__title">${title}</p><p class="lf-minilist__sub">${meta}</p></div>
@@ -1590,7 +1717,7 @@ const LF = {
         m.found.id)).join("") ||
       `<li class="lf-empty-min">${t("lf_no_mymatches")}</li>`;
 
-    const myClaims = this.data.claims.filter((c) => c.claimantId === "me");
+    const myClaims = this.data.claims.filter((c) => c.claimantId === this.meId());
     document.getElementById("lf-my-claims").innerHTML =
       myClaims.map((c) => {
         const item = this.data.items.find((i) => i.id === c.itemId);
@@ -1600,7 +1727,7 @@ const LF = {
           this.statusBadge(c.status), c.itemId);
       }).join("") || `<li class="lf-empty-min">${t("lf_no_claims")}</li>`;
 
-    const myHandovers = this.data.handovers.filter((h) => h.finderId === "me" || h.claimantId === "me");
+    const myHandovers = this.data.handovers.filter((h) => h.finderId === this.meId() || h.claimantId === this.meId());
     document.getElementById("lf-my-handovers").innerHTML =
       myHandovers.map((h) => {
         const item = this.data.items.find((i) => i.id === h.itemId);
@@ -1618,13 +1745,16 @@ const LF = {
   },
 
   renderClaims() {
-    const myClaims = this.data.claims.filter((c) => c.claimantId === "me");
-    const incoming = this.data.claims.filter((c) => c.finderId === "me");
-    // Active handovers first, Completed/Returned after (sorted copy only).
-    const handovers = this.data.handovers.slice().sort((a, b) => {
-      const done = (h) => h.status === "Completed" ? 1 : 0;
-      return done(a) - done(b);
-    });
+    const myClaims = this.data.claims.filter((c) => c.claimantId === this.meId());
+    const incoming = this.data.claims.filter((c) => c.finderId === this.meId());
+    // History (handovers incl. chat, claims) is visible only to the two
+    // involved accounts (finder + claimant) — never to other users/guests.
+    const handovers = this.data.handovers
+      .filter((h) => this.isInvolved(h))
+      .sort((a, b) => {
+        const done = (h) => h.status === "Completed" ? 1 : 0;
+        return done(a) - done(b);
+      });
 
     const claimRow = (c, incomingView) => {
       const item = this.data.items.find((i) => i.id === c.itemId);
