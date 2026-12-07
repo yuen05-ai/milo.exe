@@ -1,0 +1,29 @@
+.profile-page .profile-hero{display:grid;grid-template-columns:1.2fr 1fr;align-items:center;gap:24px;padding:clamp(18px,3vw,36px);background:linear-gradient(125deg,#fff3c7,#fffdf6 33%,#cde5ff);color:var(--ink);box-shadow:none;border-radius:22px}
+[data-theme=dark] .profile-hero{background:linear-gradient(125deg,#34303a,#173759)}
+.profile-hero::before,.profile-hero::after,.profile-hero__chip:last-child,.profile-page .summary-tile::before{display:none}
+.profile-hero .profile-avatar{width:92px;height:92px;background:#2362ed;border:4px solid white;color:white;flex:none}
+.profile-hero .profile-avatar__inner{font-size:2rem}
+.profile-hero__name{color:var(--ink);font-size:1.75rem;overflow-wrap:anywhere}
+.profile-hero__badge{color:#164fc4;background:#dfedff}
+.profile-hero__chip{color:var(--ink);background:none;border:0;padding:0;white-space:normal}
+.profile-hero__chip:nth-child(2){order:-1}
+.profile-hero__edit{margin-top:15px;background:white;color:#195ada;border:1px solid currentColor;border-radius:10px}
+.profile-hero__edit::before{content:"✎  "}
+.profile-hero__edit:hover{background:#e9f2ff;color:#1242ae}
+.profile-hero__progress{margin:0;max-width:none;border-radius:16px;padding:22px;background:var(--surface);box-shadow:var(--shadow)}
+.voucher-heading{display:flex;align-items:center;gap:14px;font-size:.85rem;color:var(--ink-soft)}
+.voucher-heading strong{display:block;font-size:1.05rem;color:var(--ink)}
+.profile-hero__progress-label{margin:20px 0 9px;color:var(--ink-soft)}
+.profile-hero__progress-label b{color:var(--ink)}
+.profile-hero__bar{background:var(--line)}
+.profile-hero__bar-fill{background:#f7b916}
+#pview-overview .summary-tile{background:var(--surface);border:1px solid var(--line);box-shadow:0 4px 16px #12355808;padding:21px}
+#pview-overview .summary-tile:hover{border-color:var(--brand)}
+#pview-overview .summary-tile__label,#pview-overview .summary-tile__value{color:var(--ink);text-transform:none;letter-spacing:normal}
+#pview-overview .summary-tile__label{font-size:1rem}
+#pview-overview .summary-tile__label::before{border-radius:10px;background:#fff4d9;color:#dc9300;content:"☆";font-size:22px}
+#pview-overview .summary-tile:nth-child(2) .summary-tile__label::before{background:#dfedff;color:#2160df;content:"▤"}
+#pview-overview .summary-tile:nth-child(3) .summary-tile__label::before{background:#daf7f4;color:#07877d;content:"✓"}
+#pview-overview .summary-tile__hint{background:none;padding:0;color:var(--brand)}
+@media(max-width:960px){.profile-page .profile-hero{grid-template-columns:1fr}}
+@media(max-width:600px){.profile-hero__identity{flex-direction:column;text-align:center;width:100%}.profile-hero__name,.profile-hero__chips{justify-content:center}.profile-hero__progress{padding:15px}#pview-overview .summary-grid{grid-template-columns:1fr}}

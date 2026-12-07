@@ -18,7 +18,7 @@
  */
 
 const LF = {
-  KEY: "milo_lost_found_v3",
+  KEY: "milo_lost_found_v2",
 
   CATEGORIES: ["Stationery", "Electronics", "Clothing & Accessories", "Personal Belongings", "Documents", "Sports Equipment", "Others"],
 
@@ -73,7 +73,7 @@ const LF = {
           category: "Electronics", colour: "Black",
           desc: "Came with a slide-on hard cover.",
           chars: "Small scratch on the top-left corner of the cover",
-          photo: "images/lost-found/casio-calculator.jpg", date: d(2).date, time: "10:30",
+          photo: "images/borrow-items/calculator.png", date: d(2).date, time: "10:30",
           location: "Lecture Halls", collection: null, verify: null,
           status: "Potential Match",
         },
@@ -82,7 +82,7 @@ const LF = {
           name: "Casio Scientific Calculator", brand: "Casio", model: "FX-991EX",
           category: "Electronics", colour: "Black",
           desc: "Found on a desk after the afternoon lecture.",
-          chars: null, photo: "images/lost-found/casio-calculator.jpg", date: d(1).date, time: "15:45",
+          chars: null, photo: "images/borrow-items/calculator.png", date: d(1).date, time: "15:45",
           location: "Lecture Halls", collection: "Lecture Hall 3, front desk",
           verify: "Scratch mark on the top-left corner of the slide cover",
           status: "Potential Match",
@@ -93,7 +93,7 @@ const LF = {
           category: "Personal Belongings", colour: "Mint green",
           desc: "24oz bottle with a sticker on it.",
           chars: "Cat sticker near the base",
-          photo: "images/lost-found/hydro-flask.jpg", date: d(3).date, time: "13:20",
+          photo: "images/borrow-items/water-bottle.png", date: d(3).date, time: "13:20",
           location: "Library", collection: null, verify: null,
           status: "Lost",
         },
@@ -102,7 +102,7 @@ const LF = {
           name: "Student ID Card Holder", brand: "", model: "",
           category: "Documents", colour: "Blue",
           desc: "Lanyard included. Handed in at the counter.",
-          chars: null, photo: "images/lost-found/student-id-card-holder.jpg", date: d(1).date, time: "09:05",
+          chars: null, photo: "images/borrow-items/id-card-holder.png", date: d(1).date, time: "09:05",
           location: "Library", collection: "Library front desk",
           verify: "Hairline crack at the holder's bottom-right corner",
           status: "Found",
@@ -112,7 +112,7 @@ const LF = {
           name: "Black Umbrella", brand: "", model: "",
           category: "Personal Belongings", colour: "Black",
           desc: "Compact umbrella left in the cafeteria.",
-          chars: null, photo: "images/lost-found/black-umbrella.jpg", date: d(4).date, time: "14:00",
+          chars: null, photo: "images/borrow-items/umbrella-black.png", date: d(4).date, time: "14:00",
           location: "Cafeteria", collection: "Cafeteria stall 2",
           verify: "Wooden handle with a carved initial",
           status: "Claim Pending",
@@ -122,7 +122,7 @@ const LF = {
           name: "Wireless Earbuds", brand: "Anker", model: "Soundcore",
           category: "Electronics", colour: "White",
           desc: "Left charging case behind in the sports centre.",
-          chars: null, photo: "images/lost-found/wireless-earbuds.jpg", date: d(5).date, time: "18:10",
+          chars: null, photo: "images/borrow-items/earbuds.png", date: d(5).date, time: "18:10",
           location: "Sports Centre", collection: null, verify: null,
           status: "Closed",
         },
@@ -131,7 +131,7 @@ const LF = {
           name: "Anker Wireless Earbuds", brand: "Anker", model: "Soundcore",
           category: "Electronics", colour: "White",
           desc: "Charging case found near the court entrance.",
-          chars: null, photo: "images/lost-found/anker-wireless-earbuds.jpg", date: d(4).date, time: "19:30",
+          chars: null, photo: "images/borrow-items/earbuds.png", date: d(4).date, time: "19:30",
           location: "Sports Centre", collection: "Sports Centre reception",
           verify: "Small blue dot of paint on the bottom of the case",
           status: "Claim Pending",
@@ -271,7 +271,7 @@ const LF = {
   STATUS_FLOW: ["Lost", "Found", "Potential Match", "Claim Pending", "Verified", "Ready for Collection", "Returned", "Closed"],
 
   photoHtml(item, cls) {
-    if (item.photo) return `<img class="${cls}" src="${item.photo}" alt="${this.escape(item.name)}">`;
+    if (item.photo) return `<img class="${cls}" src="${item.photo}" alt="${this.escape(this.itemLabel(item))}">`;
     return `<div class="${cls} lf-itemcard__photo--${item.kind}" role="img" aria-label="" + t("lf_no_photo") + ">${this.ICONS[item.category] || "📦"}</div>`;
   },
 
@@ -386,6 +386,27 @@ const LF = {
   // Language-neutral value -> translated display label (data stays English).
   catLabel(c) { return t("lf_cat_" + c.replace(/[^a-z]+/gi, "_").toLowerCase().replace(/_+$/, "")) || c; },
   locLabel(l) { return t("lf_loc_" + l.replace(/[^a-z]+/gi, "_").toLowerCase().replace(/_+$/, "")) || l; },
+  // Seed descriptions are fixed demo strings, so they get BM translations via
+  // lf_desc_seed_* keys; user-entered descriptions fall back to the stored text.
+  itemLabel(item) {
+    if (getLang() !== "bm" || !this.SEED_DESCS.includes(item.desc)) return item.name;
+    return ({"Student ID Card Holder":"Pemegang Kad Pelajar","Casio Scientific Calculator":"Kalkulator Saintifik Casio","Hydro Flask Water Bottle":"Botol Air Hydro Flask","Wireless Earbuds":"Fon Telinga Tanpa Wayar","Anker Wireless Earbuds":"Fon Telinga Tanpa Wayar Anker","Black Umbrella":"Payung Hitam"})[item.name] || item.name;
+  },
+  descLabel(item) {
+    const idx = this.SEED_DESCS.indexOf(item.desc);
+    if (idx === -1) return item.desc;
+    const label = t("lf_desc_seed_" + (idx + 1));
+    return label === "lf_desc_seed_" + (idx + 1) ? item.desc : label;
+  },
+  SEED_DESCS: [
+    "Came with a slide-on hard cover.",
+    "Found on a desk after the afternoon lecture.",
+    "24oz bottle with a sticker on it.",
+    "Lanyard included. Handed in at the counter.",
+    "Compact umbrella left in the cafeteria.",
+    "Left charging case behind in the sports centre.",
+    "Charging case found near the court entrance.",
+  ],
   statusLabel(st) {
     const map = { "Lost": "lf_k_lost", "Found": "lf_k_found", "Potential Match": "lf_st_potential",
       "Claim Pending": "lf_st_claim", "Verified": "lf_st_verified", "Ready for Collection": "lf_st_ready",
@@ -825,11 +846,16 @@ const LF = {
       <div class="lf-flip__face lf-flip__front">
         <div class="lf-flip__photo-wrap">${this.photoHtml(item, "lf-itemcard__photo")}</div>
         <div class="lf-itemcard__body">
-          ${this.statusBadge(item.status)}
-          <h3 class="lf-itemcard__name">${this.escape(item.name)}</h3>
+          <div class="lf-itemcard__top">
+            <h3 class="lf-itemcard__name" title="${this.escape(this.itemLabel(item))}">${this.escape(this.itemLabel(item))}</h3>
+            ${this.statusBadge(item.status)}
+          </div>
           <p class="lf-itemcard__meta">${this.escape(item.category)} · ${this.escape(item.location)}</p>
           <p class="lf-itemcard__meta">${this.fmtWhen(item)}</p>
           ${matchScore >= 85 ? `<span class="lf-badge lf-badge--potential-match">🤖 ${t("lf_match_pct").replace("{n}", matchScore)}</span>` : ""}
+          <div class="lf-itemcard__actions">
+            <button type="button" class="btn-primary btn-small" data-detail="${item.id}">${t("lf_view_details")}</button>
+          </div>
           <span class="lf-flip__hint">${t("lf_flip_hint")} ⟳</span>
         </div>
       </div>`;
@@ -839,11 +865,11 @@ const LF = {
     const flipBack = `
       <div class="lf-flip__face lf-flip__back">
         <div class="lf-itemcard__top">
-          <h3 class="lf-itemcard__name" title="${this.escape(item.name)}">${this.escape(item.name)}</h3>
+          <h3 class="lf-itemcard__name" title="${this.escape(this.itemLabel(item))}">${this.escape(this.itemLabel(item))}</h3>
           ${this.statusBadge(item.status)}
         </div>
         <p class="lf-flip__sub">${item.kind === "lost" ? t("lf_k_lost") : t("lf_k_found")} · ${this.catLabel(item.category)} · ${this.escape(item.colour || "")}</p>
-        ${item.desc ? `<p class="lf-flip__desc">${this.escape(item.desc)}</p>` : ""}
+        ${item.desc ? `<p class="lf-flip__desc">${this.escape(this.descLabel(item))}</p>` : ""}
         <div class="lf-flip__divider"></div>
         <dl class="lf-flip__details">
           ${detailRow(t("lf_dt_brand"), item.brand)}
@@ -864,7 +890,7 @@ const LF = {
         </div>
       </div>`;
     return `
-      <article class="lf-itemcard lf-flip" tabindex="0" aria-label="${this.escape(item.name)} - click to flip for details">
+      <article class="lf-itemcard lf-flip" tabindex="0" aria-label="${this.escape(this.itemLabel(item))} - click to flip for details">
         <div class="lf-flip__inner">
           ${flipFront}
           ${flipBack}
@@ -928,7 +954,7 @@ const LF = {
         <div class="lf-modal__headtext">
           <p class="lf-modal__eyebrow lf-modal__eyebrow--${isFound ? "found" : "lost"}">${isFound ? t("lf_eyebrow_found") : t("lf_eyebrow_lost")}</p>
           <div class="lf-itemcard__top">
-            <h3>${this.escape(item.name)}</h3>
+            <h3>${this.escape(this.itemLabel(item))}</h3>
             ${this.statusBadge(item.status)}
           </div>
         </div>
@@ -947,7 +973,7 @@ const LF = {
         ${isFound ? pair(t("lf_dt_collect_loc"), item.collection, true) : ""}
       </dl>
       <dl class="lf-detailgrid">
-        ${pair(t("lf_dt_desc"), item.desc, true)}
+        ${pair(t("lf_dt_desc"), this.descLabel(item), true)}
         ${pair(t("lf_dt_ident"), item.chars, true)}
       </dl>
       <p class="lf-modal__reporter">${t("lf_reporter_line").replace("{who}", this.escape(this.userName(item.ownerId))).replace("{you}", mine ? " (" + t("lf_you") + ")" : "")}</p>
@@ -1009,7 +1035,7 @@ const LF = {
     const item = this.data.items.find((i) => i.id === itemId);
     if (!item) return;
     this.openModal(`
-      <h3>${t("lf_claim_form_title").replace("{name}", this.escape(item.name))}</h3>
+      <h3>${t("lf_claim_form_title").replace("{name}", this.escape(this.itemLabel(item)))}</h3>
       <p class="lf-finenote" style="padding:0">${t("lf_claim_form_note")}</p>
       <form id="lf-claim-form" class="lf-form" style="padding:0" novalidate>
         <p class="lf-form__err" id="lf-claim-err" hidden></p>
@@ -1131,7 +1157,7 @@ const LF = {
     return `
       <div class="lf-handover" data-hv="${hv.id}">
         <div class="lf-handover__head">
-          <h3>${t("lf_handover").replace("{name}", item ? this.escape(item.name) : t("lf_deleted_item"))}</h3>
+          <h3>${t("lf_handover").replace("{name}", item ? this.escape(this.itemLabel(item)) : t("lf_deleted_item"))}</h3>
           ${this.statusBadge(hv.status === "Completed" ? "Returned" : hv.status)}
         </div>
         <div class="lf-handover__people">
@@ -1213,7 +1239,7 @@ const LF = {
           <div class="lf-successbox">
             <div class="lf-successbox__icon">🎁</div>
             <h3>${t("lf_reward_title")}</h3>
-            <p>${t("lf_reward_desc").replace("{name}", this.escape(item.name))}</p>
+            <p>${t("lf_reward_desc").replace("{name}", this.escape(this.itemLabel(item)))}</p>
             <p><strong style="color:var(--gold)">${t("lf_reward_pts")}</strong></p>
             <p class="lf-finenote" style="padding:0">${t("lf_reward_note")}</p>
             <div class="modal__actions"><button type="button" class="btn-primary" data-lf-close>${t("lf_great")}</button></div>
@@ -1299,7 +1325,7 @@ const LF = {
       <form id="lf-edit-form" class="lf-form" style="padding:0" novalidate>
         <p class="lf-form__err" id="lf-edit-err" hidden></p>
         <label class="lf-field">${t("lf_f_name")} <em>*</em>
-          <input type="text" class="lf-input" id="lf-edit-name" maxlength="80" value="${this.escape(item.name)}">
+          <input type="text" class="lf-input" id="lf-edit-name" maxlength="80" value="${this.escape(this.itemLabel(item))}">
         </label>
         <div class="lf-fieldgrid" style="margin-top:10px">
           <label class="lf-field">${t("lf_f_category")} <em>*</em>
@@ -1368,7 +1394,7 @@ const LF = {
     if (!item || item.ownerId !== "me") return;
     this.openModal(`
       <h3>${t("lf_delete_title")}</h3>
-      <p>${t("lf_delete_desc").replace("{name}", this.escape(item.name))}</p>
+      <p>${t("lf_delete_desc").replace("{name}", this.escape(this.itemLabel(item)))}</p>
       <div class="modal__actions">
         <button type="button" class="btn-secondary" data-lf-close>${t("lf_cancel")}</button>
         <button type="button" class="btn-danger" id="lf-delete-confirm">${t("lf_delete")}</button>
@@ -1416,7 +1442,7 @@ const LF = {
       <li data-detail="${item.id}" role="button" tabindex="0">
         ${this.photoHtml(item, "lf-thumb")}
         <div class="lf-minilist__meta">
-          <p class="lf-minilist__title">${this.escape(item.name)}</p>
+          <p class="lf-minilist__title">${this.escape(this.itemLabel(item))}</p>
           <p class="lf-minilist__sub">${this.locLabel(item.location)} · ${this.fmtWhen(item)}</p>
         </div>
         <div class="lf-minilist__side">${extra || this.statusBadge(item.status)}</div>
@@ -1436,19 +1462,35 @@ const LF = {
 
     // Heatmap: count lost reports per location (demo data). The heatmap lives
     // inside a collapsed <details>; guard in case its host is ever missing.
+    // Outline stroke icons inherit the tile colour via currentColor.
+    const S = (d) => `<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+    const LOC_ICONS = {
+      "Library": S('<path d="M12 6c-1.8-1.4-4.2-2-8-2v14c3.8 0 6.2.6 8 2 1.8-1.4 4.2-2 8-2V4c-3.8 0-6.2.6-8 2z"/><path d="M12 6v14"/>'),
+      "Lecture Halls": S('<rect x="3" y="4" width="18" height="11" rx="1.5"/><path d="M7 8h6M7 11h9"/><path d="M12 15v3"/><path d="M8.5 21l3.5-3 3.5 3"/>'),
+      "Cafeteria": S('<path d="M7 3v7a2.5 2.5 0 0 0 5 0V3"/><path d="M9.5 3v18"/><path d="M17 3c-1.8 1.5-2.5 3.5-2.5 6 0 1.8 1 3 2.5 3v9"/><path d="M17 3v9"/>'),
+      "Residential Colleges": S('<path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/>'),
+      "Sports Centre": S('<path d="M4 12h16"/><rect x="2" y="9" width="3.5" height="6" rx="1"/><rect x="18.5" y="9" width="3.5" height="6" rx="1"/>'),
+      "Student Centre": S('<circle cx="9" cy="8" r="3"/><path d="M3.5 20c.5-3.5 2.7-5.5 5.5-5.5s5 2 5.5 5.5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.6c2.6.3 4.1 2.2 4.5 5.4"/>'),
+    };
     const counts = this.LOCATIONS.map((loc) => ({
       loc,
       n: d.items.filter((i) => i.location === loc && i.kind === "lost").length,
     }));
+    const total = counts.reduce((s, c) => s + c.n, 0);
+    const totalBadge = document.getElementById("lf-heatmap-total");
+    if (totalBadge) {
+      totalBadge.textContent = t("lf_heat_total_short").replace("{n}", total);
+      totalBadge.hidden = total === 0;
+    }
     const max = Math.max(...counts.map((c) => c.n), 1);
     const heatHost = document.getElementById("lf-heatmap");
     if (heatHost) heatHost.innerHTML = counts.map((c) => {
       const level = c.n === 0 ? 0 : Math.ceil((c.n / max) * 3);
       return `
         <div class="lf-heat lf-heat--level-${level}" title="${t("lf_lost_reports_in").replace("{n}", c.n).replace("{loc}", this.locLabel(c.loc))}">
-          <span class="lf-heat__name">📍 ${this.locLabel(c.loc)}</span>
-          <div class="lf-heat__bar"><span style="width:${Math.max((c.n / max) * 100, level ? 12 : 0)}%"></span></div>
-          <span class="lf-heat__count">${t("lf_lost_report_n").replace("{n}", c.n)}</span>
+          <span class="lf-heat__icon" aria-hidden="true">${LOC_ICONS[c.loc] || ""}</span>
+          <span class="lf-heat__name">${this.locLabel(c.loc)}</span>
+          <span class="lf-heat__count" aria-label="${t("lf_lost_report_n").replace("{n}", c.n)}">${c.n}</span>
         </div>`;
     }).join("");
 
@@ -1475,7 +1517,7 @@ const LF = {
           ${this.photoHtml(item, "lf-thumb")}
           <div class="lf-matchcard__sideinfo">
             <p class="lf-matchcard__kind lf-matchcard__kind--${cls}">${kindLabel}</p>
-            <p class="lf-matchcard__itemname">${this.escape(item.name)}</p>
+            <p class="lf-matchcard__itemname">${this.escape(this.itemLabel(item))}</p>
             <p class="lf-matchcard__line">${this.catLabel(item.category)} · ${this.escape(item.colour || "")}</p>
             <p class="lf-matchcard__line">${this.locLabel(item.location)} · ${this.fmtWhen(item)}</p>
             <p class="lf-matchcard__line">${t("lf_reported_by_line").replace("{who}", this.escape(this.userName(item.ownerId)))}</p>
@@ -1553,7 +1595,7 @@ const LF = {
       myClaims.map((c) => {
         const item = this.data.items.find((i) => i.id === c.itemId);
         return row(
-          `${t("lf_claim_prefix").replace("{name}", item ? this.escape(item.name) : t("lf_deleted_item"))}`,
+          `${t("lf_claim_prefix").replace("{name}", item ? this.escape(this.itemLabel(item)) : t("lf_deleted_item"))}`,
           `${t("lf_submitted").replace("{when}", new Date(c.date).toLocaleString()).replace("{who}", this.escape(this.userName(c.finderId)))}`,
           this.statusBadge(c.status), c.itemId);
       }).join("") || `<li class="lf-empty-min">${t("lf_no_claims")}</li>`;
@@ -1563,7 +1605,7 @@ const LF = {
       myHandovers.map((h) => {
         const item = this.data.items.find((i) => i.id === h.itemId);
         return row(
-          `${t("lf_handover").replace("{name}", item ? this.escape(item.name) : t("lf_deleted_item"))}`,
+          `${t("lf_handover").replace("{name}", item ? this.escape(this.itemLabel(item)) : t("lf_deleted_item"))}`,
           `${this.locLabel(h.location)} · ${new Date(h.date).toLocaleDateString()} · ${this.statusLabel(h.status)}`,
           this.statusBadge(h.status === "Completed" ? "Returned" : "Ready for Collection"), h.itemId);
       }).join("") || `<li class="lf-empty-min">${t("lf_no_handovers")}</li>`;
@@ -1594,7 +1636,7 @@ const LF = {
         <li data-detail="${c.itemId}" role="button" tabindex="0">
           <div class="lf-minilist__meta">
             <div class="lf-claimrow__top">
-              <p class="lf-minilist__title">${item ? this.escape(item.name) : t("lf_deleted_item")}</p>
+              <p class="lf-minilist__title">${item ? this.escape(this.itemLabel(item)) : t("lf_deleted_item")}</p>
               ${this.statusBadge(c.status)}
             </div>
             <p class="lf-claimrow__who">${who} · ${when}</p>

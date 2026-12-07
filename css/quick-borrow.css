@@ -155,9 +155,8 @@
 
 /* ============ Module 2 secondary nav ============ */
 .modnav {
-  max-width: 1100px;
-  margin: 18px auto 0;
-  padding: 0 20px;
+  margin: 0 auto;
+  padding: 0;
 }
 .modnav__inner {
   display: flex;
@@ -311,9 +310,8 @@
 
 /* ============ Smart search (glass) ============ */
 .search-wrap {
-  max-width: 1100px;
   margin: 6px auto 0;
-  padding: 0 20px 8px;
+  padding: 0 0 8px;
 }
 .search-shell {
   background: var(--qb-card);
@@ -419,9 +417,8 @@
 
 /* ============ Section scaffolding ============ */
 .qb-section {
-  max-width: 1100px;
   margin: 0 auto;
-  padding: 18px 20px 0;
+  padding: 18px 0 0;
 }
 .qb-section__head {
   display: flex;
@@ -940,7 +937,7 @@
 }
 
 /* forms */
-.lend-form { max-width: 780px; }
+.lend-form { max-width: 1100px; }
 .lend-fieldset {
   border: none;
   margin: 0 0 22px;
