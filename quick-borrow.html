@@ -16,16 +16,25 @@
 
   <main class="page qb-page">
 
-    <!-- Module 2 secondary navigation -->
-    <nav class="modnav" aria-label="Smart Borrowing sections" id="modnav" hidden>
+    <!-- Workspace chrome: Back button (top-left), page title, then tab nav -->
+    <div id="sb-chrome" hidden>
       <button type="button" class="modnav__back" id="nav-back-landing" aria-label="Back to Smart Borrowing landing">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
           stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg>
         <span data-i18n="sb_back">Back</span>
       </button>
-      <div class="modnav__inner" id="borrow-nav"><!-- built by borrow.js --></div>
-      <div class="uswitch" id="user-switcher"></div>
-    </nav>
+      <div class="page-head" id="sb-page-head">
+        <div>
+          <h1 class="page__title" data-i18n="sb_title">Smart Borrowing</h1>
+          <p class="page__subtitle" data-i18n="sb_subtitle">Find what you need, share what you have.</p>
+        </div>
+      </div>
+      <!-- Module 2 secondary navigation -->
+      <nav class="modnav" aria-label="Smart Borrowing sections" id="modnav">
+        <div class="modnav__inner" id="borrow-nav"><!-- built by borrow.js --></div>
+        <div class="uswitch" id="user-switcher"></div>
+      </nav>
+    </div>
 
     <!-- Landing view: title + two Bento entry cards -->
     <section class="hero landing-view" id="view-landing" aria-label="Smart Borrowing landing">
@@ -217,6 +226,16 @@
         </div>
         <div class="qb-results" id="qb-results" aria-live="polite"></div>
       </div>
+
+      <!-- Available Now: borrowable items from the shared catalogue -->
+      <div class="qb-section__head qb-available" id="qb-available">
+        <div>
+          <h2 class="qb-section__title" data-i18n="sb_avail_title">Available Now</h2>
+          <p class="qb-section__hint" data-i18n="sb_avail_sub">Borrow these items right away — no waiting needed.</p>
+        </div>
+        <p class="result-line"><strong id="qb-available-count">0</strong> <span data-i18n="sb_items_found">items found</span></p>
+      </div>
+      <div class="item-grid" id="qb-available-grid"><!-- built by borrow.js --></div>
     </section>
 
     <!-- ================= Wishlist view ================= -->
@@ -666,8 +685,8 @@
 
   <div class="toast" id="toast" role="status"></div>
 
-  <script src="js/main.js?v=101"></script>
-  <script src="js/borrow-data.js?v=102"></script>
+  <script src="js/main.js?v=102"></script>
+  <script src="js/borrow-data.js?v=103"></script>
   <script src="js/qb-datetime.js?v=2"></script>
   <script src="js/borrow.js?v=101"></script>
   <script src="js/borrow-tx.js?v=101"></script>

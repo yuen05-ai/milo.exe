@@ -18,7 +18,7 @@
       home_cta_explore: "Explore SapePunya",
       home_cta_how: "Discover How It Works",
       home_about_title: "A Smarter Way to Share on Campus",
-      home_about_desc: "Sape Punya means “it belongs to everyone”. SapePunya is a student-focused campus sharing platform designed to make university life easier. Whether you have misplaced your belongings, need something temporarily, or want to help another student, SapePunya brings everyone together through a simple and convenient digital platform.",
+      home_about_desc: "Sape Punya is Malay slang for “whose is it?” — the question we ask when we find a lost item or need to borrow something. SapePunya is a student-focused campus sharing platform designed to make university life easier. Whether you have misplaced your belongings, need something temporarily, or want to help another student, SapePunya helps everyone find out whose it is and get it back to them through a simple and convenient digital platform.",
       home_benefit_convenience: "Convenience",
       home_benefit_convenience_desc: "Access multiple campus services in one platform.",
       home_benefit_community: "Community",
@@ -70,7 +70,6 @@
       home_final_desc: "Join the SapePunya community and start discovering a smarter way to find, borrow and share.",
       home_final_cta1: "Get Started Today",
       home_final_cta2: "Explore Features",
-      home_footer: "© 2026 SapePunya",
     },
     bm: {
       home_title: "SapePunya — Cari. Pinjam. Kongsi.",
@@ -80,7 +79,7 @@
       home_cta_explore: "Terokai SapePunya",
       home_cta_how: "Lihat Cara Ia Berfungsi",
       home_about_title: "Cara Lebih Bijak untuk Berkongsi di Kampus",
-      home_about_desc: "Sape Punya bermaksud “ia milik semua orang”. SapePunya ialah platform perkongsian kampus untuk pelajar yang membuat kehidupan universiti lebih mudah. Sama ada anda hilang barangan, perlukan sesuatu buat sementara, atau ingin membantu pelajar lain, SapePunya menyatukan semua orang melalui satu platform digital yang mudah.",
+      home_about_desc: "Sape Punya ialah ungkapan santai bahasa Melayu yang bermaksud “siapa punya?” — soalan yang kita tanya apabila terjumpa barang tertinggal atau perlukan sesuatu untuk dipinjam. SapePunya ialah platform perkongsian kampus untuk pelajar yang membuat kehidupan universiti lebih mudah. Sama ada anda hilang barangan, perlukan sesuatu buat sementara, atau ingin membantu pelajar lain, SapePunya membantu semua orang mencari pemilik barang dan memulangkannya melalui satu platform digital yang mudah.",
       home_benefit_convenience: "Kemudahan",
       home_benefit_convenience_desc: "Akses pelbagai perkhidmatan kampus dalam satu platform.",
       home_benefit_community: "Komuniti",
@@ -132,7 +131,6 @@
       home_final_desc: "Sertai komuniti SapePunya dan mula menikmati cara lebih bijak untuk mencari, meminjam dan berkongsi.",
       home_final_cta1: "Mula Hari Ini",
       home_final_cta2: "Terokai Ciri-ciri",
-      home_footer: "© 2026 SapePunya",
     },
   };
 

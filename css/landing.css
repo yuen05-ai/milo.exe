@@ -268,3 +268,22 @@
   .lp-final__cta .btn-primary,
   .lp-final__cta .btn-secondary { flex: 1 1 100%; }
 }
+
+/* Task 5: responsive pass — landing sections
+   1024px: module/step grids tighten before collapsing; 400px: floats shrink
+   so the hero art never pushes the layout wider than the viewport. */
+@media (max-width: 1024px) {
+  .lp-modules { grid-template-columns: 1fr 1fr; }
+  .lp-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 768px) {
+  .lp-module__img { max-width: 160px; }
+  .lp-float { font-size: 0.8rem; padding: 7px 10px; }
+  .lp-hero__logo { max-width: 220px; height: auto; }
+}
+
+@media (max-width: 400px) {
+  .lp-section__inner { padding: 0 16px; }
+  .lp-float { display: none; }
+}

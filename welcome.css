@@ -214,7 +214,7 @@ body.welcome-body {
 /* ---------- full-bleed section (What is Sape Punya) ---------- */
 .welcome-about {
   max-width: none;
-  width: 100vw;
+  width: 100%;
   padding: 96px 24px;
   background: #fff;
   color: var(--ink, #1c2432);
@@ -437,4 +437,21 @@ body.welcome-body {
     transform: none !important;
     filter: none !important;
   }
+}
+
+/* Task 5: responsive pass — welcome page
+   100vw sections can exceed the visible width by the scrollbar width — cap to
+   100%; decorative blobs shrink on phones so the hero never overflows. */
+@media (max-width: 1024px) {
+  .welcome-about { width: 100%; padding: 72px 20px; }
+}
+
+@media (max-width: 560px) {
+  .welcome-hero::before { width: 180px; height: 180px; }
+  .welcome-hero::after { width: 200px; height: 200px; }
+  .welcome-hero { padding: 32px 16px; }
+}
+
+@media (max-width: 400px) {
+  .welcome-logo { width: clamp(100px, 30vw, 140px); }
 }

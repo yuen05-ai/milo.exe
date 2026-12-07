@@ -247,7 +247,9 @@ const ProfileStore = {
   saveNotifications(email, list) {
     const raw = localStorage.getItem(this.NOTIFS);
     const all = raw ? JSON.parse(raw) : {};
-    all[email] = list;
+    // keep the _v wrapper so notifications() recognises the entry instead of
+    // reseeding the demo data and discarding saved changes
+    all[email] = { _v: 2, list };
     localStorage.setItem(this.NOTIFS, JSON.stringify(all));
     document.dispatchEvent(new CustomEvent("profile:changed"));
   },
@@ -1019,12 +1021,7 @@ function renderAll() {
     document.getElementById("profile-subtitle").textContent = me
       ? (typeof t === "function" ? t("pf_sub_signedin") : "Your campus account, activity, reputation and notifications.")
       : (typeof t === "function" ? t("pf_sub_signedout") : "Sign in with your university email to access your campus profile.");
-    if (!me) {
-      // ?mode=register (e.g. from the welcome page Sign Up button) opens the
-      // registration card instead of the default sign-in card.
-      window.__authMode =
-        new URLSearchParams(location.search).get("mode") === "register" ? "register" : "signin";
-    }
+    if (!me) { window.__authMode = "signin"; }
 
     renderAuth();
     renderOverview();
@@ -1038,21 +1035,11 @@ function renderAll() {
       if (lb) lb.onclick = () => { Account.logout(); showToast("Logged out."); window.__authMode = "signin"; if (typeof buildHeader === "function") buildHeader(); renderAll(); };
     }
   } catch (ex) {
-    const d = document.createElement("div");
-    d.id = "js-error";
-    d.textContent = "JSERROR: " + (ex && ex.message) + (ex && ex.stack ? " | " + String(ex.stack).slice(0, 300) : "");
-    document.body.appendChild(d);
+    console.error(ex);
   }
 }
-
 /* ---------- Boot ---------- */
 
-window.addEventListener("error", (e) => {
-  const d = document.createElement("div");
-  d.id = "js-error";
-  d.textContent = "JSERROR: " + e.message + " @" + (e.lineno || "?");
-  document.body.appendChild(d);
-});
 
 document.addEventListener("DOMContentLoaded", () => {
   // On my-pet.html this file only provides the Account/ProfileStore stores;

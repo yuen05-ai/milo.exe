@@ -151,3 +151,10 @@
   cursor: pointer;
   font-family: inherit;
 }
+
+/* Task 5: responsive pass — datetime picker
+   Panel must always fit the viewport width and scroll inside itself. */
+@media (max-width: 560px) {
+  .qb-dtp__panel { max-width: calc(100vw - 24px); max-height: 80vh; overflow-y: auto; }
+  .qb-dtp__card { min-width: 0; width: 100%; }
+}

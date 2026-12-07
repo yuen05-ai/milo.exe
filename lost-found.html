@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Lost &amp; Found · milo.exe</title>
-  <link rel="stylesheet" href="css/styles.css?v=99">
-  <link rel="stylesheet" href="css/lost-found.css?v=8">
+  <link rel="stylesheet" href="css/styles.css?v=102">
+  <link rel="stylesheet" href="css/lost-found.css?v=10">
 </head>
 <body>
   <div id="site-header"></div>
@@ -58,87 +58,87 @@
       <div class="lf-toolbar card">
         <div class="lf-toolbar__row">
           <div class="lf-search">
-            <input type="search" id="lf-search" class="lf-input lf-input--grow" placeholder="Search by item name — e.g. “calculator”" aria-label="Search items by name">
+            <input type="search" id="lf-search" class="lf-input lf-input--grow" data-i18n-ph="lf_search_ph" placeholder="Search by item name — e.g. “calculator”" aria-label="Search items by name">
           </div>
-          <button type="button" id="lf-filter-clear" class="lf-clearall" hidden>Clear all</button>
+          <button type="button" id="lf-filter-clear" class="lf-clearall" hidden data-i18n="lf_clear_all">Clear all</button>
           <select id="lf-sort" class="lf-input lf-toolbar__sort" aria-label="Sort results">
-            <option value="new">Sort: Newest reports</option>
-            <option value="match">Sort: AI similarity score</option>
+            <option value="new" data-i18n="lf_sort_new">Sort: Newest reports</option>
+            <option value="match" data-i18n="lf_sort_match">Sort: AI similarity score</option>
           </select>
-          <button type="button" id="lf-filter-toggle" class="btn-secondary btn-small" aria-expanded="false" aria-controls="lf-filter-panel">Filters</button>
+          <button type="button" id="lf-filter-toggle" class="btn-secondary btn-small" aria-expanded="false" aria-controls="lf-filter-panel" data-i18n="lf_filters">Filters</button>
         </div>
         <div class="lf-toolbar__row lf-toolbar__row--kind">
-          <button type="button" class="lf-chip is-active" data-kind="all">All</button>
-          <button type="button" class="lf-chip" data-kind="lost">Lost items</button>
-          <button type="button" class="lf-chip" data-kind="found">Found items</button>
+          <button type="button" class="lf-chip is-active" data-kind="all" data-i18n="lf_chip_all">All</button>
+          <button type="button" class="lf-chip" data-kind="lost" data-i18n="lf_chip_lost">Lost items</button>
+          <button type="button" class="lf-chip" data-kind="found" data-i18n="lf_chip_found">Found items</button>
         </div>
         <div class="lf-filterpanel" id="lf-filter-panel" hidden>
-          <select id="lf-filter-category" class="lf-input" aria-label="Filter by category"><option value="">All categories</option></select>
-          <select id="lf-filter-location" class="lf-input" aria-label="Filter by campus location"><option value="">All locations</option></select>
+          <select id="lf-filter-category" class="lf-input" aria-label="Filter by category"><option value="" data-i18n="lf_filter_all_cat">All categories</option></select>
+          <select id="lf-filter-location" class="lf-input" aria-label="Filter by campus location"><option value="" data-i18n="lf_filter_all_loc">All locations</option></select>
           <input type="date" id="lf-filter-date" class="lf-input" aria-label="Filter by report date" title="Filter by report date">
-          <select id="lf-filter-status" class="lf-input" aria-label="Filter by status"><option value="">All statuses</option></select>
+          <select id="lf-filter-status" class="lf-input" aria-label="Filter by status"><option value="" data-i18n="lf_filter_all_status">All statuses</option></select>
         </div>
       </div>
       <div class="lf-cards" id="lf-browse-list"></div>
       <div class="lf-empty" id="lf-browse-empty" hidden>
         <div class="lf-empty__icon">🗂️</div>
-        <h3>No items match your filters</h3>
-        <p>Try clearing the search box or choosing a different category or location.</p>
-        <button type="button" id="lf-empty-clear" class="lf-clearall">Clear all filters</button>
+        <h3 data-i18n="lf_empty_browse_title">No items match your filters</h3>
+        <p data-i18n="lf_empty_browse_desc">Try clearing the search box or choosing a different category or location.</p>
+        <button type="button" id="lf-empty-clear" class="lf-clearall" data-i18n="lf_empty_clear">Clear all filters</button>
       </div>
     </section>
 
     <!-- ================= REPORT LOST ================= -->
     <section class="lf-view" id="lf-view-report-lost" role="tabpanel" aria-label="Report lost item">
       <div class="lf-formwrap card">
-        <div class="card__head"><h2 class="card__title">Report a lost item</h2><span class="card__hint">Photo optional</span></div>
+        <div class="card__head"><h2 class="card__title" data-i18n="lf_form_lost_title">Report a lost item</h2><span class="card__hint" data-i18n="lf_photo_opt">Photo optional</span></div>
         <form id="lf-form-lost" class="lf-form" novalidate>
           <p class="lf-form__err" id="lf-lost-err" hidden></p>
 
           <fieldset class="lf-fieldset">
-            <legend>Item photo <span class="lf-opt">(optional)</span></legend>
+            <legend><span data-i18n="lf_legend_photo">Item photo</span> <span class="lf-opt" data-i18n="lf_opt">(optional)</span></legend>
             <div class="lf-upload" id="lf-lost-upload">
               <input type="file" id="lf-lost-photo" accept="image/*" hidden>
               <button type="button" class="lf-upload__drop" id="lf-lost-upload-btn" aria-label="Upload item photo">
                 <span class="lf-upload__icon">📷</span>
-                <span>Upload a photo of the item<br><small>Helps the AI matcher.</small></span>
+                <span><span data-i18n="lf_upload_main">Upload a photo of the item</span><br><small data-i18n="lf_upload_hint">Helps the AI matcher.</small></span>
               </button>
               <div class="lf-upload__preview" id="lf-lost-preview" hidden>
                 <img id="lf-lost-preview-img" alt="Uploaded item preview">
                 <div class="lf-upload__preview-actions">
-                  <button type="button" class="btn-secondary btn-small" id="lf-lost-replace">Replace</button>
-                  <button type="button" class="btn-danger btn-small" id="lf-lost-remove">Remove</button>
+                  <button type="button" class="btn-secondary btn-small" id="lf-lost-replace" data-i18n="lf_replace">Replace</button>
+                  <button type="button" class="btn-danger btn-small" id="lf-lost-remove" data-i18n="lf_remove">Remove</button>
                 </div>
               </div>
             </div>
           </fieldset>
 
           <fieldset class="lf-fieldset">
-            <legend>Item details</legend>
+            <legend data-i18n="lf_legend_details">Item details</legend>
             <div class="lf-fieldgrid">
-              <label class="lf-field lf-field--wide">Item name <em>*</em>
+              <label class="lf-field lf-field--wide"><span data-i18n="lf_f_name">Item name</span> <em>*</em>
                 <input type="text" id="lf-lost-name" class="lf-input" maxlength="80" placeholder="e.g. Casio Scientific Calculator">
               </label>
-              <label class="lf-field">Category <em>*</em>
+              <label class="lf-field"><span data-i18n="lf_f_category">Category</span> <em>*</em>
                 <select id="lf-lost-category" class="lf-input"><option value="">Select category…</option></select>
               </label>
-              <label class="lf-field">Colour <em>*</em>
+              <label class="lf-field"><span data-i18n="lf_f_colour">Colour</span> <em>*</em>
                 <input type="text" id="lf-lost-colour" class="lf-input" maxlength="30" placeholder="e.g. Black">
               </label>
             </div>
             <details class="lf-more" id="lf-lost-more">
-              <summary>Add more details (optional)</summary>
+              <summary data-i18n="lf_more">Add more details (optional)</summary>
               <div class="lf-fieldgrid">
-                <label class="lf-field">Brand
+                <label class="lf-field"><span data-i18n="lf_f_brand">Brand</span>
                   <input type="text" id="lf-lost-brand" class="lf-input" maxlength="40" placeholder="e.g. Casio">
                 </label>
-                <label class="lf-field">Model
+                <label class="lf-field"><span data-i18n="lf_f_model">Model</span>
                   <input type="text" id="lf-lost-model" class="lf-input" maxlength="40" placeholder="e.g. FX-991EX">
                 </label>
-                <label class="lf-field lf-field--wide">Description
+                <label class="lf-field lf-field--wide"><span data-i18n="lf_f_desc">Description</span>
                   <textarea id="lf-lost-desc" class="lf-input" rows="3" maxlength="400" placeholder="Anything else that describes the item…"></textarea>
                 </label>
-                <label class="lf-field lf-field--wide">Additional identifying characteristics
+                <label class="lf-field lf-field--wide"><span data-i18n="lf_f_chars">Additional identifying characteristics</span>
                   <input type="text" id="lf-lost-chars" class="lf-input" maxlength="200" placeholder="e.g. scratch on the top-left corner, name sticker inside the cover">
                 </label>
               </div>
@@ -146,23 +146,23 @@
           </fieldset>
 
           <fieldset class="lf-fieldset">
-            <legend>Where &amp; when it was lost</legend>
+            <legend data-i18n="lf_legend_when">Where &amp; when it was lost</legend>
             <div class="lf-fieldgrid">
-              <label class="lf-field">Lost date <em>*</em>
+              <label class="lf-field"><span data-i18n="lf_f_lost_date">Lost date</span> <em>*</em>
                 <input type="date" id="lf-lost-date" class="lf-input">
               </label>
-              <label class="lf-field">Lost time <em>*</em>
+              <label class="lf-field"><span data-i18n="lf_f_lost_time">Lost time</span> <em>*</em>
                 <input type="time" id="lf-lost-time" class="lf-input">
               </label>
-              <label class="lf-field lf-field--wide">Last known campus location <em>*</em>
+              <label class="lf-field lf-field--wide"><span data-i18n="lf_f_lost_loc">Last known campus location</span> <em>*</em>
                 <select id="lf-lost-location" class="lf-input"><option value="">Select location…</option></select>
               </label>
             </div>
           </fieldset>
 
           <div class="lf-form__actions">
-            <button type="button" class="btn-secondary" id="lf-lost-clear">Clear form</button>
-            <button type="submit" class="btn-primary">Submit Lost Report</button>
+            <button type="button" class="btn-secondary" id="lf-lost-clear" data-i18n="lf_clear_form">Clear form</button>
+            <button type="submit" class="btn-primary" data-i18n="lf_submit_lost">Submit Lost Report</button>
           </div>
         </form>
       </div>
@@ -174,7 +174,7 @@
     <!-- ================= REPORT FOUND ================= -->
     <section class="lf-view" id="lf-view-report-found" role="tabpanel" aria-label="Report found item">
       <div class="lf-formwrap card">
-        <div class="card__head"><h2 class="card__title">Report a found item</h2><span class="card__hint">Photo recommended</span></div>
+        <div class="card__head"><h2 class="card__title" data-i18n="lf_form_found_title">Report a found item</h2><span class="card__hint" data-i18n="lf_photo_rec">Photo recommended</span></div>
         <form id="lf-form-found" class="lf-form" novalidate>
           <p class="lf-form__err" id="lf-found-err" hidden></p>
 
@@ -184,13 +184,13 @@
               <input type="file" id="lf-found-photo" accept="image/*" hidden>
               <button type="button" class="lf-upload__drop" id="lf-found-upload-btn" aria-label="Upload found item photo">
                 <span class="lf-upload__icon">📷</span>
-                <span>Upload a photo of the found item<br><small>A clear photo helps the owner recognise it.</small></span>
+                <span><span data-i18n="lf_upload_main">Upload a photo of the item</span><br><small data-i18n="lf_upload_found_hint">A clear photo helps the owner recognise it.</small></span>
               </button>
               <div class="lf-upload__preview" id="lf-found-preview" hidden>
                 <img id="lf-found-preview-img" alt="Uploaded item preview">
                 <div class="lf-upload__preview-actions">
-                  <button type="button" class="btn-secondary btn-small" id="lf-found-replace">Replace</button>
-                  <button type="button" class="btn-danger btn-small" id="lf-found-remove">Remove</button>
+                  <button type="button" class="btn-secondary btn-small" id="lf-found-replace" data-i18n="lf_replace">Replace</button>
+                  <button type="button" class="btn-danger btn-small" id="lf-found-remove" data-i18n="lf_remove">Remove</button>
                 </div>
               </div>
             </div>
@@ -199,23 +199,23 @@
           <fieldset class="lf-fieldset">
             <legend>Item details</legend>
             <div class="lf-fieldgrid">
-              <label class="lf-field lf-field--wide">Item name <em>*</em>
+              <label class="lf-field lf-field--wide"><span data-i18n="lf_f_name">Item name</span> <em>*</em>
                 <input type="text" id="lf-found-name" class="lf-input" maxlength="80" placeholder="e.g. Black water bottle">
               </label>
-              <label class="lf-field">Category <em>*</em>
+              <label class="lf-field"><span data-i18n="lf_f_category">Category</span> <em>*</em>
                 <select id="lf-found-category" class="lf-input"><option value="">Select category…</option></select>
               </label>
-              <label class="lf-field">Colour <span class="lf-opt">(optional)</span>
+              <label class="lf-field"><span data-i18n="lf_f_colour">Colour</span> <span class="lf-opt" data-i18n="lf_opt">(optional)</span>
                 <input type="text" id="lf-found-colour" class="lf-input" maxlength="30" placeholder="e.g. Black">
               </label>
             </div>
             <details class="lf-more" id="lf-found-more">
               <summary>Add more details (optional)</summary>
               <div class="lf-fieldgrid">
-                <label class="lf-field">Brand <span class="lf-opt">(optional)</span>
+                <label class="lf-field"><span data-i18n="lf_f_brand">Brand</span> <span class="lf-opt" data-i18n="lf_opt">(optional)</span>
                   <input type="text" id="lf-found-brand" class="lf-input" maxlength="40" placeholder="e.g. Casio">
                 </label>
-                <label class="lf-field lf-field--wide">Description
+                <label class="lf-field lf-field--wide"><span data-i18n="lf_f_desc">Description</span>
                   <textarea id="lf-found-desc" class="lf-input" rows="3" maxlength="400" placeholder="Describe the item as a finder would see it…"></textarea>
                 </label>
               </div>
@@ -223,38 +223,38 @@
           </fieldset>
 
           <fieldset class="lf-fieldset">
-            <legend>Where &amp; when it was found</legend>
+            <legend data-i18n="lf_legend_when_found">Where &amp; when it was found</legend>
             <div class="lf-fieldgrid">
-              <label class="lf-field">Found date <em>*</em>
+              <label class="lf-field"><span data-i18n="lf_f_found_date">Found date</span> <em>*</em>
                 <input type="date" id="lf-found-date" class="lf-input">
               </label>
-              <label class="lf-field">Found time <em>*</em>
+              <label class="lf-field"><span data-i18n="lf_f_found_time">Found time</span> <em>*</em>
                 <input type="time" id="lf-found-time" class="lf-input">
               </label>
-              <label class="lf-field">Found location <em>*</em>
+              <label class="lf-field"><span data-i18n="lf_f_found_loc">Found location</span> <em>*</em>
                 <select id="lf-found-location" class="lf-input"><option value="">Select location…</option></select>
               </label>
-              <label class="lf-field">Item collection location <em>*</em>
+              <label class="lf-field"><span data-i18n="lf_f_collection">Item collection location</span> <em>*</em>
                 <input type="text" id="lf-found-collection" class="lf-input" maxlength="80" placeholder="e.g. Library front desk">
               </label>
             </div>
           </fieldset>
 
           <fieldset class="lf-fieldset">
-            <legend>🔒 Hidden ownership verification details <span class="lf-opt">(never shown publicly)</span></legend>
-            <p class="lf-finenote">Only you (the finder) and the review process can see this. Claimants must describe these details
+            <legend>🔒 <span data-i18n="lf_legend_verify">Hidden ownership verification details</span> <span class="lf-opt" data-i18n="lf_opt">(optional)</span></legend>
+            <p class="lf-finenote" data-i18n="lf_verify_note">Only you (the finder) and the review process can see this. Claimants must describe these details
               from memory — they are never displayed before they submit their claim. Never enter student card numbers,
               identification numbers or personal contact information here.</p>
             <div class="lf-fieldgrid">
-              <label class="lf-field lf-field--wide">Unique identifying mark <em>*</em>
+              <label class="lf-field lf-field--wide"><span data-i18n="lf_f_verify">Unique identifying mark</span> <em>*</em>
                 <input type="text" id="lf-found-verify" class="lf-input" maxlength="200" placeholder="e.g. small engraving “A.Z.” on the back, scratch near the base">
               </label>
             </div>
           </fieldset>
 
           <div class="lf-form__actions">
-            <button type="button" class="btn-secondary" id="lf-found-clear">Clear form</button>
-            <button type="submit" class="btn-primary">Submit Found Report</button>
+            <button type="button" class="btn-secondary" id="lf-found-clear" data-i18n="lf_clear_form">Clear form</button>
+            <button type="submit" class="btn-primary" data-i18n="lf_submit_found">Submit Found Report</button>
           </div>
         </form>
       </div>
@@ -262,40 +262,40 @@
 
     <!-- ================= AI MATCHES ================= -->
     <section class="lf-view" id="lf-view-matches" role="tabpanel" aria-label="AI matches">
-      <p class="lf-banner lf-banner--demo">Demo matching: scores use simple rules (category, colour, brand, keywords, location, time). No real AI image recognition yet.</p>
+      <p class="lf-banner lf-banner--demo" data-i18n="lf_banner_demo">Demo matching: scores use simple rules (category, colour, brand, keywords, location, time). No real AI image recognition yet.</p>
       <div class="lf-matchlegend">
-        <span class="lf-legenditem"><span class="lf-legenddot lf-legenddot--high"></span>High 85–100%</span>
-        <span class="lf-legenditem"><span class="lf-legenddot lf-legenddot--medium"></span>Medium 60–84%</span>
-        <span class="lf-legenditem"><span class="lf-legenddot lf-legenddot--low"></span>Low &lt;60%</span>
+        <span class="lf-legenditem"><span class="lf-legenddot lf-legenddot--high"></span><span data-i18n="lf_legend_high">High 85–100%</span></span>
+        <span class="lf-legenditem"><span class="lf-legenddot lf-legenddot--medium"></span><span data-i18n="lf_legend_medium">Medium 60–84%</span></span>
+        <span class="lf-legenditem"><span class="lf-legenddot lf-legenddot--low"></span><span data-i18n="lf_legend_low">Low &lt;60%</span></span>
       </div>
       <div class="lf-matches" id="lf-match-list"></div>
       <div class="lf-empty" id="lf-match-empty" hidden>
         <div class="lf-empty__icon">🤖</div>
-        <h3>No potential matches yet</h3>
-        <p>When a lost report and a found report look similar, the demo matcher will pair them here.</p>
+        <h3 data-i18n="lf_empty_matches_title">No potential matches yet</h3>
+        <p data-i18n="lf_empty_matches_desc">When a lost report and a found report look similar, the demo matcher will pair them here.</p>
       </div>
     </section>
 
     <!-- ================= MY REPORTS ================= -->
     <section class="lf-view" id="lf-view-my-reports" role="tabpanel" aria-label="My reports">
       <div class="lf-subsec">
-        <h2 class="lf-subsec__title">My Lost Items</h2>
+        <h2 class="lf-subsec__title" data-i18n="lf_sub_mylost">My Lost Items</h2>
         <div class="lf-cards" id="lf-my-lost"></div>
       </div>
       <div class="lf-subsec">
-        <h2 class="lf-subsec__title">My Found Items</h2>
+        <h2 class="lf-subsec__title" data-i18n="lf_sub_myfound">My Found Items</h2>
         <div class="lf-cards" id="lf-my-found"></div>
       </div>
       <div class="lf-subsec">
-        <h2 class="lf-subsec__title">My AI Matches</h2>
+        <h2 class="lf-subsec__title" data-i18n="lf_sub_mymatches">My AI Matches</h2>
         <div class="card"><ul class="lf-minilist" id="lf-my-matches"></ul></div>
       </div>
       <div class="lf-subsec">
-        <h2 class="lf-subsec__title">My Claim Requests</h2>
+        <h2 class="lf-subsec__title" data-i18n="lf_sub_myclaims">My Claim Requests</h2>
         <div class="card"><ul class="lf-minilist" id="lf-my-claims"></ul></div>
       </div>
       <div class="lf-subsec">
-        <h2 class="lf-subsec__title">My Handover History</h2>
+        <h2 class="lf-subsec__title" data-i18n="lf_sub_handovers">My Handover History</h2>
         <div class="card"><ul class="lf-minilist" id="lf-my-handovers"></ul></div>
       </div>
     </section>
@@ -303,18 +303,18 @@
     <!-- ================= CLAIM REQUESTS ================= -->
     <section class="lf-view" id="lf-view-claims" role="tabpanel" aria-label="Claim requests">
       <div class="lf-subsec">
-        <h2 class="lf-subsec__title">Claims I submitted</h2>
-        <p class="lf-subsec__desc">Claims you sent to people who found your items.</p>
+        <h2 class="lf-subsec__title" data-i18n="lf_claims_mine">Claims I submitted</h2>
+        <p class="lf-subsec__desc" data-i18n="lf_claims_mine_desc">Claims you sent to people who found your items.</p>
         <div class="card"><ul class="lf-minilist" id="lf-claims-mine"></ul></div>
       </div>
       <div class="lf-subsec">
-        <h2 class="lf-subsec__title">Claims on my found items</h2>
-        <p class="lf-subsec__desc">People who say an item you found belongs to them.</p>
+        <h2 class="lf-subsec__title" data-i18n="lf_claims_incoming">Claims on my found items</h2>
+        <p class="lf-subsec__desc" data-i18n="lf_claims_incoming_desc">People who say an item you found belongs to them.</p>
         <div class="card"><ul class="lf-minilist" id="lf-claims-incoming"></ul></div>
       </div>
       <div class="lf-subsec">
-        <h2 class="lf-subsec__title">Handovers</h2>
-        <p class="lf-subsec__desc">Meet, hand over the item and confirm to complete the return.</p>
+        <h2 class="lf-subsec__title" data-i18n="lf_claims_handovers">Handovers</h2>
+        <p class="lf-subsec__desc" data-i18n="lf_claims_hv_desc">Meet, hand over the item and confirm to complete the return.</p>
         <div class="lf-handovers" id="lf-claims-handovers"></div>
       </div>
     </section>
@@ -325,14 +325,10 @@
     <div class="modal lf-modal" id="lf-modal-box" role="dialog" aria-modal="true"><!-- content by JS --></div>
   </div>
 
-  <footer class="lp-footer">
-    <p class="lp-footer__copy">© 2026 SapePunya</p>
-  </footer>
-
   <!-- Reuses the shared toast markup/styles from css/styles.css + showToast() from main.js?v=98 -->
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>  <script src="js/main.js?v=98"></script>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>  <script src="js/main.js?v=101"></script>
   <script src="js/profile.js?v=62"></script>
-  <script src="js/lost-found.js?v=55"></script>
+  <script src="js/lost-found.js?v=57"></script>
   <script src="js/chat-launcher.js?v=1"></script>
 </body>
 </html>

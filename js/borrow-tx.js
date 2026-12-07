@@ -140,78 +140,6 @@ const BorrowTx = {
 
   /* ================= Notifications ================= */
 
-  buildNotificationBell() {
-    const wrap = document.getElementById("notif-bell");
-    if (!wrap) return;
-    this.renderNotifBell();
-    wrap.addEventListener("click", (e) => {
-      if (e.target.closest("[data-notif-item]")) return;
-      const panel = document.getElementById("notif-panel");
-      if (!panel) return;
-      panel.hidden = !panel.hidden;
-      if (!panel.hidden) this.renderNotifPanel();
-    });
-    document.addEventListener("click", (e) => {
-      const panel = document.getElementById("notif-panel");
-      const wrapEl = document.getElementById("notif-bell");
-      if (panel && !panel.hidden && !panel.contains(e.target) && !wrapEl.contains(e.target)) {
-        panel.hidden = true;
-      }
-    });
-  },
-
-  renderNotifBell() {
-    const wrap = document.getElementById("notif-bell");
-    if (!wrap) return;
-    const n = BorrowStore.unreadNotifications(this.me().id);
-    wrap.innerHTML = `
-      <button type="button" class="notif-bell__btn" aria-label="Notifications${n ? `, ${n} unread` : ""}">
-        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
-        ${n ? `<span class="notif-bell__count">${n}</span>` : ""}
-      </button>`;
-  },
-
-  renderNotifPanel() {
-    const panel = document.getElementById("notif-panel");
-    if (!panel) return;
-    const list = BorrowStore.notificationsFor(this.me().id);
-    const unread = list.filter((n) => !n.read).length;
-    panel.innerHTML = `
-      <div class="notif-panel__head">
-        <strong>Notifications</strong>
-        ${unread ? `<button type="button" class="btn-filter btn-filter--clear notif-markall" id="notif-markall">Mark all read (${unread})</button>` : ""}
-      </div>
-      <div class="notif-panel__list">
-        ${list.length ? list.map((n) => `
-          <button type="button" class="notif-item ${n.read ? "" : "is-unread"}" data-notif-item="${n.id}" data-notif-ref="${n.ref || ""}">
-            <span class="notif-item__dot" aria-hidden="true"></span>
-            <span>
-              <span class="notif-item__text">${this.escapeHTML(n.text)}</span>
-              <span class="notif-item__date">${new Date(n.date).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}</span>
-            </span>
-          </button>`).join("")
-        : `<p class="notif-empty">No notifications yet.</p>`}
-      </div>
-      <p class="notif-panel__foot">Simulated in-app notifications — not push/email/SMS.</p>`;
-
-    panel.querySelector("#notif-markall")?.addEventListener("click", () => {
-      BorrowStore.markAllNotificationsRead(this.me().id);
-      this.renderNotifBell();
-      this.renderNotifPanel();
-    });
-    panel.querySelectorAll("[data-notif-item]").forEach((b) => {
-      b.addEventListener("click", () => {
-        BorrowStore.markNotificationRead(b.dataset.notifItem);
-        this.renderNotifBell();
-        panel.hidden = true;
-        const ref = b.dataset.notifRef;
-        if (ref) this.openRef(ref);
-      });
-    });
-  },
-
   /* open a ref string like "txn:xxx" / "conv:xxx" / "offer:xxx" */
   openRef(ref) {
     const [kind, id] = ref.split(":");
@@ -847,7 +775,6 @@ const BorrowTx = {
     BorrowStore.markConversationRead(convId, this.me().id);
     this.renderConversationList();
     this.renderChatPanel(conv);
-    this.renderNotifBell();
 
     const chat = document.getElementById("chat-panel");
     if (chat) chat.classList.add("is-open");
@@ -1174,7 +1101,6 @@ const BorrowTx = {
       const conv = BorrowStore.load().conversations.find((c) => c.id === this.activeConvId);
       if (conv) this.renderChatPanel(conv);
     }
-    this.renderNotifBell();
   },
 
   escapeHTML(s) {
@@ -1189,5 +1115,4 @@ function t_participant(txn, user) {
 
 document.addEventListener("DOMContentLoaded", () => {
   BorrowTx.buildUserSwitcher();
-  BorrowTx.buildNotificationBell();
 });
