@@ -1045,5 +1045,6 @@ function borrowPlaceholderImage(item) {
 /* Per-item photo overrides for mock items whose subcategory doesn't describe
  * the item itself (e.g. the cooler pad is filed under Adapter). */
 const BORROW_ITEM_PHOTO_OVERRIDES = {
+  "it-021": "shuttlecocks", // Badminton Shuttlecocks (tube) — filed under Badminton Racket
   "it-024": "cooler-pad", // Gaming Laptop Cooler Pad
 };

@@ -23,27 +23,24 @@
       cl_title: "SapePunya Chat", cl_subtitle: "How can we help you?",
       cl_lf: "Lost & Found", cl_lf_desc: "Chat about lost or found items.",
       cl_sb: "Smart Borrowing", cl_sb_desc: "Chat with borrowers and lenders.",
-      cl_ai: "AI Assistant", cl_ai_desc: "Get help using SapePunya.",
-      cl_ai_soon_label: "Coming soon",
-      cl_ai_soon: "The AI Assistant is coming in a future update. For now, please use the modules above.",
+      cl_ai: "Sape Assistant", cl_ai_desc: "Get instant help using SapePunya.",
+      cl_ai_faq: "Automated FAQ support",
     },
     bm: {
       cl_open: "Buka sembang", cl_close: "Tutup sembang",
       cl_title: "Sembang SapePunya", cl_subtitle: "Bagaimana kami boleh bantu?",
       cl_lf: "Hilang & Dijumpai", cl_lf_desc: "Sembang tentang item hilang atau dijumpai.",
       cl_sb: "Pinjaman Pintar", cl_sb_desc: "Sembang dengan peminjam dan pemberi pinjaman.",
-      cl_ai: "Pembantu AI", cl_ai_desc: "Dapatkan bantuan menggunakan SapePunya.",
-      cl_ai_soon_label: "Akan datang",
-      cl_ai_soon: "Pembantu AI akan datang dalam kemas kini akan datang. Buat masa ini, sila gunakan modul di atas.",
+      cl_ai: "Sape Assistant", cl_ai_desc: "Bantuan segera menggunakan SapePunya.",
+      cl_ai_faq: "Sokongan FAQ automatik",
     },
     zh: {
       cl_open: "打开聊天", cl_close: "关闭聊天",
       cl_title: "SapePunya 聊天", cl_subtitle: "我们如何帮助您？",
       cl_lf: "失物招领", cl_lf_desc: "讨论丢失或捡到的物品。",
       cl_sb: "智能借用", cl_sb_desc: "与借用者和出借者聊天。",
-      cl_ai: "AI 助手", cl_ai_desc: "获取 SapePunya 使用帮助。",
-      cl_ai_soon_label: "即将推出",
-      cl_ai_soon: "AI 助手将在未来更新中推出。目前请使用上方模块。",
+      cl_ai: "Sape 助手", cl_ai_desc: "获取 SapePunya 使用帮助。",
+      cl_ai_faq: "自动 FAQ 支持",
     },
   };
 
@@ -76,6 +73,7 @@
             stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
         <div class="chat-launcher__panel" role="dialog" aria-label="${t("cl_title")}" hidden>
+          <div class="chat-launcher__menu-wrap">
           <div class="chat-launcher__head">
             <div>
               <div class="chat-launcher__head-main">
@@ -126,13 +124,13 @@
             <span class="chat-launcher__opt-body">
               <strong data-i18n="cl_ai">${t("cl_ai")}</strong>
               <span data-i18n="cl_ai_desc">${t("cl_ai_desc")}</span>
-              <span class="chat-launcher__soon" data-i18n="cl_ai_soon_label">${t("cl_ai_soon_label")}</span>
+              <span class="chat-launcher__soon" data-i18n="cl_ai_faq">${t("cl_ai_faq")}</span>
             </span>
             <svg class="chat-launcher__arrow" viewBox="0 0 24 24" width="18" height="18" fill="none"
               stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"
               aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
           </button>
-          <p class="chat-launcher__ai-note" data-ai-soon hidden></p>
+          </div><!-- /chat-launcher__menu-wrap -->
         </div>`;
       document.body.appendChild(root);
       this.root = root;
@@ -154,15 +152,15 @@
         window.location.href = "quick-borrow.html#/inbox";
       });
       panel.querySelector('[data-dest="ai"]').addEventListener("click", () => {
-        const note = root.querySelector("[data-ai-soon]");
-        if (note) {
-          note.textContent = t("cl_ai_soon");
-          note.hidden = false;
-        }
+        // open the Sape Assistant conversation view inside this panel
+        if (window.SapeAssistant) window.SapeAssistant.show();
       });
-      // close on outside click / Escape
+      // close on outside click / Escape — but never while Sape Assistant is
+      // showing its typing indicator (a stray click must not swallow a reply)
       document.addEventListener("click", (e) => {
-        if (this.open && !root.contains(e.target)) this.close();
+        if (!this.open) return;
+        if (window.SapeAssistant && window.SapeAssistant.isBusy && window.SapeAssistant.isBusy()) return;
+        if (!root.contains(e.target)) this.close();
       });
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape" && this.open) this.close();
@@ -180,9 +178,8 @@
       panel.hidden = false;
       btn.setAttribute("aria-expanded", "true");
       btn.classList.add("is-open");
-      // hide the AI note each time it opens
-      const note = this.root.querySelector("[data-ai-soon]");
-      if (note) note.hidden = true;
+      // re-open shows the three-option menu again (assistant conversation persists)
+      if (window.SapeAssistant) window.SapeAssistant.showMenu();
     },
 
     close() {
@@ -195,6 +192,7 @@
         btn.classList.remove("is-open");
         btn.focus();
       }
+      if (window.SapeAssistant) window.SapeAssistant.hideForClose();
     },
 
     applyLanguage() {
