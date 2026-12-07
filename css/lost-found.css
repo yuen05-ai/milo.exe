@@ -1330,3 +1330,11 @@ textarea.lf-input { resize: vertical; font-family: inherit; }
 [data-theme="dark"] .lf-claimcard,
 [data-theme="dark"] .lf-successbox { background: var(--surface); border-color: var(--line); color: var(--ink); }
 [data-theme="dark"] .lf-chip { background: var(--brand-soft); color: var(--ink); }
+
+/* Invalid state for the location-details inputs (dark-aware via tokens) */
+[data-theme="dark"] .lf-field.is-invalid .lf-input { border-color: var(--danger); background: #3d2325; }
+
+/* hidden attribute must win over .lf-field's display:block (location-details
+ * fields are hidden by default and only appear for Lecture Halls / Cafeteria /
+ * Residential Colleges / Others) */
+.lf-field[hidden] { display: none; }

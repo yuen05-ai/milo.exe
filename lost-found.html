@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Lost &amp; Found · milo.exe</title>
   <link rel="stylesheet" href="css/styles.css?v=215">
-  <link rel="stylesheet" href="css/lost-found.css?v=13">
+  <link rel="stylesheet" href="css/lost-found.css?v=15">
 <style>
 .lf-grid--overview {position:relative;isolation:isolate}
 .lf-grid--overview::before{content:"";position:absolute;inset:-10px -16px -16px;z-index:-1;border-radius:20px;background:#f4f7fb;pointer-events:none}
@@ -167,6 +167,11 @@
               <label class="lf-field lf-field--wide"><span data-i18n="lf_f_lost_loc">Last known campus location</span> <em>*</em>
                 <select id="lf-lost-location" class="lf-input"><option value="" data-i18n="lf_select_loc">Select location…</option></select>
               </label>
+              <label class="lf-field lf-field--wide" id="lf-lost-locdetails-wrap" hidden>
+                <span id="lf-lost-locdetails-label" data-i18n="lf_locdetail_label_halls">Specify Lecture Hall</span> <em>*</em>
+                <input type="text" id="lf-lost-locdetails" class="lf-input" maxlength="120"
+                  data-i18n-ph="lf_locdetail_ph_halls" placeholder="e.g. Lecture Hall A, Room 3.12, Level 2">
+              </label>
             </div>
           </fieldset>
 
@@ -243,6 +248,11 @@
               </label>
               <label class="lf-field"><span data-i18n="lf_f_found_loc">Found location</span> <em>*</em>
                 <select id="lf-found-location" class="lf-input"><option value="" data-i18n="lf_select_loc">Select location…</option></select>
+              </label>
+              <label class="lf-field" id="lf-found-locdetails-wrap" hidden>
+                <span id="lf-found-locdetails-label" data-i18n="lf_locdetail_label_halls">Specify Lecture Hall</span> <em>*</em>
+                <input type="text" id="lf-found-locdetails" class="lf-input" maxlength="120"
+                  data-i18n-ph="lf_locdetail_ph_halls" placeholder="e.g. Lecture Hall A, Room 3.12, Level 2">
               </label>
               <label class="lf-field"><span data-i18n="lf_f_collection">Item collection location</span> <em>*</em>
                 <input type="text" id="lf-found-collection" class="lf-input" maxlength="80" data-i18n-ph="lf_collection_ph" placeholder="e.g. Library front desk">
@@ -339,7 +349,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>  <script src="js/demo-users.js?v=1"></script>
   <script src="js/main.js?v=214"></script>
   <script src="js/profile.js?v=208"></script>
-  <script src="js/lost-found.js?v=212"></script>
+  <script src="js/lost-found.js?v=213"></script>
   <script src="js/chat-launcher.js?v=10"></script>
   <script src="js/sape-assistant-knowledge.js?v=10"></script>
   <script src="js/sape-assistant.js?v=11"></script>

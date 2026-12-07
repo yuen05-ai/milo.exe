@@ -28,7 +28,18 @@ const LF = {
 
   CATEGORIES: ["Stationery", "Electronics", "Clothing & Accessories", "Personal Belongings", "Documents", "Sports Equipment", "Others"],
 
-  LOCATIONS: ["Library", "Lecture Halls", "Cafeteria", "Residential Colleges", "Sports Centre", "Student Centre"],
+  LOCATIONS: ["Library", "Lecture Halls", "Cafeteria", "Residential Colleges", "Sports Centre", "Student Centre", "Others"],
+
+  // Location categories that require a specific sub-location ("locationDetails").
+  LOCATIONS_NEED_DETAILS: ["Lecture Halls", "Cafeteria", "Residential Colleges", "Others"],
+
+  // Per-category label + placeholder i18n keys for the details input.
+  LOC_DETAIL_LABELS: {
+    "Lecture Halls": { label: "lf_locdetail_label_halls", ph: "lf_locdetail_ph_halls" },
+    "Cafeteria": { label: "lf_locdetail_label_cafeteria", ph: "lf_locdetail_ph_cafeteria" },
+    "Residential Colleges": { label: "lf_locdetail_label_residential", ph: "lf_locdetail_ph_residential" },
+    "Others": { label: "lf_locdetail_label_others", ph: "lf_locdetail_ph_others" },
+  },
 
   STATUSES: ["Lost", "Found", "Potential Match", "Claim Pending", "Verified", "Ready for Collection", "Returned", "Closed"],
 
@@ -291,7 +302,9 @@ const LF = {
     }
 
     if (lost.location === found.location) {
-      score += 10; reasons.push(t("lf_why_location").replace("{loc}", lost.location));
+      // mention the specific place when both records have locationDetails
+      const locName = (lost.locationDetails || "").trim() || lost.location;
+      score += 10; reasons.push(t("lf_why_location").replace("{loc}", locName));
     }
 
     const days = Math.abs((Date.parse(lost.date) - Date.parse(found.date)) / 86400e3);
@@ -530,6 +543,63 @@ const LF = {
   // Language-neutral value -> translated display label (data stays English).
   catLabel(c) { return t("lf_cat_" + c.replace(/[^a-z]+/gi, "_").toLowerCase().replace(/_+$/, "")) || c; },
   locLabel(l) { return t("lf_loc_" + l.replace(/[^a-z]+/gi, "_").toLowerCase().replace(/_+$/, "")) || l; },
+
+  /* "Lecture Halls · Lecture Hall A, Room 3.12" — category + specific
+   * location details (locationDetails is optional; legacy records without it
+   * fall back to the category alone). */
+  fullLocation(item) {
+    if (!item) return "";
+    const cat = this.locLabel(item.location);
+    const det = String(item.locationDetails || "").trim();
+    return det ? `${cat} · ${det}` : cat;
+  },
+
+  /* Translated label / placeholder for a category's details input. */
+  locDetailLabel(cat) {
+    const keys = this.LOC_DETAIL_LABELS[cat];
+    return keys ? t(keys.label) : t("lf_locdetail_label_others");
+  },
+
+  locDetailPlaceholder(cat) {
+    const keys = this.LOC_DETAIL_LABELS[cat];
+    return keys ? t(keys.ph) : t("lf_locdetail_ph_others");
+  },
+
+  /* Show/hide + relabel the "Specify …" details input for a location select.
+   * Returns true when the details field is required for the chosen category. */
+  syncLocDetails(selectId, wrapId, inputId, labelId) {
+    const sel = document.getElementById(selectId);
+    const wrap = document.getElementById(wrapId);
+    if (!sel || !wrap) return false;
+    const cat = sel.value;
+    const need = this.LOCATIONS_NEED_DETAILS.includes(cat);
+    const keys = this.LOC_DETAIL_LABELS[cat];
+    wrap.hidden = !need;
+    if (need && keys) {
+      const label = document.getElementById(labelId);
+      if (label) { label.setAttribute("data-i18n", keys.label); label.textContent = t(keys.label); }
+      const input = document.getElementById(inputId);
+      if (input) {
+        input.setAttribute("data-i18n-ph", keys.ph);
+        input.placeholder = t(keys.ph);
+      }
+    }
+    if (!need) {
+      // clear obsolete details when the category no longer requires them
+      const input = document.getElementById(inputId);
+      if (input) input.value = "";
+      wrap.closest(".lf-field")?.classList.remove("is-invalid");
+    }
+    return need;
+  },
+
+  /* The specific-location value for a form ("" when not required). */
+  locDetailsValue(selectId, inputId) {
+    const sel = document.getElementById(selectId);
+    const input = document.getElementById(inputId);
+    if (!sel || !input) return "";
+    return this.LOCATIONS_NEED_DETAILS.includes(sel.value) ? input.value.trim() : "";
+  },
   // Seed descriptions are fixed demo strings, so they get BM translations via
   // lf_desc_seed_* keys; user-entered descriptions fall back to the stored text.
   itemLabel(item) {
@@ -577,6 +647,15 @@ const LF = {
     document.getElementById("lf-filter-location").insertAdjacentHTML("beforeend", locHtml);
     document.getElementById("lf-filter-status").insertAdjacentHTML("beforeend",
       this.STATUSES.map((s) => `<option value="${s}">${this.statusLabel(s)}</option>`).join(""));
+    // location-details inputs follow the selected category (both forms)
+    this.syncLocDetails("lf-lost-location", "lf-lost-locdetails-wrap", "lf-lost-locdetails", "lf-lost-locdetails-label");
+    this.syncLocDetails("lf-found-location", "lf-found-locdetails-wrap", "lf-found-locdetails", "lf-found-locdetails-label");
+    document.getElementById("lf-lost-location").addEventListener("change", () => {
+      this.syncLocDetails("lf-lost-location", "lf-lost-locdetails-wrap", "lf-lost-locdetails", "lf-lost-locdetails-label");
+    });
+    document.getElementById("lf-found-location").addEventListener("change", () => {
+      this.syncLocDetails("lf-found-location", "lf-found-locdetails-wrap", "lf-found-locdetails", "lf-found-locdetails-label");
+    });
   },
 
   /* ---------- Global bindings ---------- */
@@ -677,6 +756,10 @@ const LF = {
         ["lf-lost-time", t("lf_f_lost_time")],
         ["lf-lost-location", t("lf_f_lost_loc")],
       ];
+      // the "Specify …" details field is required for Lecture Halls,
+      // Cafeteria, Residential Colleges and Others
+      const needLostDetails = this.LOCATIONS_NEED_DETAILS.includes(document.getElementById("lf-lost-location").value);
+      if (needLostDetails) required.push(["lf-lost-locdetails", t("lf_locdetail_err_label")]);
       const missing = [];
       let firstInvalid = null;
       required.forEach(([id, label]) => {
@@ -708,6 +791,7 @@ const LF = {
         date: val("lf-lost-date"),
         time: val("lf-lost-time"),
         location: val("lf-lost-location"),
+        locationDetails: this.locDetailsValue("lf-lost-location", "lf-lost-locdetails"),
         collection: null,
         verify: null,
         status: "Lost",
@@ -736,6 +820,8 @@ const LF = {
     this.lostUpload.clear();
     document.getElementById("lf-lost-err").hidden = true;
     document.querySelectorAll("#lf-form-lost .lf-field").forEach((f) => f.classList.remove("is-invalid"));
+    // details field hidden + emptied after reset (no stale values on refresh-like clears)
+    this.syncLocDetails("lf-lost-location", "lf-lost-locdetails-wrap", "lf-lost-locdetails", "lf-lost-locdetails-label");
     const more = document.getElementById("lf-lost-more");
     if (more) more.open = false;
     document.getElementById("lf-borrow-reco").hidden = true;
@@ -760,6 +846,8 @@ const LF = {
         ["lf-found-collection", t("lf_f_collection")],
         ["lf-found-verify", t("lf_legend_verify")],
       ];
+      const needFoundDetails = this.LOCATIONS_NEED_DETAILS.includes(document.getElementById("lf-found-location").value);
+      if (needFoundDetails) required.push(["lf-found-locdetails", t("lf_locdetail_err_label")]);
       const missing = [];
       let firstInvalid = null;
       required.forEach(([id, label]) => {
@@ -791,6 +879,7 @@ const LF = {
         date: val("lf-found-date"),
         time: val("lf-found-time"),
         location: val("lf-found-location"),
+        locationDetails: this.locDetailsValue("lf-found-location", "lf-found-locdetails"),
         collection: val("lf-found-collection"),
         verify: val("lf-found-verify"),
         status: "Found",
@@ -815,6 +904,7 @@ const LF = {
     this.foundUpload.clear();
     document.getElementById("lf-found-err").hidden = true;
     document.querySelectorAll("#lf-form-found .lf-field").forEach((f) => f.classList.remove("is-invalid"));
+    this.syncLocDetails("lf-found-location", "lf-found-locdetails-wrap", "lf-found-locdetails", "lf-found-locdetails-label");
     const more = document.getElementById("lf-found-more");
     if (more) more.open = false;
     if (showToastMsg) showToast(t("lf_toast_found_cleared"));
@@ -994,7 +1084,7 @@ const LF = {
             <h3 class="lf-itemcard__name" title="${this.escape(this.itemLabel(item))}">${this.escape(this.itemLabel(item))}</h3>
             ${this.statusBadge(item.status)}
           </div>
-          <p class="lf-itemcard__meta">${this.escape(item.category)} · ${this.escape(item.location)}</p>
+          <p class="lf-itemcard__meta">${this.escape(item.category)} · ${this.escape(this.fullLocation(item))}</p>
           <p class="lf-itemcard__meta">${this.fmtWhen(item)}</p>
           ${matchScore >= 85 ? `<span class="lf-badge lf-badge--potential-match">🤖 ${t("lf_match_pct").replace("{n}", matchScore)}</span>` : ""}
           <div class="lf-itemcard__actions">
@@ -1018,7 +1108,7 @@ const LF = {
         <dl class="lf-flip__details">
           ${detailRow(t("lf_dt_brand"), item.brand)}
           ${detailRow(t("lf_dt_model"), item.model)}
-          ${detailRow(t("lf_dt_location"), this.locLabel(item.location))}
+          ${detailRow(t("lf_dt_location"), this.fullLocation(item))}
           ${detailRow(t("lf_dt_date"), this.fmtWhen(item))}
           ${item.kind === "found" ? detailRow(t("lf_dt_collect"), item.collection) : ""}
           ${detailRow(t("lf_dt_features"), item.chars)}
@@ -1120,7 +1210,7 @@ const LF = {
       </dl>
       <dl class="lf-detailgrid">
         ${pair(isFound ? t("lf_dt_found_when") : t("lf_dt_lost_when"), this.fmtWhen(item))}
-        ${pair(isFound ? t("lf_dt_found_loc") : t("lf_dt_lost_loc"), this.locLabel(item.location))}
+        ${pair(isFound ? t("lf_dt_found_loc") : t("lf_dt_lost_loc"), this.fullLocation(item))}
         ${isFound && !limitedFound ? pair(t("lf_dt_collect_loc"), item.collection, true) : ""}
       </dl>
       <dl class="lf-detailgrid">
@@ -1569,6 +1659,12 @@ const LF = {
               ${this.LOCATIONS.map((l) => `<option ${l === item.location ? "selected" : ""}>${this.locLabel(l)}</option>`).join("")}
             </select>
           </label>
+          <label class="lf-field" id="lf-edit-locdetails-wrap" ${this.LOCATIONS_NEED_DETAILS.includes(item.location) ? "" : "hidden"}>
+            <span id="lf-edit-locdetails-label">${this.escape(this.locDetailLabel(item.location))}</span> <em>*</em>
+            <input type="text" class="lf-input" id="lf-edit-locdetails" maxlength="120"
+              placeholder="${this.escape(this.locDetailPlaceholder(item.location))}"
+              value="${this.escape(item.locationDetails || "")}">
+          </label>
           ${!isLost ? `<label class="lf-field">${t("lf_dt_collect_loc")} <em>*</em>
             <input type="text" class="lf-input" id="lf-edit-collection" maxlength="80" value="${this.escape(item.collection || "")}"></label>` : ""}
         </div>
@@ -1585,9 +1681,12 @@ const LF = {
 
     document.getElementById("lf-edit-form").addEventListener("submit", (e) => {
       e.preventDefault();
+      // details field follows the (possibly newly chosen) category
+      const editNeedDetails = this.syncLocDetails("lf-edit-location", "lf-edit-locdetails-wrap", "lf-edit-locdetails", "lf-edit-locdetails-label");
       const req = isLost
         ? [["lf-edit-name"], ["lf-edit-category"], ["lf-edit-colour"], ["lf-edit-date"], ["lf-edit-time"], ["lf-edit-location"]]
         : [["lf-edit-name"], ["lf-edit-category"], ["lf-edit-date"], ["lf-edit-time"], ["lf-edit-location"], ["lf-edit-collection"], ["lf-edit-verify"]];
+      if (editNeedDetails) req.push(["lf-edit-locdetails"]);
       const missing = req.filter(([id]) => !document.getElementById(id).value.trim()).length;
       if (missing) {
         document.getElementById("lf-edit-err").hidden = false;
@@ -1600,6 +1699,10 @@ const LF = {
       item.date = document.getElementById("lf-edit-date").value;
       item.time = document.getElementById("lf-edit-time").value;
       item.location = document.getElementById("lf-edit-location").value;
+      // save/clear the specific location together with the category
+      item.locationDetails = editNeedDetails
+        ? document.getElementById("lf-edit-locdetails").value.trim()
+        : "";
       item.desc = document.getElementById("lf-edit-desc").value.trim();
       if (!isLost) {
         item.collection = document.getElementById("lf-edit-collection").value.trim();
@@ -1672,7 +1775,7 @@ const LF = {
         ${this.photoHtml(item, "lf-thumb")}
         <div class="lf-minilist__meta">
           <p class="lf-minilist__title">${this.escape(this.itemLabel(item))}</p>
-          <p class="lf-minilist__sub">${this.locLabel(item.location)} · ${this.fmtWhen(item)}</p>
+          <p class="lf-minilist__sub">${this.escape(this.fullLocation(item))} · ${this.fmtWhen(item)}</p>
         </div>
         <div class="lf-minilist__side">${extra || this.statusBadge(item.status)}</div>
       </li>`;
@@ -1753,7 +1856,7 @@ const LF = {
             <p class="lf-matchcard__kind lf-matchcard__kind--${cls}">${kindLabel}</p>
             <p class="lf-matchcard__itemname">${this.escape(this.itemLabel(item))}</p>
             <p class="lf-matchcard__line">${this.catLabel(item.category)} · ${this.escape(item.colour || "")}</p>
-            <p class="lf-matchcard__line">${this.locLabel(item.location)} · ${this.fmtWhen(item)}</p>
+            <p class="lf-matchcard__line">${this.escape(this.fullLocation(item))} · ${this.fmtWhen(item)}</p>
             <p class="lf-matchcard__line">${t("lf_reported_by_line").replace("{who}", this.escape(this.userName(item.ownerId)))}</p>
             ${limited ? `<p class="lf-matchcard__line">🔒 ${t("lf_match_limited")}</p>` : ""}
           </div>
@@ -1825,7 +1928,7 @@ const LF = {
     document.getElementById("lf-my-matches").innerHTML =
       myMatches.map((m) => row(
         `🤖 ${this.escape(m.lost.name)} ↔ ${this.escape(m.found.name)}`,
-        `${this.locLabel(m.lost.location)} / ${this.locLabel(m.found.location)} · ${t("lf_matching_signals").replace("{n}", m.reasons.length)}`,
+        `🤖 ${this.escape(this.fullLocation(m.lost))} / ${this.escape(this.fullLocation(m.found))} · ${t("lf_matching_signals").replace("{n}", m.reasons.length)}`,
         `<span class="lf-badge lf-badge--potential-match">${m.score}%</span>`,
         m.found.id)).join("") ||
       `<li class="lf-empty-min">${t("lf_no_mymatches")}</li>`;
