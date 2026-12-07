@@ -27,3 +27,12 @@
 #pview-overview .summary-tile__hint{background:none;padding:0;color:var(--brand)}
 @media(max-width:960px){.profile-page .profile-hero{grid-template-columns:1fr}}
 @media(max-width:600px){.profile-hero__identity{flex-direction:column;text-align:center;width:100%}.profile-hero__name,.profile-hero__chips{justify-content:center}.profile-hero__progress{padding:15px}#pview-overview .summary-grid{grid-template-columns:1fr}}
+
+/* Dark mode pass (shared tokens): fixed light chips/buttons get dark variants */
+[data-theme=dark] .profile-hero__badge{color:#9cc3ff;background:#1e344f}
+[data-theme=dark] .profile-hero .profile-avatar{border-color:#2c3849}
+[data-theme=dark] .profile-hero__edit{background:var(--surface);color:#9cc3ff;border-color:#9cc3ff}
+[data-theme=dark] .profile-hero__edit:hover{background:var(--brand-soft);color:#c7dcff}
+[data-theme=dark] #pview-overview .summary-tile__label::before{background:var(--gold-soft);color:var(--gold)}
+[data-theme=dark] #pview-overview .summary-tile:nth-child(2) .summary-tile__label::before{background:#1e344f;color:#9cc3ff}
+[data-theme=dark] #pview-overview .summary-tile:nth-child(3) .summary-tile__label::before{background:#1d3a2a;color:#6fd698}

@@ -1265,3 +1265,68 @@ textarea.lf-input { resize: vertical; font-family: inherit; }
   .lf-modal { max-height: 92vh; }
   .lf-claimrow__actions { flex-direction: column; align-items: stretch; }
 }
+
+/* ============ Dark mode (reuses shared theme tokens) ============
+ * The shared theme (css/styles.css [data-theme="dark"]) flips --bg/--surface/
+ * --ink/--line/--brand-soft/--gold-soft etc. Rules below map this module's
+ * fixed light-only colours (badges, heatmap tiles, form errors, verify box,
+ * status chips) onto those tokens — light mode is untouched. */
+[data-theme="dark"] .lf-page {
+  /* module tokens for dark surfaces */
+  --lf-purple: #a78bfa;
+  --lf-purple-soft: #2c2a4a;
+  --lf-warn: #f0b13e;
+  --lf-warn-soft: #3a2f18;
+}
+
+/* --- Campus lost-item heatmap --- */
+/* Tiles must contrast with both the page background and the card; intensity
+ * stays readable through a blue-tinted scale instead of light pastels. */
+[data-theme="dark"] .lf-heat { background: var(--surface); border-color: var(--line); }
+[data-theme="dark"] .lf-heat:hover { box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5); }
+[data-theme="dark"] .lf-heat--level-3 { background: #24406b; border-color: rgba(122, 168, 255, 0.55); }
+[data-theme="dark"] .lf-heat--level-2 { background: #1e344f; border-color: rgba(122, 168, 255, 0.38); }
+[data-theme="dark"] .lf-heat--level-1 { background: var(--brand-soft); border-color: rgba(122, 168, 255, 0.28); }
+[data-theme="dark"] .lf-heat--level-0 { background: var(--surface); border-color: var(--line); }
+[data-theme="dark"] .lf-heat--level-3::before,
+[data-theme="dark"] .lf-heat--level-2::before,
+[data-theme="dark"] .lf-heat--level-1::before { background: #7aa8ff; }
+[data-theme="dark"] .lf-heat__icon { color: #7aa8ff; }
+[data-theme="dark"] .lf-heat--level-0 .lf-heat__icon { color: var(--ink-soft); }
+[data-theme="dark"] .lf-heat__name { color: var(--ink); }
+[data-theme="dark"] .lf-heat--level-1 .lf-heat__count,
+[data-theme="dark"] .lf-heat--level-2 .lf-heat__count,
+[data-theme="dark"] .lf-heat--level-3 .lf-heat__count { background: var(--gold); color: #1a2230; }
+[data-theme="dark"] .lf-heat--level-0 .lf-heat__count { background: #2c3849; color: var(--ink-soft); }
+[data-theme="dark"] .lf-heatdetails { background: var(--surface); border-color: var(--line); }
+[data-theme="dark"] .lf-heatdetails__badge { background: var(--gold-soft); color: var(--gold); }
+
+/* --- Status / match badges --- */
+[data-theme="dark"] .lf-badge--lost { background: #3d2325; }
+[data-theme="dark"] .lf-badge--found { background: var(--brand-soft); color: #7aa8ff; }
+[data-theme="dark"] .lf-badge--potential-match { background: var(--lf-purple-soft); color: var(--lf-purple); }
+[data-theme="dark"] .lf-badge--claim-pending,
+[data-theme="dark"] .lf-badge--pending { background: var(--lf-warn-soft); color: var(--lf-warn); }
+[data-theme="dark"] .lf-badge--verified { background: #1e344f; color: #7aa8ff; }
+[data-theme="dark"] .lf-badge--ready-for-collection { background: var(--gold-soft); color: var(--lf-warn); }
+[data-theme="dark"] .lf-badge--returned,
+[data-theme="dark"] .lf-badge--accepted { background: #1d3a2a; color: #6fd698; }
+[data-theme="dark"] .lf-badge--rejected { background: #3d2325; color: #e88; }
+[data-theme="dark"] .lf-badge--closed,
+[data-theme="dark"] .lf-matchbadge--low { background: #232e3d; color: var(--ink-soft); }
+
+[data-theme="dark"] .lf-matchbadge--high { background: #1d3a2a; color: #6fd698; }
+[data-theme="dark"] .lf-matchbadge--medium { background: var(--lf-warn-soft); color: var(--lf-warn); }
+[data-theme="dark"] .lf-scorebar .lf-scorebar__fill--low { background: #55647a; }
+[data-theme="dark"] .lf-legenddot--low { background: #55647a; }
+
+/* --- Forms, cards, chips, verify box --- */
+[data-theme="dark"] .lf-form__err { background: #3d2325; border-color: #6b3538; color: #f0a3a3; }
+[data-theme="dark"] .lf-form__err.is-invalid { border-color: #8a4044; }
+[data-theme="dark"] .lf-itemcard__photo--lost { background: #3d2325; }
+[data-theme="dark"] .lf-itemcard__photo--found { background: var(--brand-soft); }
+[data-theme="dark"] .lf-verifybox { background: var(--lf-warn-soft); border-color: #5a4a22; color: var(--ink); }
+[data-theme="dark"] .lf-chipstatus--done { background: #1d3a2a; color: #6fd698; }
+[data-theme="dark"] .lf-claimcard,
+[data-theme="dark"] .lf-successbox { background: var(--surface); border-color: var(--line); color: var(--ink); }
+[data-theme="dark"] .lf-chip { background: var(--brand-soft); color: var(--ink); }

@@ -93,3 +93,10 @@
   .pet-stage.companion { aspect-ratio: 1.15; }
   .pet-preview img, .pet-art img { max-width: 100%; height: auto; }
 }
+
+/* Dark mode pass (shared tokens): pet picker selection + care buttons */
+[data-theme=dark] .pet-choice[aria-checked=true]{border-color:#7aa8ff}
+[data-theme=dark] #care-progress{accent-color:#7aa8ff}
+[data-theme=dark] .care-button{background:#2c4ea8}
+[data-theme=dark] .care-play{background:var(--gold);color:#1a2230}
+[data-theme=dark] .care-clean{background:#1e344f;color:#c7dcff}

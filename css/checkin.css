@@ -29,3 +29,9 @@
  .stamp__day {font-size:.8rem;}
  .stamp-row .stamp--gold {min-height:100px;}
 }
+
+/* Dark mode pass (shared tokens): stamp card + streak chip */
+[data-theme="dark"] .stamp-row .stamp--gold { background:linear-gradient(145deg,#3a2f18,#5a4a1f); color:#f2dfae; }
+[data-theme="dark"] .stamp--filled { box-shadow:inset 0 0 0 2px #4d86f5; }
+[data-theme="dark"] .stamp--filled:not(:first-child)::after { color:#c7dcff; background:#1e344f; }
+[data-theme="dark"] .stampcard__streak--show { background:var(--gold-soft); color:var(--gold); }

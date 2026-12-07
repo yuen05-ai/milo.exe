@@ -2,7 +2,8 @@
  *
  * Scope: quick-borrow.html only. All state is namespaced under the
  * BorrowModule object; no globals beyond borrow-data.js exports.
- * Rewards data (milo_rewards_v2) is never written to from this module.
+ * Rewards data (the per-account "milo_rewards_v3" ledger) is never
+ * written to from this module.
  * Point awarding after a completed return will later go through
  * Store.awardIfNew() — NOT in this phase.
  *

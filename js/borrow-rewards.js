@@ -1,10 +1,12 @@
 /* milo.exe — Module 2: lending rewards (demo ledger), two-way ratings,
  * report issue (Phase V2.5). Extends BorrowTx/BorrowLife; no second engine.
  *
- * Rewards integration finding (brief §4/§5): the teammate's Rewards System
- * (milo_rewards_v2 via Store.awardIfNew) is a SHARED single balance with no
- * user identity — awarding a lender's 10 points there would credit an
- * ambiguous pool and silently change the shared redeemable balance.
+ * Rewards integration finding: the Rewards System (now milo_rewards_v3,
+ * per-account via Store.awardToAccount) could credit the lender directly;
+ * historically this module used its own per-user demo ledger
+ * (milo_borrow_v1.rewards) because the old shared milo_rewards_v2 ledger had
+ * no user identity. The per-user ledger is kept as the source of truth for
+ * lending rewards (eventRef borrow:lending:<txnId>) pending unification.
  * Strategy: Case B — a clearly-labelled, per-user Module 2 demo ledger
  * (milo_borrow_v1.rewards) with a stable eventRef
  * (borrow:lending:<txnId>) preserved for future synchronization.

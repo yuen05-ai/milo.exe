@@ -1382,6 +1382,16 @@ a.rewards-tab { text-decoration: none; display: inline-block; }
   max-width: calc(100vw - 40px);
 }
 
+/* Dark mode: --ink flips to near-white, so the base "dark pill" trick would
+ * give white-on-white. Give the toast a real dark surface, light text and a
+ * visible border instead. */
+[data-theme="dark"] .toast {
+  background: #232e3d;
+  color: #e8edf4;
+  border: 1px solid var(--line);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+}
+
 .toast.is-visible {
   opacity: 1;
   transform: translateX(-50%) translateY(0);

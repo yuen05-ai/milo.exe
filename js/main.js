@@ -1,6 +1,8 @@
 /* milo.exe — shared header + Reward Point System (Module 3)
  *
- * Storage shape (localStorage key "milo_rewards_v2"):
+ * Storage shape (localStorage key "milo_rewards_v3" — a wrapper:
+ *   { stock: {voucherId: remaining}, accounts: { [lowerEmail]: ledger } }
+ * per-account ledger shape:
  * {
  *   transactions: [{ id, type: "earn"|"spend", points (signed), reason,
  *                    source, date, balanceAfter }],

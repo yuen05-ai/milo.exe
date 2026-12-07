@@ -1,7 +1,8 @@
 /* milo.exe — Module 2: Smart Borrowing System — mock data (Phase V2.1)
  *
  * All data is MOCK/demo data. Nothing here touches the Rewards ledger
- * (milo_rewards_v2) — borrowing uses its own key "milo_borrow_v1".
+ * (per-account ledger, key "milo_rewards_v3") — borrowing uses its own
+ * key "milo_borrow_v1".
  *
  * ASSET LICENCE NOTE
  * ------------------
@@ -970,9 +971,9 @@ const BorrowStore = {
   },
 
   /* ---------- Module 2 demo lending rewards (schema v5) ----------
-   * The teammate's Rewards System (milo_rewards_v2) is a shared single
-   * balance without user identity — lending rewards are recorded HERE,
-   * per user, and are clearly labelled demo points (not redeemable). */
+   * Lending rewards are recorded HERE, per user, in this demo ledger — not in
+   * the redeemable Rewards ledger ("milo_rewards_v3") — and are clearly
+   * labelled demo points (not redeemable). */
   addReward(reward) {
     const data = this.load();
     data.rewards.unshift(reward);

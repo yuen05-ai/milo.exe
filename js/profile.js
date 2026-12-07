@@ -175,25 +175,40 @@ const ProfileStore = {
       localStorage.setItem(this.ACTIVITY, JSON.stringify(all));
       return empty;
     }
+    // Dates are computed relative to "today" (Malaysia time) so the demo
+    // scenario never shows overdue-by-weeks stale rows: the borrowed HDMI is
+    // due in 3 days, the lent calculator 2 days ago was already returned into
+    // a "due" state that stays sensible, and the deadline row stays in the
+    // future. (Previously fixed 2026 dates that aged into the past.)
+    const dAgo = (n) => {
+      const d = new Date(Date.now() - n * 86400e3 + 8 * 3600e3);
+      return d.toISOString().slice(0, 10);
+    };
+    const dAhead = (n) => {
+      const d = new Date(Date.now() + n * 86400e3 + 8 * 3600e3);
+      return d.toISOString().slice(0, 10);
+    };
+    const fmtDue = (n) => new Date(Date.now() + n * 86400e3)
+      .toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Asia/Kuala_Lumpur" });
     const demo = {
       lostItems: [
-        { id: "li-1", nameKey: "item_student_card", statusKey: "st_returned", date: "2026-11-20", link: "lost-found.html" },
-        { id: "li-2", nameKey: "item_black_umbrella", statusKey: "st_searching", date: "2026-11-28", link: "lost-found.html" },
+        { id: "li-1", nameKey: "item_student_card", statusKey: "st_returned", date: dAgo(12), link: "lost-found.html" },
+        { id: "li-2", nameKey: "item_black_umbrella", statusKey: "st_searching", date: dAgo(4), link: "lost-found.html" },
       ],
       aiMatches: [
         { id: "am-1", nameKey: "item_black_umbrella", score: "87%", reasonKey: "st_match_reason", params: { place: "Library" }, link: "lost-found.html" },
       ],
       lending: [
-        { id: "ln-1", nameKey: "item_calculator", statusKey: "st_lent_due", params: { due: "3 Dec" }, date: "2026-11-30", link: "quick-borrow.html" },
+        { id: "ln-1", nameKey: "item_calculator", statusKey: "st_lent_due", params: { due: fmtDue(2) }, date: dAgo(3), link: "quick-borrow.html" },
       ],
       borrowing: [
-        { id: "bo-1", nameKey: "item_hdmi", statusKey: "st_borrowing_due", params: { due: "5 Dec" }, date: "2026-12-01", link: "quick-borrow.html" },
+        { id: "bo-1", nameKey: "item_hdmi", statusKey: "st_borrowing_due", params: { due: fmtDue(3) }, date: dAgo(1), link: "quick-borrow.html" },
       ],
       pendingRequests: [
-        { id: "pr-1", nameKey: "item_racket", statusKey: "st_waiting_reply", date: "2026-12-01", link: "quick-borrow.html" },
+        { id: "pr-1", nameKey: "item_racket", statusKey: "st_waiting_reply", date: dAgo(1), link: "quick-borrow.html" },
       ],
       deadlines: [
-        { id: "dl-1", nameKey: "item_hdmi_return", due: "2026-12-05", link: "quick-borrow.html" },
+        { id: "dl-1", nameKey: "item_hdmi_return", due: dAhead(3), link: "quick-borrow.html" },
       ],
     };
     all[email] = { _v3: true, data: demo };
@@ -294,8 +309,7 @@ const ProfileStore = {
       return [];
     }
     // DEMO seed covering all notification types from the spec — assigned to
-    // the roster account that owns this inbox, never shared with others.
-    // Stored as structured { msgKey, params } so the text is translated at
+    // the roster account that owns this inbox, never shared with others.    // Stored as structured { msgKey, params } so the text is translated at
     // render time — switching language re-renders notifications in that
     // language. _v forces a reseed for users who have the old English seeds.
     const demo = [
