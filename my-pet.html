@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>sape punya — My Pet</title>
+  <link rel="stylesheet" href="css/styles.css?v=102">
+  <link rel="stylesheet" href="css/companions.css?v=2">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main class="page companion-page">
+    <h1 class="page__title" data-i18n="pf_tab_pet">My Pet</h1>
+    <p class="page__subtitle" data-i18n="pet_page_sub">Your campus companion — feed, clean and play daily to earn reward points.</p>
+
+    <!-- Same tab bar as the Profile page; My Pet is the active tab here. -->
+    <nav class="rewards-tabs profile-tabs" aria-label="Profile sections">
+      <a class="rewards-tab" href="profile.html#overview" data-i18n="pf_tab_overview">Overview</a>
+      <a class="rewards-tab" href="profile.html#activity" data-i18n="pf_tab_activity">My Activity</a>
+      <a class="rewards-tab" href="profile.html#reviews" data-i18n="pf_tab_reviews">Trust &amp; Reviews</a>
+      <a class="rewards-tab" href="profile.html#notifications" data-i18n="pf_tab_notifications">Notifications</a>
+      <a class="rewards-tab" href="profile.html#account" data-i18n="pf_tab_account">Account</a>
+      <a class="rewards-tab rewards-tab--pet is-active" href="my-pet.html" aria-current="page" data-i18n="pf_tab_pet">My Pet</a>
+    </nav>
+
+    <!-- Single page content; the page heading above is the only "My Pet" heading. -->
+    <div id="pet-page"></div>
+
+    <div class="toast" id="toast" role="status"></div>
+
+    <!-- Rename pet modal -->
+    <div class="modal-backdrop" id="pet-rename-modal" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="pet-rename-title">
+        <h3 id="pet-rename-title">Rename Pet</h3>
+        <div class="modal__body" id="pet-rename-body"></div>
+        <div class="modal__actions">
+          <button class="btn-secondary" id="pet-rename-cancel">Cancel</button>
+          <button class="btn-primary" id="pet-rename-save">Save</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/main.js?v=101"></script>
+  <script src="js/profile.js?v=62"></script>
+  <script src="js/pets.js?v=49"></script>
+  <script src="js/chat-launcher.js?v=1"></script>
+</body>
+</html>

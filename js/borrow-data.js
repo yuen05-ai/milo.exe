@@ -38,6 +38,63 @@ const BORROW_LOCATIONS = [
   "Other Campus Location",
 ].filter((l) => !l.startsWith("Short semester")); // drop placeholder until needed
 
+/* V2.7: six broad campus areas (aligned with Module 1) + deterministic
+ * mapping from detailed locations. Original detailed values are preserved
+ * on records; ambiguous values map to "Other Campus Location" and require
+ * user confirmation rather than an incorrect guess. */
+const BORROW_AREAS = ["Library", "Lecture Halls", "Cafeteria", "Residential Colleges", "Sports Centre", "Student Centre", "Other Campus Location"];
+
+function borrowAreaFor(location) {
+  const l = String(location || "").toLowerCase();
+  if (/library|psb|perpustakaan/.test(l)) return "Library";
+  if (/inasis|residential|kolej/.test(l)) return "Residential Colleges";
+  if (/cafeteria|kafetaria|mall/.test(l)) return "Cafeteria";
+  if (/sports|sukan/.test(l)) return "Sports Centre";
+  if (/u-assist|student centre|student center/.test(l)) return "Student Centre";
+  if (/lecture|dewan|lecture hall/.test(l)) return "Lecture Halls";
+  return "Other Campus Location";
+}
+
+function borrowAreaList() { return BORROW_AREAS.slice(); }
+
+/* V2.7.7: display-label translation helpers. Stored values/IDs are never
+ * changed — only the rendered option text follows the active language. */
+function subSlug(s) { return String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, ""); }
+function subLabel(s) {
+  if (typeof t === "function") { const k = "sub_" + subSlug(s); const v = (typeof I18N !== "undefined" && I18N[getLang()] && I18N[getLang()][k]) || null; if (v) return v; }
+  return s;
+}
+function catLabel(id, fallback) {
+  if (typeof t === "function") { const k = "cat_" + id; const v = (typeof I18N !== "undefined" && I18N[getLang()] && I18N[getLang()][k]) || null; if (v) return v; }
+  return fallback;
+}
+function areaLabel(a) {
+  if (typeof t === "function") { const k = "area_" + subSlug(a); const v = (typeof I18N !== "undefined" && I18N[getLang()] && I18N[getLang()][k]) || null; if (v) return v; }
+  return a;
+}
+
+/* V2.7: build grouped location options — detailed locations preserved,
+ * grouped under their broad campus area. Detailed values remain the actual
+ * option values so existing records never break. */
+function borrowGroupedLocationOptions(selectedValue) {
+  const groups = {};
+  borrowLocationList().forEach((l) => {
+    const area = borrowAreaFor(l);
+    (groups[area] = groups[area] || []).push(l);
+  });
+  let html = `<option value="">${typeof t === "function" ? t("sb_all_locations") : "All locations"}</option>`;
+  borrowAreaList().forEach((area) => {
+    const items = groups[area] || [];
+    if (!items.length) return;
+    html += `<optgroup label="${area}">`;
+    items.forEach((l) => {
+      html += `<option value="${l}" ${l === selectedValue ? "selected" : ""}>${l}</option>`;
+    });
+    html += "</optgroup>";
+  });
+  return html;
+}
+
 /* ---------- Hierarchical categories ---------- */
 
 const BORROW_CATEGORIES = [
@@ -319,14 +376,43 @@ const BORROW_ITEMS = [
  * identity for sessions created before the switcher existed (schema ≤ 2). */
 
 const BORROW_USERS = [
-  { id: "usr-demo-self", name: "Kai Wen", displayId: "KaiWen_UUM", rating: 4.8, trips: 7 },
-  { id: "usr-aisyah", name: "Nur Aisyah", displayId: "Aisyah2399", rating: 4.9, trips: 23 },
-  { id: "usr-weijian", name: "Lim Wei Jian", displayId: "Weijian07", rating: 4.7, trips: 15 },
+  // email = demo account this user mirrors to (Account.SAMPLES in js/profile.js).
+  // usr-demo-self maps to whichever account is currently logged in (resolved at
+  // notify time). Users without an email stay borrow-module-only.
+  { id: "usr-demo-self", name: "Kai Wen", displayId: "KaiWen_UUM", rating: 4.8, trips: 7, email: "current" },
+  { id: "usr-aisyah", name: "Nur Aisyah", displayId: "Aisyah2399", rating: 4.9, trips: 23, email: "aisyah@student.uum.edu.my" },
+  { id: "usr-weijian", name: "Lim Wei Jian", displayId: "Weijian07", rating: 4.7, trips: 15, email: "weijian@student.uum.edu.my" },
   { id: "usr-danish", name: "Danish Hakim", displayId: "Danish.03", rating: 4.8, trips: 31 },
   { id: "usr-meiling", name: "Choo Mei Ling", displayId: "MeiLing_2", rating: 5.0, trips: 12 },
   { id: "usr-arvind", name: "Arvind Sivakumar", displayId: "Arvind_S", rating: 4.6, trips: 9 },
   { id: "usr-siti", name: "Siti Nurhaliza", displayId: "SitiNur_88", rating: 4.8, trips: 20 },
 ];
+
+/* Resolve a borrow user's notification email:
+ * - "current"  -> the logged-in account (usr-demo-self plays the session user)
+ * - a fixed address -> that Account.SAMPLES demo account
+ * - undefined -> null (notifications stay inside the borrow module only) */
+function borrowUserEmail(userId) {
+  const u = BORROW_USERS.find((x) => x.id === userId);
+  if (!u || !u.email) return null;
+  if (u.email === "current") {
+    const me = typeof Account !== "undefined" ? Account.current() : null;
+    return me ? me.email : null;
+  }
+  return u.email;
+}
+
+/* Shared hash link for a borrow notification ref ("txn:x" / "conv:x" /
+ * "offer:x" / "req:x" / "report:x"), e.g. "quick-borrow.html#/listings". */
+function borrowRefLink(ref) {
+  if (!ref) return "quick-borrow.html";
+  const kind = ref.split(":")[0];
+  if (kind === "txn") return "quick-borrow.html#/activity";
+  if (kind === "conv") return "quick-borrow.html#/inbox";
+  if (kind === "offer" || kind === "req") return "quick-borrow.html#/requests";
+  if (kind === "report") return "quick-borrow.html#/activity";
+  return "quick-borrow.html";
+}
 
 const BORROW_CURRENT_USER = BORROW_USERS[0];
 
@@ -774,7 +860,13 @@ const BorrowStore = {
     return o;
   },
 
-  /* ---------- notifications ---------- */
+  /* ---------- notifications ----------
+   * Every notification is written to the borrow-module store (demo switcher)
+   * AND mirrored to the shared ProfileStore ("sape_punya_notifications") for
+   * the RECIPIENT's mapped email, so it reaches the site header bell and
+   * profile.html#notifications — the same place as Lost & Found (LF.notify).
+   * Entry shape matches ProfileStore entries: { id, type, text, date, read,
+   * link }. Users without an email mapping are not mirrored. */
   notify(userId, type, text, ref) {
     const data = this.load();
     data.notifications.unshift({
@@ -784,6 +876,24 @@ const BorrowStore = {
       read: false,
     });
     this.save();
+
+    // Mirror to the shared header/notification system (guarded: profile.js may
+    // not be loaded, and mapped users may have no account).
+    if (typeof ProfileStore !== "undefined" && typeof borrowUserEmail === "function") {
+      const email = borrowUserEmail(userId);
+      if (email) {
+        const list = ProfileStore.notifications(email);
+        list.unshift({
+          id: "bn-" + data.notifications[0].id,
+          type: "borrow",
+          text: String(text),
+          date: new Date().toISOString(),
+          read: false,
+          link: borrowRefLink(ref),
+        });
+        ProfileStore.saveNotifications(email, list); // dispatches "profile:changed" -> header badge refresh
+      }
+    }
   },
 
   notificationsFor(userId) {
@@ -890,28 +1000,55 @@ function borrowLocationList() {
   return BORROW_LOCATIONS.slice();
 }
 
-/* Inline SVG placeholder photo, tinted per item, with a large emoji glyph.
- * Returns a data URI so no external asset is required. */
-function borrowPlaceholderImage(item) {
-  const hue = {
-    stationery: ["#BCD9EB", "#3B7497"],
-    electronics: ["#ADD3EA", "#2c5f80"],
-    clothing: ["#ADD3EA", "#6F8897"],
-    daily: ["#BCD9EB", "#4a89b8"],
-    sports: ["#ADD3EA", "#3B7497"],
-    presentation: ["#BCD9EB", "#2c5f80"],
-    tools: ["#ADD3EA", "#54707f"],
-    others: ["#BCD9EB", "#6F8897"],
-  }[item.category] || ["#BCD9EB", "#3B7497"];
+/* V2.7.1: product image resolution. Built-in mock items map to real
+ * product photos in images/borrow-items/ (one per subcategory). User-uploaded
+ * photos always take priority. These are demonstration assets, not verified
+ * user photos. */
+/* subcategory slug → photo file; slugs without a dedicated photo fall back
+ * to a related item (e.g. Badminton Shuttlecocks uses the shuttlecocks tube) */
+const BORROW_PHOTO_FILES = {
+  "adapter": "adapter",
+  "badminton-racket": "badminton-racket",
+  "basketball": "basketball",
+  "blazer": "blazer",
+  "calculator": "calculator",
+  "camera": "camera",
+  "charger": "charger",
+  "football": "football",
+  "hdmi-cable": "hdmi-cable",
+  "measuring-tape": "measuring-tape",
+  "power-bank": "power-bank",
+  "presentation-clicker": "presentation-clicker",
+  "raincoat": "raincoat",
+  "ruler": "ruler",
+  "screwdriver": "screwdriver",
+  "shoes": "shoes",
+  "speaker": "speaker",
+  "textbook": "textbook",
+  "tie": "tie",
+  "tripod": "tripod",
+  "umbrella": "umbrella",
+  "usb-cable": "usb-cable",
+  // derived/related slugs
+  "badminton-shuttlecocks": "shuttlecocks",
+  "gaming-laptop-cooler-pad": "cooler-pad",
+  "jacket": "raincoat",
+  "pen": "ruler",
+  "scientific-ruler-set": "ruler",
+};
 
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="320" viewBox="0 0 480 320">
-  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="${hue[0]}"/><stop offset="1" stop-color="${hue[1]}"/>
-  </linearGradient></defs>
-  <rect width="480" height="320" fill="url(#g)"/>
-  <circle cx="420" cy="40" r="90" fill="#ffffff" opacity="0.18"/>
-  <circle cx="40" cy="290" r="70" fill="#ffffff" opacity="0.12"/>
-  <text x="240" y="185" font-size="84" text-anchor="middle" opacity="0.92">${item.emoji || "📦"}</text>
-</svg>`;
-  return "data:image/svg+xml," + encodeURIComponent(svg);
+function borrowPlaceholderImage(item) {
+  const override = BORROW_ITEM_PHOTO_OVERRIDES[item.id];
+  if (override) return "images/borrow-items/" + override + ".png";
+  const slug = String(item.sub || item.category || "")
+    .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const file = BORROW_PHOTO_FILES[slug];
+  if (file) return "images/borrow-items/" + file + ".png";
+  return "images/borrow-items/" + slug + ".svg";
 }
+
+/* Per-item photo overrides for mock items whose subcategory doesn't describe
+ * the item itself (e.g. the cooler pad is filed under Adapter). */
+const BORROW_ITEM_PHOTO_OVERRIDES = {
+  "it-024": "cooler-pad", // Gaming Laptop Cooler Pad
+};

@@ -1,0 +1,160 @@
+/* milo.exe — QB Date/Time Picker: styled calendar + clock cards replacing
+ * the native datetime-local popup. Layout mirrors the design mock: two
+ * white cards with a teal header (hamburger + title + icon). */
+.qb-dtp {
+  position: relative;
+  font-family: var(--qb-font-body, Inter, sans-serif);
+}
+.qb-dtp__field {
+  width: 100%;
+  border: 1px solid var(--qb-line, #dbe3ef);
+  border-radius: 12px;
+  background: #fff;
+  padding: 12px 16px;
+  font: inherit;
+  color: var(--qb-ink, #1e293b);
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.qb-dtp__field:hover { border-color: var(--qb-primary, #2e5aa7); }
+.qb-dtp__field .qb-dtp__cal-icon { color: #f97316; flex: 0 0 auto; }
+.qb-dtp__field .qb-dtp__value { flex: 1; }
+
+/* dropdown panel: two cards side by side; positioned as a fixed overlay
+   (JS sets left/top from the button rect) so overflow:clip ancestors
+   cannot clip it */
+.qb-dtp__panel {
+  position: fixed;
+  z-index: 9000;
+  display: flex;
+  gap: 14px;
+  background: #cfe3dd;
+  padding: 14px;
+  border-radius: 18px;
+  box-shadow: 0 18px 44px rgba(15, 30, 60, 0.25);
+}
+.qb-dtp__panel[hidden] { display: none; }
+@media (max-width: 720px) { .qb-dtp__panel { flex-direction: column; } }
+
+/* each card */
+.qb-dtp__card {
+  background: #fff;
+  border-radius: 14px;
+  width: 300px;
+  overflow: hidden;
+  box-shadow: 0 4px 14px rgba(15, 30, 60, 0.10);
+}
+.qb-dtp__card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid #eef2f7;
+}
+.qb-dtp__card-head .qb-dtp__burger { color: #1e293b; }
+.qb-dtp__card-head .qb-dtp__card-title {
+  flex: 1;
+  text-align: center;
+  font-weight: 700;
+  font-size: 1.02rem;
+  color: #1e293b;
+}
+.qb-dtp__card-head .qb-dtp__head-icon { color: #f97316; }
+
+/* calendar */
+.qb-dtp__cal-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+}
+.qb-dtp__cal-nav button {
+  border: 1px solid #dbe3ef;
+  background: #fff;
+  border-radius: 8px;
+  width: 30px; height: 30px;
+  cursor: pointer;
+  color: #475569;
+  font-size: 0.9rem;
+}
+.qb-dtp__cal-nav button:hover { background: #f1f5f9; }
+.qb-dtp__cal-label { font-weight: 700; color: #1e293b; font-size: 0.98rem; }
+.qb-dtp__cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  padding: 4px 10px 10px;
+}
+.qb-dtp__dow { font-size: 0.72rem; font-weight: 700; color: #64748b; text-align: center; padding: 4px 0; }
+.qb-dtp__day {
+  border: none; background: none;
+  height: 32px; border-radius: 8px;
+  font-size: 0.85rem; color: #1e293b;
+  cursor: pointer;
+  font-family: inherit;
+}
+.qb-dtp__day:hover { background: #e8f1fa; }
+.qb-dtp__day.is-out { color: #cbd5e1; pointer-events: none; }
+.qb-dtp__day.is-inrange { background: #d9e6f2; border-radius: 0; }
+.qb-dtp__day.is-selected {
+  background: #2b7a78; color: #fff; font-weight: 700;
+}
+.qb-dtp__day.is-today { box-shadow: inset 0 0 0 1.5px #2b7a78; }
+.qb-dtp__cal-actions {
+  display: flex; justify-content: space-between;
+  padding: 6px 14px 10px;
+}
+.qb-dtp__cal-actions button {
+  border: none; background: none; color: #2b7a78;
+  font-weight: 600; cursor: pointer; font-size: 0.85rem;
+}
+
+/* clock card */
+.qb-dtp__clock { width: 150px; height: 150px; margin: 10px auto; display: block; }
+.qb-dtp__time-row {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  padding: 4px 12px 10px;
+}
+.qb-dtp__time-row select {
+  width: 74px;
+  padding: 9px 6px;
+  border: 1px solid #dbe3ef;
+  border-radius: 10px;
+  background: #f8fafc;
+  font-weight: 700;
+  color: #1e293b;
+  font-family: inherit;
+  text-align: center;
+}
+.qb-dtp__card-actions { padding: 0 14px 12px; }
+.qb-dtp__card-actions .qb-dtp__primary {
+  width: 100%;
+  background: #2b7a78; color: #fff;
+  border: none; border-radius: 10px;
+  padding: 12px;
+  font-weight: 700; font-size: 0.95rem;
+  cursor: pointer;
+  font-family: inherit;
+}
+.qb-dtp__card-actions .qb-dtp__primary:hover { background: #256967; }
+.qb-dtp__card-actions .qb-dtp__link {
+  width: 100%;
+  border: none; background: none;
+  color: #64748b; font-size: 0.85rem;
+  padding: 10px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+/* Task 5: responsive pass — datetime picker
+   Panel must always fit the viewport width and scroll inside itself. */
+@media (max-width: 560px) {
+  .qb-dtp__panel { max-width: calc(100vw - 24px); max-height: 80vh; overflow-y: auto; }
+  .qb-dtp__card { min-width: 0; width: 100%; }
+}

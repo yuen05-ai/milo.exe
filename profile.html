@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>sape punya — Profile</title>
+  <link rel="stylesheet" href="css/styles.css?v=102">
+  <link rel="stylesheet" href="css/companions.css?v=2">
+</head>
+<body class="profile-page">
+  <div id="site-header"></div>
+
+  <main class="page" id="profile-main">
+    <h1 class="page__title" data-i18n="pf_title">Profile</h1>
+    <p class="page__subtitle" id="profile-subtitle" data-i18n="pf_sub_signedin">Your campus account, activity, reputation and notifications.</p>
+
+    <!-- Tabs: personal tabs appear after sign-in; My Pet stays visible so
+         visitors can preview the feature while signed out. -->
+    <nav class="rewards-tabs profile-tabs" id="profile-tabs" aria-label="Profile sections">
+      <button class="rewards-tab is-active" data-view="overview" data-i18n="pf_tab_overview">Overview</button>
+      <button class="rewards-tab" data-view="activity" data-i18n="pf_tab_activity">My Activity</button>
+      <button class="rewards-tab" data-view="reviews" data-i18n="pf_tab_reviews">Trust &amp; Reviews</button>
+      <button class="rewards-tab" data-view="notifications" data-i18n="pf_tab_notifications">Notifications</button>
+      <button class="rewards-tab" data-view="account" data-i18n="pf_tab_account">Account</button>
+      <a class="rewards-tab rewards-tab--pet" href="my-pet.html" data-i18n="pf_tab_pet">My Pet</a>
+    </nav>
+
+    <!-- Signed-in dashboard views -->
+    <div id="profile-signed-in">
+      <!-- Overview (also renders public profile view) -->
+      <section class="view is-active" id="pview-overview"></section>
+
+      <!-- My Activity -->
+      <section class="view" id="pview-activity"></section>
+
+      <!-- Trust & Reviews -->
+      <section class="view" id="pview-reviews"></section>
+
+      <!-- Notifications -->
+      <section class="view" id="pview-notifications"></section>
+
+      <!-- Account settings & privacy -->
+      <section class="view" id="pview-account">
+        <section class="card">
+          <div class="card__head"><h2 class="card__title" data-i18n="acct_settings_title">Account settings</h2></div>
+          <div class="appearance-box">
+            <p class="appearance-row" data-i18n="acct_settings_desc">Update your display name, faculty and preferred campus area, or manage your session.</p>
+            <div class="account-actions">
+              <button class="btn-primary btn-small" id="account-edit-btn" data-i18n="acct_edit">Edit profile</button>
+              <button class="btn-secondary btn-small" id="account-logout-btn" data-i18n="acct_logout">Log out</button>
+            </div>
+          </div>
+        </section>
+        <section class="card">
+          <div class="card__head"><h2 class="card__title" data-i18n="acct_privacy_title">Privacy rules in effect</h2></div>
+          <div class="appearance-box">
+            <p class="appearance-row" data-i18n="acct_privacy_public">✅ Public profiles show: display name, campus area, badges, reputation summary.</p>
+            <p class="appearance-row" data-i18n="acct_privacy_private">🔒 Always private: email, phone number, private address, dorm room number, ownership verification evidence.</p>
+            <p class="appearance-note" data-i18n="acct_privacy_note">Frontend-only demo: privacy is enforced in the UI (public view renders a filtered subset). With a backend, it must also be enforced in the API.</p>
+          </div>
+        </section>
+        <section class="card">
+          <div class="card__head"><h2 class="card__title" data-i18n="acct_rewards_title">Rewards</h2></div>
+          <div class="appearance-box">
+            <p class="appearance-row" data-i18n="acct_rewards_desc">Your points balance comes from the same ledger as Rewards &amp; History.</p>
+            <a class="btn-primary" href="rewards.html" data-i18n="acct_rewards_btn">Open Rewards &amp; History →</a>
+          </div>
+        </section>
+      </section>
+    </div>
+
+    <!-- Signed-out: one centred sign-in / registration card -->
+    <section class="profile-auth-section" id="auth-section">
+      <div class="card auth-card" id="auth-area"></div>
+    </section>
+  </main>
+
+  <!-- Edit profile modal -->
+  <div class="modal-backdrop" id="edit-modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="edit-title">
+      <h3 id="edit-title">Edit Profile</h3>
+      <div class="modal__body" id="edit-body"></div>
+      <div class="modal__actions">
+        <button class="btn-secondary" id="edit-cancel">Cancel</button>
+        <button class="btn-primary" id="edit-save">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="js/main.js?v=101"></script>
+  <script src="js/profile.js?v=62"></script>
+  <script src="js/pets.js?v=49"></script>
+  <script src="js/chat-launcher.js?v=1"></script>
+</body>
+</html>

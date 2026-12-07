@@ -25,17 +25,23 @@ const BorrowTx = {
     // still be returned normally.
   },
 
+  /* Safe alias to the shared i18n t() for modules whose functions take a
+   * local txn parameter named t. */
+  i18n(key) { return t(key); },
+
+  /* Labels resolve through the shared i18n system at read time so badges,
+     filter chips and conversation meta all follow the active language. */
   STATUS_LABEL: {
-    pending: "Pending",
-    accepted: "Accepted",
-    ready: "Ready for Collection",
-    rejected: "Rejected",
-    cancelled: "Cancelled",
-    borrowed: "Currently Borrowed",
-    return_pending: "Return Pending",
-    returned: "Returned / Completed",
-    overdue: "Overdue",
-    disputed: "Disputed",
+    get pending() { return t("sb_st_pending"); },
+    get accepted() { return t("sb_st_accepted"); },
+    get ready() { return t("sb_st_ready"); },
+    get rejected() { return t("sb_st_rejected"); },
+    get cancelled() { return t("sb_st_cancelled"); },
+    get borrowed() { return t("sb_st_borrowed"); },
+    get return_pending() { return t("sb_st_return_pending"); },
+    get returned() { return t("sb_st_returned"); },
+    get overdue() { return t("sb_st_overdue"); },
+    get disputed() { return t("sb_st_disputed"); },
   },
 
   STATUS_CLASS: {
@@ -134,78 +140,6 @@ const BorrowTx = {
 
   /* ================= Notifications ================= */
 
-  buildNotificationBell() {
-    const wrap = document.getElementById("notif-bell");
-    if (!wrap) return;
-    this.renderNotifBell();
-    wrap.addEventListener("click", (e) => {
-      if (e.target.closest("[data-notif-item]")) return;
-      const panel = document.getElementById("notif-panel");
-      if (!panel) return;
-      panel.hidden = !panel.hidden;
-      if (!panel.hidden) this.renderNotifPanel();
-    });
-    document.addEventListener("click", (e) => {
-      const panel = document.getElementById("notif-panel");
-      const wrapEl = document.getElementById("notif-bell");
-      if (panel && !panel.hidden && !panel.contains(e.target) && !wrapEl.contains(e.target)) {
-        panel.hidden = true;
-      }
-    });
-  },
-
-  renderNotifBell() {
-    const wrap = document.getElementById("notif-bell");
-    if (!wrap) return;
-    const n = BorrowStore.unreadNotifications(this.me().id);
-    wrap.innerHTML = `
-      <button type="button" class="notif-bell__btn" aria-label="Notifications${n ? `, ${n} unread` : ""}">
-        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
-        ${n ? `<span class="notif-bell__count">${n}</span>` : ""}
-      </button>`;
-  },
-
-  renderNotifPanel() {
-    const panel = document.getElementById("notif-panel");
-    if (!panel) return;
-    const list = BorrowStore.notificationsFor(this.me().id);
-    const unread = list.filter((n) => !n.read).length;
-    panel.innerHTML = `
-      <div class="notif-panel__head">
-        <strong>Notifications</strong>
-        ${unread ? `<button type="button" class="btn-filter btn-filter--clear notif-markall" id="notif-markall">Mark all read (${unread})</button>` : ""}
-      </div>
-      <div class="notif-panel__list">
-        ${list.length ? list.map((n) => `
-          <button type="button" class="notif-item ${n.read ? "" : "is-unread"}" data-notif-item="${n.id}" data-notif-ref="${n.ref || ""}">
-            <span class="notif-item__dot" aria-hidden="true"></span>
-            <span>
-              <span class="notif-item__text">${this.escapeHTML(n.text)}</span>
-              <span class="notif-item__date">${new Date(n.date).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}</span>
-            </span>
-          </button>`).join("")
-        : `<p class="notif-empty">No notifications yet.</p>`}
-      </div>
-      <p class="notif-panel__foot">Simulated in-app notifications — not push/email/SMS.</p>`;
-
-    panel.querySelector("#notif-markall")?.addEventListener("click", () => {
-      BorrowStore.markAllNotificationsRead(this.me().id);
-      this.renderNotifBell();
-      this.renderNotifPanel();
-    });
-    panel.querySelectorAll("[data-notif-item]").forEach((b) => {
-      b.addEventListener("click", () => {
-        BorrowStore.markNotificationRead(b.dataset.notifItem);
-        this.renderNotifBell();
-        panel.hidden = true;
-        const ref = b.dataset.notifRef;
-        if (ref) this.openRef(ref);
-      });
-    });
-  },
-
   /* open a ref string like "txn:xxx" / "conv:xxx" / "offer:xxx" */
   openRef(ref) {
     const [kind, id] = ref.split(":");
@@ -230,16 +164,16 @@ const BorrowTx = {
 
   openBorrowForm(itemId, preset) {
     const item = BorrowStore.findItem(itemId);
-    if (!item) { BorrowModule.toast("This listing is no longer available."); return; }
+    if (!item) { BorrowModule.toast(t("toast_gone")); return; }
     const me = this.me();
     const owner = BorrowStore.ownerOfItem(item);
 
     if (owner.id === me.id) {
-      BorrowModule.toast("You can't borrow your own item.");
+      BorrowModule.toast(t("tx_own_item"));
       return;
     }
     if (!BorrowModule.isAvailable(item)) {
-      BorrowModule.toast("This item is currently unavailable.");
+      BorrowModule.toast(t("tx_item_unavail"));
       return;
     }
 
@@ -257,62 +191,62 @@ const BorrowTx = {
           <div>
             <strong>${item.name}</strong>
             <p>${[item.brand, item.model].filter(Boolean).join(" · ") || item.sub}</p>
-            <p class="borrow-form__owner">Owner: ${owner.name} · ★ ${owner.rating}</p>
-            <p class="borrow-form__free">Free to borrow · owner approval required · max ${item.maxDays} (set by owner)</p>
+            <p class="borrow-form__owner">${t("bf_owner")}${owner.name} · ★ ${owner.rating}</p>
+            <p class="borrow-form__free">${t("bf_free_note_a")}${item.maxDays}${t("sb_dt_owner_set")}</p>
           </div>
         </div>
         <div class="lend-grid">
           <div class="qb-field">
-            <label for="bform-qty">Quantity</label>
+            <label for="bform-qty">${t("bf_qty")}</label>
             <input type="number" id="bform-qty" min="1" max="${baseQty}" step="1" value="1">
-            ${baseQty > 1 ? `<p class="lend-field-msg">${baseQty} available in this period.</p>` : ""}
+            ${baseQty > 1 ? `<p class="lend-field-msg">${baseQty} ${t("bf_qty_avail")}</p>` : ""}
           </div>
           <div class="qb-field">
-            <label for="bform-date">Preferred collection date *</label>
+            <label for="bform-date">${t("bf_date")}</label>
             <input type="date" id="bform-date" value="${p.date || BorrowTx.todayISO()}">
           </div>
           <div class="qb-field">
-            <label for="bform-time">Preferred collection time *</label>
+            <label for="bform-time">${t("bf_time")}</label>
             <input type="time" id="bform-time" value="${p.time || "10:00"}">
           </div>
           <div class="qb-field">
-            <label for="bform-duration">Borrowing duration *</label>
+            <label for="bform-duration">${t("bf_dur")}</label>
             <div class="lend-duration">
               <input type="number" id="bform-duration" min="1" step="1" value="1">
               <select id="bform-unit" aria-label="Duration unit">
-                <option value="hours">Hours</option>
-                <option value="days" selected>Days</option>
+                <option value="hours">${t("sb_unit_hours")}</option>
+                <option value="days" selected>${t("sb_unit_days")}</option>
               </select>
             </div>
-            <p class="lend-field-msg" id="bform-maxhint">Owner allows max ${item.maxDays}.</p>
+            <p class="lend-field-msg" id="bform-maxhint">${t("bf_max_a")}${item.maxDays}${t("bf_max_b")}</p>
           </div>
           <div class="qb-field">
-            <label for="bform-return">Expected return (auto)</label>
+            <label for="bform-return">${t("bf_return")}</label>
             <input type="text" id="bform-return" readonly placeholder="—">
           </div>
           <div class="qb-field">
-            <label for="bform-location">Collection location *</label>
+            <label for="bform-location">${t("sb_lbl_lloc")}</label>
             <select id="bform-location">
               ${borrowLocationList().map((l) => `<option value="${l}" ${l === (p.location || item.location) ? "selected" : ""}>${l}</option>`).join("")}
             </select>
           </div>
           <div class="qb-field">
-            <label for="bform-urgency">Urgency *</label>
+            <label for="bform-urgency">${t("sb_lbl_urgency")}</label>
             <select id="bform-urgency">
-              <option value="Normal" ${p.urgency === "Normal" ? "selected" : ""}>Normal</option>
-              <option value="Urgent" ${p.urgency === "Urgent" ? "selected" : ""}>Urgent</option>
-              <option value="Emergency" ${p.urgency === "Emergency" ? "selected" : ""}>Emergency</option>
+              <option value="Normal" ${p.urgency === "Normal" ? "selected" : ""}>${t("sb_urg_normal")}</option>
+              <option value="Urgent" ${p.urgency === "Urgent" ? "selected" : ""}>${t("sb_urg_urgent")}</option>
+              <option value="Emergency" ${p.urgency === "Emergency" ? "selected" : ""}>${t("sb_urg_emergency")}</option>
             </select>
           </div>
           <div class="qb-field lend-span2">
-            <label for="bform-message">Message to the owner (optional)</label>
-            <textarea id="bform-message" rows="2" maxlength="300" placeholder="Hi! I need this for…"></textarea>
+            <label for="bform-message">${t("bf_msg_owner")}</label>
+            <textarea id="bform-message" rows="2" maxlength="300" placeholder="${t("bf_msg_ph")}"></textarea>
           </div>
         </div>
         <p class="lend-field-error" id="bform-error" role="alert" hidden></p>
         <div class="lend-actions">
-          <button type="button" class="btn-filter btn-filter--clear" id="bform-cancel">Cancel</button>
-          <button type="button" class="btn-hero btn-hero--primary" id="bform-send">Send borrowing request</button>
+          <button type="button" class="btn-filter btn-filter--clear" id="bform-cancel">${t("sb_req_cancel")}</button>
+          <button type="button" class="btn-hero btn-hero--primary" id="bform-send">${t("bf_send")}</button>
         </div>
       </div>`;
 
@@ -331,7 +265,7 @@ const BorrowTx = {
       return { n: Number(m[1]), unit: /hour/i.test(m[2]) ? "hours" : "days" };
     };
     const max = parseMaxDays();
-    document.getElementById("bform-maxhint").textContent = `Owner allows max ${max.n} ${max.unit}.`;
+    document.getElementById("bform-maxhint").textContent = `${BorrowTx.i18n("bf_max_a")}${max.n} ${max.unit}${BorrowTx.i18n("bf_max_b")}`;
 
     const updateReturn = () => {
       const d = dateEl.value, t = timeEl.value;
@@ -365,7 +299,7 @@ const BorrowTx = {
 
     const me = this.me();
     const owner = BorrowStore.ownerOfItem(item);
-    if (owner.id === me.id) return fail("You can't borrow your own item.");
+    if (owner.id === me.id) return fail(t("tx_own_item"));
 
     const qty = Number(document.getElementById("bform-qty").value);
     const date = document.getElementById("bform-date").value;
@@ -439,7 +373,7 @@ const BorrowTx = {
     if (conv.participants.includes(me.id)) BorrowStore.notify(me.id, "request", `Request sent to ${owner.name} for ${item.name}.`, "txn:" + txn.id);
 
     modal.hidden = true;
-    BorrowModule.toast(`Request sent to ${owner.name} — awaiting their approval.`);
+    BorrowModule.toast(`${t("tx_req_sent_a")}${owner.name}${t("tx_req_sent_b")}`);
     this.rerenderAll();
     return true;
   },
@@ -447,68 +381,68 @@ const BorrowTx = {
   /* ================= Owner accept / reject ================= */
 
   acceptTxn(txnId) {
-    const t = BorrowStore.findTxn(txnId);
-    if (!t || !this.canTransition(t.status, this.STATUS.ACCEPTED)) return false;
+    const txn = BorrowStore.findTxn(txnId);
+    if (!txn || !this.canTransition(txn.status, this.STATUS.ACCEPTED)) return false;
     const me = this.me();
-    if (t.ownerId !== me.id) { BorrowModule.toast("Only the owner can accept this request."); return false; }
+    if (txn.ownerId !== me.id) { BorrowModule.toast(t("tx_only_owner_accept")); return false; }
 
-    const item = BorrowStore.findItem(t.itemId);
-    if (!item) { BorrowModule.toast("The item for this request no longer exists."); return false; }
+    const item = BorrowStore.findItem(txn.itemId);
+    if (!item) { BorrowModule.toast(t("tx_item_gone")); return false; }
     const baseQty = item.own ? (item.qty || 1) : 1;
 
     // revalidate inventory vs other active reservations in the window
-    const reserved = BorrowStore.reservedQtyInWindow(t.itemId, t.startAt, t.endAt, t.id);
-    if (reserved + t.qty > baseQty) {
+    const reserved = BorrowStore.reservedQtyInWindow(txn.itemId, txn.startAt, txn.endAt, txn.id);
+    if (reserved + txn.qty > baseQty) {
       BorrowModule.toast(`Cannot accept: only ${baseQty - reserved} of ${baseQty} available for that period (conflicting reservation). Reject it or agree on new dates via Messages.`);
       return false;
     }
 
-    BorrowStore.updateTxn(t.id, {
+    BorrowStore.updateTxn(txn.id, {
       status: this.STATUS.ACCEPTED,
       maxDaysSnapshot: item.maxDays,                    // owner's original limit
       itemSnapshot: { name: item.name, brand: item.brand, model: item.model, emoji: item.emoji, category: item.category },
     });
-    BorrowStore.addTxnEvent(t.id, "accepted-" + Date.now(), `Request accepted by owner (inventory revalidated).`);
+    BorrowStore.addTxnEvent(txn.id, "accepted-" + Date.now(), `Request accepted by owner (inventory revalidated).`);
     BorrowStore.addReservation({
       id: BorrowStore.newId("res"),
-      txnId: t.id,
-      itemId: t.itemId,
-      qty: t.qty,
-      startAt: t.startAt,
-      endAt: t.endAt,
+      txnId: txn.id,
+      itemId: txn.itemId,
+      qty: txn.qty,
+      startAt: txn.startAt,
+      endAt: txn.endAt,
       status: "active",
     });
-    const conv = BorrowStore.getOrCreateConversation(t.itemId, t.borrowerId, t.ownerId, t.id, null);
+    const conv = BorrowStore.getOrCreateConversation(txn.itemId, txn.borrowerId, txn.ownerId, txn.id, null);
     BorrowStore.addMessage(conv.id, null, "Request accepted. Please confirm your collection arrangements below.");
-    BorrowStore.notify(t.borrowerId, "accept", `Your request for ${item.name} was accepted. Confirm collection details.`, "txn:" + t.id);
-    BorrowModule.toast("Request accepted. Reservation created — confirm collection details.");
+    BorrowStore.notify(txn.borrowerId, "accept", `Your request for ${item.name} was accepted. Confirm collection details.`, "txn:" + txn.id);
+    BorrowModule.toast(t("tx_accepted_res"));
     this.rerenderAll();
     return true;
   },
 
   rejectTxn(txnId) {
-    const t = BorrowStore.findTxn(txnId);
-    if (!t || !this.canTransition(t.status, this.STATUS.REJECTED)) return false;
-    if (t.ownerId !== this.me().id) { BorrowModule.toast("Only the owner can reject this request."); return false; }
-    BorrowStore.updateTxn(t.id, { status: this.STATUS.REJECTED });
-    const conv = BorrowStore.getOrCreateConversation(t.itemId, t.borrowerId, t.ownerId, t.id, null);
+    const txn = BorrowStore.findTxn(txnId);
+    if (!txn || !this.canTransition(txn.status, this.STATUS.REJECTED)) return false;
+    if (txn.ownerId !== this.me().id) { BorrowModule.toast(t("tx_only_owner_reject")); return false; }
+    BorrowStore.updateTxn(txn.id, { status: this.STATUS.REJECTED });
+    const conv = BorrowStore.getOrCreateConversation(txn.itemId, txn.borrowerId, txn.ownerId, txn.id, null);
     BorrowStore.addMessage(conv.id, null, "Request rejected by the owner.");
-    BorrowStore.notify(t.borrowerId, "reject", `Your request for ${BorrowStore.findItem(t.itemId)?.name || "an item"} was rejected.`, "txn:" + t.id);
+    BorrowStore.notify(txn.borrowerId, "reject", `Your request for ${BorrowStore.findItem(txn.itemId)?.name || "an item"} was rejected.`, "txn:" + txn.id);
     BorrowModule.toast("Request rejected.");
     this.rerenderAll();
     return true;
   },
 
   cancelTxn(txnId) {
-    const t = BorrowStore.findTxn(txnId);
-    if (!t || !this.canTransition(t.status, this.STATUS.CANCELLED)) return false;
-    if (![t.borrowerId, t.ownerId].includes(this.me().id)) { BorrowModule.toast("Only a participant can cancel this request."); return false; }
-    BorrowStore.updateTxn(t.id, { status: this.STATUS.CANCELLED });
-    BorrowStore.releaseReservation(t.id); // no-op for pending
-    const conv = BorrowStore.getOrCreateConversation(t.itemId, t.borrowerId, t.ownerId, t.id, null);
+    const txn = BorrowStore.findTxn(txnId);
+    if (!txn || !this.canTransition(txn.status, this.STATUS.CANCELLED)) return false;
+    if (![txn.borrowerId, txn.ownerId].includes(this.me().id)) { BorrowModule.toast(t("tx_only_participant")); return false; }
+    BorrowStore.updateTxn(txn.id, { status: this.STATUS.CANCELLED });
+    BorrowStore.releaseReservation(txn.id); // no-op for pending
+    const conv = BorrowStore.getOrCreateConversation(txn.itemId, txn.borrowerId, txn.ownerId, txn.id, null);
     BorrowStore.addMessage(conv.id, null, "Request cancelled. Any reservation for this period was released.");
-    const other = t.borrowerId === this.me().id ? t.ownerId : t.borrowerId;
-    BorrowStore.notify(other, "cancel", `The borrowing request for ${BorrowStore.findItem(t.itemId)?.name || "an item"} was cancelled.`, "txn:" + t.id);
+    const other = txn.borrowerId === this.me().id ? txn.ownerId : txn.borrowerId;
+    BorrowStore.notify(other, "cancel", `The borrowing request for ${BorrowStore.findItem(txn.itemId)?.name || "an item"} was cancelled.`, "txn:" + txn.id);
     BorrowModule.toast("Request cancelled.");
     this.rerenderAll();
     return true;
@@ -517,76 +451,76 @@ const BorrowTx = {
   /* ================= Collection confirmation ================= */
 
   confirmCollection(txnId) {
-    const t = BorrowStore.findTxn(txnId);
-    if (!t || t.status !== this.STATUS.ACCEPTED) return false;
+    const txn = BorrowStore.findTxn(txnId);
+    if (!txn || txn.status !== this.STATUS.ACCEPTED) return false;
     const me = this.me();
-    if (![t.borrowerId, t.ownerId].includes(me.id)) return false;
+    if (![txn.borrowerId, txn.ownerId].includes(me.id)) return false;
 
     const patch = {};
-    if (me.id === t.ownerId) patch.ownerConfirmedCollection = true;
+    if (me.id === txn.ownerId) patch.ownerConfirmedCollection = true;
     else patch.borrowerConfirmedCollection = true;
 
-    BorrowStore.updateTxn(t.id, patch);
-    const conv = BorrowStore.getOrCreateConversation(t.itemId, t.borrowerId, t.ownerId, t.id, null);
-    const who = me.id === t.ownerId ? "Owner" : "Borrower";
+    BorrowStore.updateTxn(txn.id, patch);
+    const conv = BorrowStore.getOrCreateConversation(txn.itemId, txn.borrowerId, txn.ownerId, txn.id, null);
+    const who = me.id === txn.ownerId ? "Owner" : "Borrower";
     BorrowStore.addMessage(conv.id, null, `${who} confirmed the collection arrangements.`);
 
-    if (BorrowStore.findTxn(t.id).ownerConfirmedCollection && BorrowStore.findTxn(t.id).borrowerConfirmedCollection) {
-      BorrowStore.updateTxn(t.id, { status: this.STATUS.READY });
+    if (BorrowStore.findTxn(txn.id).ownerConfirmedCollection && BorrowStore.findTxn(txn.id).borrowerConfirmedCollection) {
+      BorrowStore.updateTxn(txn.id, { status: this.STATUS.READY });
       BorrowStore.addMessage(conv.id, null, "Both parties confirmed — this item is Ready for Collection. Handover confirmation comes in the next phase.");
-      BorrowStore.notify(t.borrowerId, "ready", `Ready for Collection: ${BorrowStore.findItem(t.itemId)?.name || ""} at ${t.collectionLocation}.`, "txn:" + t.id);
-      BorrowStore.notify(t.ownerId, "ready", `Ready for Collection: ${BorrowStore.findItem(t.itemId)?.name || ""} — hand it to ${BorrowStore.userById(t.borrowerId)?.name || "the borrower"}.`, "txn:" + t.id);
-      BorrowModule.toast("Both confirmed — Ready for Collection!");
+      BorrowStore.notify(txn.borrowerId, "ready", `Ready for Collection: ${BorrowStore.findItem(txn.itemId)?.name || ""} at ${txn.collectionLocation}.`, "txn:" + txn.id);
+      BorrowStore.notify(txn.ownerId, "ready", `Ready for Collection: ${BorrowStore.findItem(txn.itemId)?.name || ""} — hand it to ${BorrowStore.userById(txn.borrowerId)?.name || "the borrower"}.`, "txn:" + txn.id);
+      BorrowModule.toast(t("tx_both_ready"));
     } else {
-      BorrowStore.notify(me.id === t.ownerId ? t.borrowerId : t.ownerId, "collect",
-        `${me.name} confirmed collection. Your confirmation is needed.`, "txn:" + t.id);
-      BorrowModule.toast("Your confirmation saved. Waiting for the other party.");
+      BorrowStore.notify(me.id === txn.ownerId ? txn.borrowerId : txn.ownerId, "collect",
+        `${me.name} confirmed collection. Your confirmation is needed.`, "txn:" + txn.id);
+      BorrowModule.toast(t("tx_confirm_saved"));
     }
     this.rerenderAll();
     return true;
   },
 
   suggestCollectionChange(txnId, newLocation, newDate, newTime) {
-    const t = BorrowStore.findTxn(txnId);
-    if (!t || ![this.STATUS.ACCEPTED].includes(t.status)) return false;
-    if (![t.borrowerId, t.ownerId].includes(this.me().id)) return false;
-    if (!newDate || !newTime) { BorrowModule.toast("Choose a new date and time."); return false; }
+    const txn = BorrowStore.findTxn(txnId);
+    if (!txn || ![this.STATUS.ACCEPTED].includes(txn.status)) return false;
+    if (![txn.borrowerId, txn.ownerId].includes(this.me().id)) return false;
+    if (!newDate || !newTime) { BorrowModule.toast(t("tx_choose_new_dt")); return false; }
     const start = new Date(`${newDate}T${newTime}`);
     if (isNaN(start.getTime()) || start.getTime() < Date.now() - 60e3) {
       BorrowModule.toast("The proposed collection time cannot be in the past.");
       return false;
     }
-    const item = BorrowStore.findItem(t.itemId);
-    const durMs = Date.parse(t.endAt) - Date.parse(t.startAt);
+    const item = BorrowStore.findItem(txn.itemId);
+    const durMs = Date.parse(txn.endAt) - Date.parse(txn.startAt);
     const end = new Date(start.getTime() + durMs);
 
     // validate against active reservations (excluding own) — keep old reservation
     // until the replacement window is valid
-    const reserved = BorrowStore.reservedQtyInWindow(t.itemId, start.toISOString(), end.toISOString(), t.id);
+    const reserved = BorrowStore.reservedQtyInWindow(txn.itemId, start.toISOString(), end.toISOString(), txn.id);
     const baseQty = item && item.own ? (item.qty || 1) : 1;
-    if (reserved + t.qty > baseQty) {
+    if (reserved + txn.qty > baseQty) {
       BorrowModule.toast(`Proposed period conflicts with another reservation (${reserved} already held). Choose different dates.`);
       return false;
     }
 
-    BorrowStore.updateTxn(t.id, {
+    BorrowStore.updateTxn(txn.id, {
       startAt: start.toISOString(),
       endAt: end.toISOString(),
-      collectionLocation: newLocation || t.collectionLocation,
+      collectionLocation: newLocation || txn.collectionLocation,
       ownerConfirmedCollection: false,
       borrowerConfirmedCollection: false,
-      confirmedDetailsVersion: (t.confirmedDetailsVersion || 0) + 1,
+      confirmedDetailsVersion: (txn.confirmedDetailsVersion || 0) + 1,
     });
     // keep the reservation window in sync (still one active reservation)
     const data = BorrowStore.load();
-    const res = data.reservations.find((r) => r.txnId === t.id && r.status === "active");
+    const res = data.reservations.find((r) => r.txnId === txn.id && r.status === "active");
     if (res) { res.startAt = start.toISOString(); res.endAt = end.toISOString(); BorrowStore.save(); }
 
-    const conv = BorrowStore.getOrCreateConversation(t.itemId, t.borrowerId, t.ownerId, t.id, null);
-    BorrowStore.addMessage(conv.id, null, `Collection details updated: ${start.toLocaleString()} at ${newLocation || t.collectionLocation}. Both parties must confirm again.`);
-    const other = t.borrowerId === this.me().id ? t.ownerId : t.borrowerId;
-    BorrowStore.notify(other, "collect", `Collection details changed for ${item?.name || "your item"}. Re-confirm the new arrangement.`, "txn:" + t.id);
-    BorrowModule.toast("Details updated — both confirmations were reset.");
+    const conv = BorrowStore.getOrCreateConversation(txn.itemId, txn.borrowerId, txn.ownerId, txn.id, null);
+    BorrowStore.addMessage(conv.id, null, `Collection details updated: ${start.toLocaleString()} at ${newLocation || txn.collectionLocation}. Both parties must confirm again.`);
+    const other = txn.borrowerId === this.me().id ? txn.ownerId : txn.borrowerId;
+    BorrowStore.notify(other, "collect", `Collection details changed for ${item?.name || "your item"}. Re-confirm the new arrangement.`, "txn:" + txn.id);
+    BorrowModule.toast(t("tx_details_reset"));
     this.rerenderAll();
     return true;
   },
@@ -594,15 +528,15 @@ const BorrowTx = {
   /* ================= Collection modal ================= */
 
   openCollectionModal(txnId) {
-    const t = BorrowStore.findTxn(txnId);
-    if (!t) return;
-    const item = BorrowStore.findItem(t.itemId);
+    const txn = BorrowStore.findTxn(txnId);
+    if (!txn) return;
+    const item = BorrowStore.findItem(txn.itemId);
     const me = this.me();
-    const borrower = BorrowStore.userById(t.borrowerId) || { name: "—" };
-    const owner = BorrowStore.userById(t.ownerId) || { name: "—" };
+    const borrower = BorrowStore.userById(txn.borrowerId) || { name: "—" };
+    const owner = BorrowStore.userById(txn.ownerId) || { name: "—" };
     const modal = document.getElementById("collection-modal");
     const body = document.getElementById("collection-modal-body");
-    const isParticipant = [t.borrowerId, t.ownerId].includes(me.id);
+    const isParticipant = [txn.borrowerId, txn.ownerId].includes(me.id);
 
     const confRow = (label, val) => `
       <div class="confirm-row ${val ? "is-confirmed" : ""}">
@@ -614,30 +548,30 @@ const BorrowTx = {
       <div class="detail">
         ${item ? `<img class="detail__img" src="${BorrowModule.itemImage(item)}" alt="${item.name}">` : ""}
         <div class="detail__info">
-          <span class="detail__free">Status: ${this.STATUS_LABEL[t.status]}</span>
+          <span class="detail__free">${t("sb_dt_status")}: ${this.STATUS_LABEL[txn.status]}</span>
           <h3 class="detail__name">${item ? item.name : "(deleted listing)"}</h3>
           <p class="detail__model">${item ? [item.brand, item.model].filter(Boolean).join(" · ") : ""}</p>
           <dl class="detail__specs">
             <div><dt>Borrower</dt><dd>${borrower.name} ★ ${borrower.rating ?? ""}</dd></div>
             <div><dt>Owner</dt><dd>${owner.name} ★ ${owner.rating ?? ""}</dd></div>
-            <div><dt>Collection location</dt><dd>${t.collectionLocation}</dd></div>
-            <div><dt>Collection</dt><dd>${new Date(t.startAt).toLocaleString()}</dd></div>
-            <div><dt>Return</dt><dd>${new Date(t.endAt).toLocaleString()}</dd></div>
-            <div><dt>Quantity</dt><dd>${t.qty}</dd></div>
-            <div><dt>Duration</dt><dd>${Math.round((Date.parse(t.endAt) - Date.parse(t.startAt)) / 3600e3)} hours</dd></div>
+            <div><dt>Collection location</dt><dd>${txn.collectionLocation}</dd></div>
+            <div><dt>Collection</dt><dd>${new Date(txn.startAt).toLocaleString()}</dd></div>
+            <div><dt>Return</dt><dd>${new Date(txn.endAt).toLocaleString()}</dd></div>
+            <div><dt>Quantity</dt><dd>${txn.qty}</dd></div>
+            <div><dt>Duration</dt><dd>${Math.round((Date.parse(txn.endAt) - Date.parse(txn.startAt)) / 3600e3)} hours</dd></div>
           </dl>
           <div class="confirm-box">
-            ${confRow("Owner", t.ownerConfirmedCollection)}
-            ${confRow("Borrower", t.borrowerConfirmedCollection)}
+            ${confRow("Owner", txn.ownerConfirmedCollection)}
+            ${confRow("Borrower", txn.borrowerConfirmedCollection)}
           </div>
-          ${t.status === this.STATUS.ACCEPTED && isParticipant ? `
+          ${txn.status === this.STATUS.ACCEPTED && isParticipant ? `
             <details class="suggest-box">
               <summary>Suggest changes to collection details</summary>
               <div class="lend-grid" style="margin-top:10px;">
                 <div class="qb-field">
                   <label for="sug-location">New location</label>
                   <select id="sug-location">
-                    ${borrowLocationList().map((l) => `<option value="${l}" ${l === t.collectionLocation ? "selected" : ""}>${l}</option>`).join("")}
+                    ${borrowLocationList().map((l) => `<option value="${l}" ${l === txn.collectionLocation ? "selected" : ""}>${l}</option>`).join("")}
                   </select>
                 </div>
                 <div class="qb-field">
@@ -654,20 +588,20 @@ const BorrowTx = {
               </div>
             </details>` : ""}
           <div class="detail__actions">
-            ${t.status === this.STATUS.ACCEPTED && isParticipant
-              ? (me.id === t.ownerId
-                  ? (t.ownerConfirmedCollection ? `<span class="detail__phase">You've confirmed. Waiting for the borrower.</span>` : `<button type="button" class="btn-primary btn-borrow-lg" data-act="confirm">Confirm collection details</button>`)
-                  : (t.borrowerConfirmedCollection ? `<span class="detail__phase">You've confirmed. Waiting for the owner.</span>` : `<button type="button" class="btn-primary btn-borrow-lg" data-act="confirm">Confirm collection details</button>`))
-              : t.status === this.STATUS.READY ? `<span class="detail__phase">✅ Ready for Collection. Handover confirmation arrives in the next phase — the item has not been handed over yet.</span>`
-              : t.status === this.STATUS.PENDING && isParticipant
-                ? (me.id === t.ownerId
-                    ? `<button type="button" class="btn-primary btn-borrow-lg" data-act="accept">Accept request</button>
-                       <button type="button" class="btn-filter btn-filter--clear" data-act="reject">Reject</button>`
+            ${txn.status === this.STATUS.ACCEPTED && isParticipant
+              ? (me.id === txn.ownerId
+                  ? (txn.ownerConfirmedCollection ? `<span class="detail__phase">You've confirmed. Waiting for the borrower.</span>` : `<button type="button" class="btn-primary btn-borrow-lg" data-act="confirm">${t("sb_act_confirm_collect")}</button>`)
+                  : (txn.borrowerConfirmedCollection ? `<span class="detail__phase">You've confirmed. Waiting for the owner.</span>` : `<button type="button" class="btn-primary btn-borrow-lg" data-act="confirm">${t("sb_act_confirm_collect")}</button>`))
+              : txn.status === this.STATUS.READY ? `<span class="detail__phase">✅ Ready for Collection. Handover confirmation arrives in the next phase — the item has not been handed over yet.</span>`
+              : txn.status === this.STATUS.PENDING && isParticipant
+                ? (me.id === txn.ownerId
+                    ? `<button type="button" class="btn-primary btn-borrow-lg" data-act="accept">${t("sb_act_accept")}</button>
+                       <button type="button" class="btn-filter btn-filter--clear" data-act="reject">${t("sb_act_reject")}</button>`
                     : `<span class="detail__phase">Waiting for the owner's approval.</span>
-                       <button type="button" class="btn-filter btn-filter--clear" data-act="cancel">Cancel request</button>`)
+                       <button type="button" class="btn-filter btn-filter--clear" data-act="cancel">${t("sb_act_cancel_req")}</button>`)
                 : ""}
-            ${["pending", "accepted"].includes(t.status) && isParticipant ? `<button type="button" class="btn-filter btn-filter--clear" data-act="chat">Open conversation</button>` : ""}
-            ${t.status === this.STATUS.PENDING && me.id === t.ownerId ? `<button type="button" class="btn-filter btn-filter--clear" data-act="reject2">Reject</button>` : ""}
+            ${["pending", "accepted"].includes(txn.status) && isParticipant ? `<button type="button" class="btn-filter btn-filter--clear" data-act="chat">${t("sb_act_open_chat")}</button>` : ""}
+            ${txn.status === this.STATUS.PENDING && me.id === txn.ownerId ? `<button type="button" class="btn-filter btn-filter--clear" data-act="reject2">${t("sb_act_reject")}</button>` : ""}
           </div>
           <p class="detail__phase">Borrowing is free. Ready for Collection does not mean the item has been handed over.</p>
         </div>
@@ -678,15 +612,15 @@ const BorrowTx = {
     body.querySelectorAll("[data-act]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const act = btn.dataset.act;
-        if (act === "accept") { this.acceptTxn(t.id); this.openCollectionModal(t.id); }
-        else if (act === "reject" || act === "reject2") { this.rejectTxn(t.id); modal.hidden = true; }
-        else if (act === "cancel") { this.cancelTxn(t.id); modal.hidden = true; }
-        else if (act === "confirm") { this.confirmCollection(t.id); this.openCollectionModal(t.id); }
+        if (act === "accept") { this.acceptTxn(txn.id); this.openCollectionModal(txn.id); }
+        else if (act === "reject" || act === "reject2") { this.rejectTxn(txn.id); modal.hidden = true; }
+        else if (act === "cancel") { this.cancelTxn(txn.id); modal.hidden = true; }
+        else if (act === "confirm") { this.confirmCollection(txn.id); this.openCollectionModal(txn.id); }
         else if (act === "chat") {
           modal.hidden = true;
           BorrowModule.hideViews();
           this.showMessages();
-          const conv = BorrowStore.getOrCreateConversation(t.itemId, t.borrowerId, t.ownerId, t.id, null);
+          const conv = BorrowStore.getOrCreateConversation(txn.itemId, txn.borrowerId, txn.ownerId, txn.id, null);
           this.openConversation(conv.id);
         }
       });
@@ -695,7 +629,7 @@ const BorrowTx = {
       const loc = document.getElementById("sug-location").value;
       const d = document.getElementById("sug-date").value;
       const tm = document.getElementById("sug-time").value;
-      this.suggestCollectionChange(t.id, loc, d, tm);
+      this.suggestCollectionChange(txn.id, loc, d, tm);
       modal.hidden = true;
     });
     modal.addEventListener("click", (e) => { if (e.target === modal) modal.hidden = true; });
@@ -725,14 +659,14 @@ const BorrowTx = {
              → return ${new Date(t.endAt).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}</p>
           <p class="txn-card__meta">${t.urgency}</p>
           <div class="txn-card__actions">
-            <button type="button" class="btn-filter btn-filter--clear" data-txn-details="${t.id}">Details</button>
+            <button type="button" class="btn-filter btn-filter--clear" data-txn-details="${t.id}">${BorrowTx.i18n("sb_act_details")}</button>
             <button type="button" class="btn-filter btn-filter--clear" data-txn-chat="${t.id}">Message</button>
             ${t.status === this.STATUS.PENDING && role === "owner" ? `
-              <button type="button" class="btn-filter btn-filter--done" data-txn-accept="${t.id}">Accept</button>
-              <button type="button" class="btn-filter btn-filter--clear" data-txn-reject="${t.id}">Reject</button>` : ""}
+              <button type="button" class="btn-filter btn-filter--done" data-txn-accept="${t.id}">${BorrowTx.i18n("sb_accept")}</button>
+              <button type="button" class="btn-filter btn-filter--clear" data-txn-reject="${t.id}">${BorrowTx.i18n("sb_reject")}</button>` : ""}
             ${["pending", "accepted"].includes(t.status) ? `<button type="button" class="btn-filter btn-filter--clear" data-txn-cancel="${t.id}">Cancel</button>` : ""}
             ${t.status === this.STATUS.ACCEPTED && !(role === "owner" ? t.ownerConfirmedCollection : t.borrowerConfirmedCollection)
-              ? `<button type="button" class="btn-filter btn-filter--done" data-txn-confirm="${t.id}">Confirm collection</button>`
+              ? `<button type="button" class="btn-filter btn-filter--done" data-txn-confirm="${t.id}">${BorrowTx.i18n("sb_confirm_collect_short")}</button>`
               : t.status === this.STATUS.ACCEPTED
                 ? `<span class="txn-ready-note">Arrangement confirmed${role === "owner" ? " — waiting for the borrower" : " — waiting for the owner"}</span>` : ""}
             ${t.status === this.STATUS.READY ? `<span class="txn-ready-note">✅ Ready for Collection — not handed over yet</span>` : ""}
@@ -748,11 +682,11 @@ const BorrowTx = {
     scope.querySelectorAll("[data-txn-cancel]").forEach((b) => b.addEventListener("click", () => this.cancelTxn(b.dataset.txnCancel)));
     scope.querySelectorAll("[data-txn-confirm]").forEach((b) => b.addEventListener("click", () => this.confirmCollection(b.dataset.txnConfirm)));
     scope.querySelectorAll("[data-txn-chat]").forEach((b) => b.addEventListener("click", () => {
-      const t = BorrowStore.findTxn(b.dataset.txnChat);
-      if (!t) return;
+      const txn = BorrowStore.findTxn(b.dataset.txnChat);
+      if (!txn) return;
       BorrowModule.hideViews();
       this.showMessages();
-      const conv = BorrowStore.getOrCreateConversation(t.itemId, t.borrowerId, t.ownerId, t.id, null);
+      const conv = BorrowStore.getOrCreateConversation(txn.itemId, txn.borrowerId, txn.ownerId, txn.id, null);
       this.openConversation(conv.id);
     }));
   },
@@ -761,31 +695,39 @@ const BorrowTx = {
     const filters = ["all", "pending", "accepted", "ready", "rejected", "cancelled"];
     return filters.map((f) =>
       `<button type="button" class="store-filter ${this.activeTxnFilter === f ? "is-active" : ""}" data-txn-filter="${f}">
-        ${f === "all" ? "All" : this.STATUS_LABEL[f]}</button>`).join("");
+        ${f === "all" ? t("sb_all_status") : this.STATUS_LABEL[f]}</button>`).join("");
   },
 
   showMyBorrowing() {
-    BorrowModule.hideViews();
-    BorrowModule.showView("activity");
+    location.hash = "#/listings";
+    BorrowModule.showWorkspaceChrome();
+    this.showTab("listings");
     document.getElementById("activity-tab-borrowing")?.click();
   },
 
   showMyLending() {
-    BorrowModule.hideViews();
-    BorrowModule.showView("activity");
+    location.hash = "#/listings";
+    BorrowModule.showWorkspaceChrome();
+    this.showTab("listings");
     document.getElementById("activity-tab-lending")?.click();
   },
 
   showMessages() {
+    // V2.7: Messages is a deep-link route (inbox), removed from the tab bar;
+    // the shared floating chat launcher will open this route in a later phase.
     BorrowModule.hideViews();
-    BorrowModule.showView("messages");
+    BorrowModule.showWorkspaceChrome();
+    const el = document.getElementById("view-messages");
+    if (el) el.hidden = false;
     this.renderConversationList();
+    if (location.hash !== "#/inbox") history.replaceState(null, "", "#/inbox");
   },
 
   showRequestsView() {
-    BorrowModule.hideViews();
-    BorrowModule.showView("requests");
-    BorrowModule.renderRequests();
+    // V2.7.8: Community Requests and Post a Request merged into one tab
+    location.hash = "#/post";
+    BorrowModule.showWorkspaceChrome();
+    BorrowModule.showTab("post");
   },
 
   /* ================= Messages ================= */
@@ -833,7 +775,6 @@ const BorrowTx = {
     BorrowStore.markConversationRead(convId, this.me().id);
     this.renderConversationList();
     this.renderChatPanel(conv);
-    this.renderNotifBell();
 
     const chat = document.getElementById("chat-panel");
     if (chat) chat.classList.add("is-open");
@@ -892,7 +833,7 @@ const BorrowTx = {
       const buttons = [];
       if (txn.status === this.STATUS.PENDING && role === "owner") {
         buttons.push(`<button type="button" class="btn-filter btn-filter--done" data-cact="accept">Accept Request</button>`);
-        buttons.push(`<button type="button" class="btn-filter btn-filter--clear" data-cact="reject">Reject</button>`);
+        buttons.push(`<button type="button" class="btn-filter btn-filter--clear" data-cact="reject">${BorrowTx.i18n("sb_reject")}</button>`);
       }
       if (txn.status === this.STATUS.PENDING && role === "borrower") {
         buttons.push(`<button type="button" class="btn-filter btn-filter--clear" data-cact="cancel">Cancel Request</button>`);
@@ -903,7 +844,7 @@ const BorrowTx = {
         buttons.push(`<button type="button" class="btn-filter btn-filter--clear" data-cact="suggest">Suggest Changes</button>`);
       }
       if (["pending", "accepted"].includes(txn.status)) {
-        buttons.push(`<button type="button" class="btn-filter btn-filter--clear" data-cact="view">View Request</button>`);
+        buttons.push(`<button type="button" class="btn-filter btn-filter--clear" data-cact="view">${BorrowTx.i18n("sb_view_request")}</button>`);
       }
       actions.innerHTML = buttons.join("");
 
@@ -957,12 +898,12 @@ const BorrowTx = {
     const r = BorrowStore.load().requests.find((x) => x.id === requestId);
     if (!r) return;
     const me = this.me();
-    if (r.requesterId === me.id) { BorrowModule.toast("You can't respond to your own request."); return; }
-    if (r.status !== "open") { BorrowModule.toast("This request is no longer open."); return; }
+    if (r.requesterId === me.id) { BorrowModule.toast(t("offer_own")); return; }
+    if (r.status !== "open") { BorrowModule.toast(t("offer_closed")); return; }
 
     const mine = BorrowStore.load().listings.filter((l) => l.ownerId === me.id && l.status === "available");
     if (!mine.length) {
-      BorrowModule.toast("You have no available listings to offer. Publish one via Lend an Item first.");
+      BorrowModule.toast(t("offer_none"));
       return;
     }
 
@@ -1025,7 +966,7 @@ const BorrowTx = {
       BorrowStore.addMessage(conv.id, null, `Offer sent: ${item.name} for “${r.item}”. Duration requested: ${r.duration}.`);
       BorrowStore.notify(requester.id, "offer", `${me.name} offered “${item.name}” for your request “${r.item}”.`, "offer:" + offer.id);
       modal.hidden = true;
-      BorrowModule.toast("Offer sent! The requester has been notified.");
+      BorrowModule.toast(t("offer_sent"));
       this.rerenderAll();
     });
     modal.addEventListener("click", (e) => { if (e.target === modal) modal.hidden = true; });
@@ -1035,12 +976,12 @@ const BorrowTx = {
     const o = BorrowStore.load().offers.find((x) => x.id === offerId);
     if (!o || o.status !== "sent") return false;
     const me = this.me();
-    if (o.requesterId !== me.id) { BorrowModule.toast("Only the requester can accept this offer."); return false; }
+    if (o.requesterId !== me.id) { BorrowModule.toast(t("offer_only_req")); return false; }
 
     const r = BorrowStore.load().requests.find((x) => x.id === o.requestId);
     const item = BorrowStore.findItem(o.itemId);
     if (!item || !BorrowModule.isAvailable(item)) {
-      BorrowModule.toast("This offered item is no longer available.");
+      BorrowModule.toast(t("offer_gone"));
       return false;
     }
 
@@ -1090,7 +1031,7 @@ const BorrowTx = {
     const conv = BorrowStore.getOrCreateConversation(o.itemId, o.requesterId, o.lenderId, txn.id, o.requestId);
     BorrowStore.addMessage(conv.id, null, "Offer accepted — borrowing request created and accepted. Please confirm your collection arrangements.");
     BorrowStore.notify(o.lenderId, "accept", `${me.name} accepted your offer of ${item.name}. Confirm collection details.`, "txn:" + txn.id);
-    BorrowModule.toast("Offer accepted — proceed to collection confirmation.");
+    BorrowModule.toast(t("offer_accepted"));
     this.rerenderAll();
     return true;
   },
@@ -1101,7 +1042,7 @@ const BorrowTx = {
     if (o.requesterId !== this.me().id) return false;
     BorrowStore.updateOffer(o.id, { status: "declined" });
     BorrowStore.notify(o.lenderId, "offer", `${this.me().name} declined your offer.`, "req:" + o.requestId);
-    BorrowModule.toast("Offer declined.");
+    BorrowModule.toast(t("offer_declined"));
     this.rerenderAll();
     return true;
   },
@@ -1160,7 +1101,6 @@ const BorrowTx = {
       const conv = BorrowStore.load().conversations.find((c) => c.id === this.activeConvId);
       if (conv) this.renderChatPanel(conv);
     }
-    this.renderNotifBell();
   },
 
   escapeHTML(s) {
@@ -1175,5 +1115,4 @@ function t_participant(txn, user) {
 
 document.addEventListener("DOMContentLoaded", () => {
   BorrowTx.buildUserSwitcher();
-  BorrowTx.buildNotificationBell();
 });

@@ -22,6 +22,8 @@ const BorrowModule = {
   availability: "all",
   brandFilter: "",
   conditionFilter: "",
+  areaFilter: "",
+  sortFilter: "newest",
   currentCategory: "stationery",
   searchImage: null,
 
@@ -64,86 +66,196 @@ const BorrowModule = {
     this.renderMyListings();
     this.renderRequests();
     this.initRequestFormDefaults();
+    window.addEventListener("hashchange", () => this.routeFromHash());
+    document.addEventListener("lang:changed", () => {
+      this.buildModuleNav();
+      this.updateTabStates();
+      this.buildCategorySelects();
+      this.buildBrandOptions();
+      this.buildConditionOptions();
+      this.buildNewFilterOptions();
+      this.renderGrid();
+      this.renderWishlist();
+      this.renderRequests();
+      this.renderAvailableNow();
+      if (typeof BorrowTx !== "undefined") { BorrowTx.renderActivityPanels(); BorrowTx.renderConversationList(); }
+    });
+    this.routeFromHash();
   },
 
-  /* ================= views ================= */
+  /* ================= views & routing (V2.7) =================
+   * Three top-level views: landing (bento), quickborrow, workspace.
+   * The workspace contains six tabs; only one tab's content is visible.
+   * Hash routing: #/landing, #/quickborrow, #/browse, #/lend, #/listings,
+   * #/wishlist, #/post — plus deep links #/activity, #/inbox, #/rewards for
+   * routes removed from the tab bar; #/requests aliases to #/post. */
 
-  showView(name) {
-    document.querySelectorAll(".qb-view").forEach((v) => { v.hidden = true; });
-    const el = document.getElementById("view-" + name);
-    if (el) el.hidden = false;
+  VIEWS: ["browse", "lend", "listings", "wishlist", "post"],
+  ROUTE_ALIASES: { activity: "listings", inbox: "listings", rewards: "listings", requests: "post" },
+
+  currentTab: "browse",
+
+  showLanding() {
+    this.hideViews();
+    this.hideWorkspaceChrome();
+    const landing = document.getElementById("view-landing");
+    if (landing) landing.hidden = false;
+    if (location.hash !== "#/landing") history.replaceState(null, "", "#/landing");
+  },
+
+  hideWorkspaceChrome() {
+    const chrome = document.getElementById("sb-chrome");
+    if (chrome) chrome.hidden = true;
+  },
+
+  showWorkspaceChrome() {
+    const chrome = document.getElementById("sb-chrome");
+    if (chrome) chrome.hidden = false;
+  },
+
+  showTab(name) {
+    if (!this.VIEWS.includes(name)) name = "browse";
+    this.currentTab = name;
+    this.hideViews();
+    // workspace content lives in the shared browse/lend/requests sections
+    const map = { browse: "browse", lend: "view-lend", listings: "view-activity",
+                  wishlist: "view-wishlist", post: "view-requests" };
+    const target = map[name];
+    if (target === "browse") {
+      const ws = document.getElementById("view-workspace");
+      if (ws) ws.hidden = false;
+    } else {
+      const ws = document.getElementById("view-workspace");
+      if (ws) ws.hidden = true;
+      const el = document.getElementById(target);
+      if (el) el.hidden = false;
+    }
     if (name === "wishlist") this.renderWishlist();
-    if (name === "activity") this.renderMyListings();
-    if (name === "requests") this.renderRequests();
+    if (name === "listings") { this.renderMyListings(); BorrowTx.renderActivityPanels(); BorrowRewards.renderMyReports(); }
+    if (name === "post") this.renderRequests();
+    this.updateTabStates();
+    if (location.hash !== "#/" + name) history.replaceState(null, "", "#/" + name);
+  },
+
+  updateTabStates() {
+    document.querySelectorAll("#borrow-nav [data-tab]").forEach((b) => {
+      const on = b.dataset.tab === this.currentTab;
+      b.classList.toggle("is-active", on);
+      b.setAttribute("aria-selected", String(on));
+    });
   },
 
   hideViews() {
+    // V2.7.8: close every Module 2 modal and reset any flip state before the
+    // view switches — modals must never linger under/behind the next view,
+    // and page scrolling must be restored for the landing page.
+    document.querySelectorAll(".qb-modal-backdrop").forEach((m) => { m.hidden = true; });
+    document.querySelectorAll(".item-card.is-flipped").forEach((c) => c.classList.remove("is-flipped"));
+    document.body.style.overflow = "";
     document.querySelectorAll(".qb-view").forEach((v) => { v.hidden = true; });
+    const ws = document.getElementById("view-workspace");
+    if (ws) ws.hidden = true;
+    const landing = document.getElementById("view-landing");
+    if (landing) landing.hidden = true;
+    const qb = document.getElementById("view-quickborrow");
+    if (qb) qb.hidden = true;
   },
 
-  /* ================= Module 2 secondary nav ================= */
+  routeFromHash() {
+    let h = (location.hash || "").split("#").join("").split("?")[0];
+    if (h.startsWith("/")) h = h.slice(1);
+    if (!h || h === "landing") { this.showLanding(); return; }
+    if (h === "quickborrow") {
+      this.hideViews();
+      this.hideWorkspaceChrome();
+      const qb = document.getElementById("view-quickborrow");
+      if (qb) qb.hidden = false;
+      this.renderAvailableNow();
+      if (location.hash !== "#/quickborrow") history.replaceState(null, "", "#/quickborrow");
+      return;
+    }
+    if (h === "rewards") {
+      this.hideViews();
+      this.showWorkspaceChrome();
+      const el = document.getElementById("view-rewards-history");
+      if (el) el.hidden = false;
+      if (typeof BorrowRewards !== "undefined") BorrowRewards.renderRewardsHistory();
+      return;
+    }
+    if (h === "inbox") {
+      this.hideViews();
+      this.showWorkspaceChrome();
+      const el = document.getElementById("view-messages");
+      if (el) el.hidden = false;
+      if (typeof BorrowTx !== "undefined") BorrowTx.renderConversationList();
+      return;
+    }
+    const mapped = this.ROUTE_ALIASES[h] || h;
+    if (this.VIEWS.includes(mapped)) { this.showWorkspaceChrome(); this.showTab(mapped); return; }
+    this.showLanding();
+  },
+
+  /* ================= Module 2 secondary nav (6 tabs) ================= */
 
   buildModuleNav() {
     const wrap = document.getElementById("borrow-nav");
     if (!wrap) return;
-    const views = [
-      { key: "browse", label: "Browse", mode: "scroll", target: "#browse" },
-      { key: "requests", label: "Community Requests", mode: "view" },
-      { key: "activity", label: "My Activity", mode: "view" },
-      { key: "wishlist", label: "Wishlist", mode: "view" },
-      { key: "messages", label: "Messages", mode: "view" },
-      { key: "lend", label: "Lend an Item", mode: "view" },
+    // NOTE: do not name this variable "tabs" — it would shadow the shared i18n t().
+    const navTabs = [
+      { key: "browse", label: t("sb_tab_browse") },
+      { key: "lend", label: t("sb_tab_lend") },
+      { key: "listings", label: t("sb_tab_listings") },
+      { key: "wishlist", label: t("sb_tab_wishlist") },
+      { key: "post", label: t("sb_tab_post") },
     ];
-    wrap.innerHTML = views.map((v) =>
-      v.mode === "scroll"
-        ? `<button class="modnav__link" type="button" data-goto="${v.target}">${v.label}</button>`
-        : `<button class="modnav__link" type="button" data-view="${v.key}">${v.label}</button>`
+    wrap.innerHTML = navTabs.map((v) =>
+      `<button class="modnav__link" type="button" role="tab" data-tab="${v.key}"
+        aria-selected="${v.key === this.currentTab}" data-i18n="sb_tab_${v.key}">${v.label}</button>`
     ).join("");
-
-    wrap.querySelectorAll("[data-view]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        this.hideViews();
-        this.showView(btn.dataset.view);
-        document.getElementById("view-" + btn.dataset.view)?.scrollIntoView({ behavior: "smooth", block: "start" });
-        if (btn.dataset.view === "activity") BorrowTx.renderActivityPanels();
-        if (btn.dataset.view === "messages") BorrowTx.renderConversationList();
-      });
+    wrap.querySelectorAll("[data-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => { location.hash = "#/" + btn.dataset.tab; this.showTab(btn.dataset.tab); });
     });
-    wrap.querySelectorAll("[data-goto]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        this.hideViews();
-        document.querySelector(btn.dataset.goto)?.scrollIntoView({ behavior: "smooth" });
-      });
+    document.getElementById("nav-back-landing")?.addEventListener("click", () => {
+      location.hash = "#/landing"; this.showLanding();
     });
   },
 
   bindHeroCTAs() {
-    document.getElementById("cta-browse")?.addEventListener("click", () => {
+    document.getElementById("bento-quick")?.addEventListener("click", () => {
+      location.hash = "#/quickborrow";
       this.hideViews();
-      document.getElementById("browse")?.scrollIntoView({ behavior: "smooth" });
-    });
-    document.getElementById("cta-quick-borrow")?.addEventListener("click", () => {
-      this.hideViews();
-      document.getElementById("quick-borrow")?.scrollIntoView({ behavior: "smooth" });
+      this.hideWorkspaceChrome();
+      const qb = document.getElementById("view-quickborrow");
+      if (qb) qb.hidden = false;
       document.getElementById("qb-item")?.focus({ preventScroll: true });
     });
+    document.getElementById("bento-smart")?.addEventListener("click", () => {
+      location.hash = "#/browse";
+      this.showWorkspaceChrome();
+      this.showTab("browse");
+    });
+    document.getElementById("qb-back-landing")?.addEventListener("click", () => {
+      location.hash = "#/landing"; this.showLanding();
+    });
+    document.getElementById("nav-back-landing")?.addEventListener("click", () => {
+      location.hash = "#/landing"; this.showLanding();
+    });
   },
-
   /* ================= data-driven option builders ================= */
 
   buildLocationOptions() {
-    const opts = `<option value="">All campus locations</option>` +
-      borrowLocationList().map((l) => `<option value="${l}">${l}</option>`).join("");
-    ["#filter-location", "#qb-location", "#search-location", "#lend-location", "#req-location", "#req-filter-location"]
+    // V2.7: detailed locations preserved, grouped under broad campus areas
+    const grouped = borrowGroupedLocationOptions("");
+    ["#qb-location", "#search-location", "#lend-location", "#req-location", "#req-filter-location"]
       .forEach((sel) => {
         const el = document.querySelector(sel);
         if (!el) return;
         const keep = el.value;
         if (sel === "#lend-location" || sel === "#req-location") {
-          el.innerHTML = `<option value="">Choose a location…</option>` +
+          el.innerHTML = `<option value="">${t("sb_choose_location")}</option>` +
             borrowLocationList().map((l) => `<option value="${l}">${l}</option>`).join("");
         } else {
-          el.innerHTML = opts;
+          el.innerHTML = grouped;
         }
         if (keep) el.value = keep;
       });
@@ -151,77 +263,93 @@ const BorrowModule = {
 
   buildCategorySelects() {
     const catOptions = (withPlaceholder) =>
-      (withPlaceholder ? `<option value="">Choose a category…</option>` : `<option value="">All categories</option>`) +
-      BORROW_CATEGORIES.map((c) => `<option value="${c.id}">${c.name}</option>`).join("");
+      (withPlaceholder ? `<option value="">${t("sb_choose_category")}</option>` : `<option value="">${t("sb_all_categories")}</option>`) +
+      BORROW_CATEGORIES.map((c) => `<option value="${c.id}">${catLabel(c.id, c.name)}</option>`).join("");
 
     const lendCat = document.getElementById("lend-category");
     if (lendCat) {
       lendCat.innerHTML = catOptions(true);
-      lendCat.addEventListener("change", () => this.fillSubSelect("#lend-sub", lendCat.value, true));
+      lendCat.addEventListener("change", () => { this.fillSubSelect("#lend-sub", lendCat.value, true); this.syncCustomSub("lend"); });
     }
     const reqCat = document.getElementById("req-category");
     if (reqCat) {
       reqCat.innerHTML = catOptions(true);
-      reqCat.addEventListener("change", () => this.fillSubSelect("#req-sub", reqCat.value, true));
+      reqCat.addEventListener("change", () => { this.fillSubSelect("#req-sub", reqCat.value, true); this.syncCustomSub("req"); });
     }
     const reqFilterCat = document.getElementById("req-filter-category");
     if (reqFilterCat) reqFilterCat.innerHTML = catOptions(false);
 
     this.fillSubSelect("#lend-sub", lendCat ? lendCat.value : "", true);
     this.fillSubSelect("#req-sub", reqCat ? reqCat.value : "", true);
+    // typing a custom subcategory clears the stale validation error
+    ["lend", "req"].forEach((prefix) => {
+      const input = document.getElementById(prefix + "-sub-custom");
+      input?.addEventListener("input", () => {
+        input.classList.remove("is-invalid");
+        input.removeAttribute("aria-invalid");
+        input.parentElement.querySelector(".lend-field-error")?.remove();
+      });
+      // reveal the custom input the moment Other is chosen in the sub select
+      document.getElementById(prefix + "-sub")?.addEventListener("change", () => this.syncCustomSub(prefix));
+    });
   },
 
   fillSubSelect(sel, catId, withPlaceholder) {
     const el = document.querySelector(sel);
     if (!el) return;
     const cat = BORROW_CATEGORIES.find((c) => c.id === catId);
-    el.innerHTML = (withPlaceholder ? `<option value="">Choose a subcategory…</option>` : `<option value="">All subcategories</option>`) +
-      (cat ? cat.subs.map((s) => `<option value="${s}">${s}</option>`).join("") : "");
+    // V2.7.7: append an explicit "Other — enter your own" option (value
+    // "__other__") so users can type custom subcategories such as Baju Kebaya.
+    el.innerHTML = (withPlaceholder ? `<option value="">${t("sb_choose_sub_ph")}</option>` : `<option value="">${t("sb_all_subcategories")}</option>`) +
+      (cat ? cat.subs.map((s) => `<option value="${s}">${subLabel(s)}</option>`).join("") : "") +
+      `<option value="__other__">${t("sub_other_custom")}</option>`;
+  },
+
+  /* V2.7.7: show/hide the custom subcategory input when Other is selected,
+   * and clear any outdated "choose a subcategory" error after correction. */
+  syncCustomSub(prefix) {
+    const sel = document.getElementById(prefix + "-sub");
+    const input = document.getElementById(prefix + "-sub-custom");
+    if (!sel || !input) return;
+    const other = sel.value === "__other__";
+    input.hidden = !other;
+    if (other) input.focus();
+    sel.classList.remove("is-invalid");
+    sel.removeAttribute("aria-invalid");
+    sel.parentElement.querySelector(".lend-field-error")?.remove();
+  },
+
+  /* Actual subcategory value: the selected option, or the typed custom text. */
+  resolvedSubValue(prefix) {
+    // (validation clearing for the custom input is bound below)
+    const sel = document.getElementById(prefix + "-sub");
+    if (!sel) return "";
+    if (sel.value === "__other__") {
+      const input = document.getElementById(prefix + "-sub-custom");
+      return (input?.value || "").trim();
+    }
+    return sel.value;
   },
 
   buildBrandOptions() {
     const brands = [...new Set(BorrowStore.allItems().map((i) => i.brand).filter(Boolean))].sort();
     const el = document.getElementById("filter-brand");
-    if (el) el.innerHTML = `<option value="">Any brand / model</option>` +
+    if (el) el.innerHTML = `<option value="">${t("sb_any_brand")}</option>` +
       brands.map((b) => `<option value="${b}">${b}</option>`).join("");
   },
 
   buildConditionOptions() {
     const conds = [...new Set(BorrowStore.allItems().map((i) => i.condition).filter(Boolean))].sort();
     const el = document.getElementById("filter-condition");
-    if (el) el.innerHTML = `<option value="">Any condition</option>` +
+    if (el) el.innerHTML = `<option value="">${t("sb_any_condition")}</option>` +
       conds.map((c) => `<option value="${c}">${c}</option>`).join("");
   },
 
   /* ================= hierarchical filter panel ================= */
 
   buildFilterPanel() {
-    const catList = document.getElementById("fcat-list");
-    const subList = document.getElementById("fsub-list");
-    if (!catList || !subList) return;
-
-    catList.innerHTML = BORROW_CATEGORIES.map((c, idx) => `
-      <li>
-        <button type="button" class="fcat ${idx === 0 ? "is-active" : ""}"
-          data-cat="${c.id}" aria-pressed="${idx === 0}">
-          <span>${c.name}</span>
-          <span class="fcat__count" data-catcount="${c.id}"></span>
-        </button>
-      </li>`).join("");
-
-    catList.querySelectorAll(".fcat").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        this.currentCategory = btn.dataset.cat;
-        catList.querySelectorAll(".fcat").forEach((b) => {
-          const on = b === btn;
-          b.classList.toggle("is-active", on);
-          b.setAttribute("aria-pressed", String(on));
-        });
-        this.renderSubPanel();
-      });
-    });
-
-    this.renderSubPanel();
+    // V2.7: hierarchical checkbox sidebar replaced by the dropdown filter bar;
+    // bindQuickFilters builds and wires the new dropdown controls.
     this.updateCatCounts();
     this.bindQuickFilters();
   },
@@ -287,20 +415,22 @@ const BorrowModule = {
         const searchInput = document.getElementById("search-input");
         if (searchInput) searchInput.value = "";
         this.locationFilter = "";
+        this.areaFilter = "";
         this.availability = "all";
         this.brandFilter = "";
         this.conditionFilter = "";
-        const loc = document.getElementById("filter-location");
+        ["filter-location", "filter-category-new", "filter-sub-new", "filter-area-new",
+         "filter-brand", "filter-condition"].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.value = "";
+        });
         const avail = document.getElementById("filter-availability");
-        const brand = document.getElementById("filter-brand");
-        const cond = document.getElementById("filter-condition");
-        if (loc) loc.value = "";
         if (avail) avail.value = "all";
-        if (brand) brand.value = "";
-        if (cond) cond.value = "";
-        this.renderSubPanel();
+        const sort = document.getElementById("filter-sort");
+        if (sort) sort.value = "newest";
+        this.sortFilter = "newest";
         this.renderGrid();
-        this.toast("Filters cleared.");
+        this.toast(t("toast_filters"));
       });
     }
     if (doneBtn) {
@@ -313,9 +443,22 @@ const BorrowModule = {
   bindQuickFilters() {
     const map = {
       "filter-availability": (v) => { this.availability = v; },
-      "filter-location": (v) => { this.locationFilter = v; },
+      "filter-location": (v) => { this.locationFilter = v; this.areaFilter = v ? borrowAreaFor(v) : ""; },
+      "filter-area-new": (v) => { this.areaFilter = v; this.locationFilter = ""; },
       "filter-brand": (v) => { this.brandFilter = v; },
       "filter-condition": (v) => { this.conditionFilter = v; },
+      "filter-sort": (v) => { this.sortFilter = v; },
+      "filter-category-new": (v) => {
+        this.selectedCats = new Set(v ? [v] : []);
+        const subSel = document.getElementById("filter-sub-new");
+        if (subSel) {
+          const cat = BORROW_CATEGORIES.find((c) => c.id === v);
+          subSel.innerHTML = `<option value="">${t("sb_all_subcategories")}</option>` +
+            (cat ? cat.subs.map((x) => `<option value="${x}">${subLabel(x)}</option>`).join("") : "");
+        }
+        this.selectedSubs = new Set();
+      },
+      "filter-sub-new": (v) => { this.selectedSubs = new Set(v ? [v] : []); },
     };
     Object.entries(map).forEach(([id, setter]) => {
       const el = document.getElementById(id);
@@ -325,6 +468,35 @@ const BorrowModule = {
         this.renderGrid();
       });
     });
+    this.buildNewFilterOptions();
+  },
+
+  buildNewFilterOptions() {
+    // V2.7.7: rebuilt on every call (incl. lang:changed) so option labels
+    // follow the active language; selected values are preserved below.
+    const catSel = document.getElementById("filter-category-new");
+    if (catSel) {
+      const keep = catSel.value;
+      catSel.innerHTML = `<option value="">${t("sb_all_categories")}</option>` +
+        BORROW_CATEGORIES.map((c) => `<option value="${c.id}">${catLabel(c.id, c.name)}</option>`).join("");
+      if (keep) catSel.value = keep;
+    }
+    const subSel = document.getElementById("filter-sub-new");
+    if (subSel) {
+      const keep = subSel.value;
+      const allSubs = [];
+      BORROW_CATEGORIES.forEach((c) => c.subs.forEach((x) => allSubs.push(x)));
+      subSel.innerHTML = `<option value="">${t("sb_all_subcategories")}</option>` +
+        allSubs.map((x) => `<option value="${x}">${subLabel(x)}</option>`).join("");
+      if (keep) subSel.value = keep;
+    }
+    const areaSel = document.getElementById("filter-area-new");
+    if (areaSel) {
+      const keep = areaSel.value;
+      areaSel.innerHTML = `<option value="">${t("sb_all_locations")}</option>` +
+        borrowAreaList().map((a) => `<option value="${a}">${areaLabel(a)}</option>`).join("");
+      if (keep) areaSel.value = keep;
+    }
   },
 
   applyFilters(items) {
@@ -339,6 +511,7 @@ const BorrowModule = {
       }
       if (catSel.size && !catSel.has(item.category)) return false;
       if (this.selectedSubs.size && !this.selectedSubs.has(item.sub)) return false;
+      if (this.areaFilter && borrowAreaFor(item.location) !== this.areaFilter) return false;
       if (this.locationFilter && item.location !== this.locationFilter) return false;
       if (this.availability === "available" && !BorrowModule.isAvailable(item)) return false;
       if (this.availability === "unavailable" && BorrowModule.isAvailable(item)) return false;
@@ -358,10 +531,10 @@ const BorrowModule = {
 
   statusLabel(item) {
     if (item.own || BorrowStore.isOwnListing(item.id)) {
-      if (item.status === "borrowed") return "Currently Borrowed";
-      return item.status === "available" ? "Available" : "Unavailable";
+      if (item.status === "borrowed") return t("sb_st_borrowed");
+      return item.status === "available" ? t("sb_avail_status") : t("sb_card_unavailable");
     }
-    return item.available ? "Available" : "On loan";
+    return item.available ? t("sb_avail_status") : t("sb_on_loan");
   },
 
   /* ================= item grid ================= */
@@ -390,37 +563,40 @@ const BorrowModule = {
     const avail = this.isAvailable(item);
     return `
       <article class="item-card" data-id="${item.id}" ${own ? 'data-own="1"' : ""}>
-        <div class="item-card__media">
-          <img src="${img}" alt="${item.name}${own ? " (your listing)" : ""}" loading="lazy">
-          <span class="item-card__free">Free</span>
-          <button type="button" class="wish-btn ${wished ? "is-on" : ""}"
-            data-wish="${item.id}" aria-pressed="${wished}"
-            aria-label="${wished ? "Remove from wishlist" : "Add to wishlist"}">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="${wished ? "currentColor" : "none"}"
-              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-              aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
-          </button>
-          ${own
-            ? `<span class="item-card__busy item-card__busy--own">Your listing · ${this.statusLabel(item)}</span>`
-            : (avail ? "" : `<span class="item-card__busy">${this.statusLabel(item)}</span>`)}
-        </div>
-        <div class="item-card__body">
-          <div class="item-card__toprow">
-            <h3 class="item-card__name">${item.name}</h3>
-            <span class="item-card__rating" title="Owner rating">★ ${owner.rating}</span>
-          </div>
-          <p class="item-card__model">${item.model || item.brand || ""}</p>
-          <p class="item-card__meta">
-            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor"
-              stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-            ${item.location}
-          </p>
-          <div class="item-card__foot">
-            <span class="item-card__owner">by ${owner.name}${own ? " (you)" : ""}</span>
-            <button type="button" class="btn-borrow" data-borrow="${item.id}" ${avail && !own ? "" : "disabled"}>
-              ${own ? "Your listing" : avail ? "Borrow" : "Unavailable"}
+        <div class="flip-inner">
+          <div class="flip-face flip-face--front">
+            <img src="${img}" alt="${item.name}${own ? " (your listing)" : ""}" loading="lazy">
+            <button type="button" class="wish-btn ${wished ? "is-on" : ""}"
+              data-wish="${item.id}" aria-pressed="${wished}"
+              aria-label="${wished ? "Remove from wishlist" : "Add to wishlist"}">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="${wished ? "currentColor" : "none"}"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
             </button>
+            <div class="flip-front__info">
+              <h3 class="item-card__name">${item.name}</h3>
+              <p class="flip-front__hint" data-i18n="sb_flip_hint">${t("sb_flip_hint")}</p>
+            </div>
+          </div>
+          <div class="flip-face flip-face--back">
+            <button type="button" class="flip-back-btn" data-flip-back="${item.id}"
+              aria-label="Flip back to front">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+            </button>
+            <div class="flip-back__scroll">
+              <h3 class="item-card__name">${item.name}</h3>
+              <p class="flip-back__row">${[item.brand, item.model].filter(Boolean).join(" · ") || item.sub}</p>
+              <p class="flip-back__row">📍 ${borrowAreaFor(item.location)} · ${item.location}</p>
+              <p class="flip-back__row">${this.statusLabel(item)} · ${item.condition} · max ${item.maxDays}</p>
+              <p class="flip-back__row">by ${owner.name}${own ? " (you)" : ""} · ★ ${owner.rating}</p>
+              <div class="flip-back__actions">
+                <button type="button" class="btn-borrow" data-borrow="${item.id}" ${avail && !own ? "" : "disabled"}>
+                  ${own ? t("sb_card_own") : avail ? t("sb_card_borrow") : t("sb_card_unavailable")}
+                </button>
+                <button type="button" class="flip-back__details" data-details="${item.id}">${t("sb_card_details")}</button>
+              </div>
+            </div>
           </div>
         </div>
       </article>`;
@@ -435,7 +611,7 @@ const BorrowModule = {
         btn.setAttribute("aria-pressed", String(on));
         btn.querySelector("svg").setAttribute("fill", on ? "currentColor" : "none");
         btn.setAttribute("aria-label", on ? "Remove from wishlist" : "Add to wishlist");
-        this.toast(on ? "Added to wishlist." : "Removed from wishlist.");
+        this.toast(on ? t("toast_wish_add") : t("toast_wish_rm"));
         // keep hearts in sync everywhere else on screen
         document.querySelectorAll(`[data-wish="${btn.dataset.wish}"]`).forEach((other) => {
           if (other !== btn) {
@@ -454,8 +630,33 @@ const BorrowModule = {
         this.openDetails(btn.dataset.borrow, true);
       });
     });
+    scope.querySelectorAll("[data-flip-back]").forEach((b) => {
+      b.addEventListener("click", (e) => {
+        e.stopPropagation();
+        b.closest(".item-card")?.classList.remove("is-flipped");
+      });
+    });
+    scope.querySelectorAll("[data-details]").forEach((b) => {
+      b.addEventListener("click", (e) => {
+        e.stopPropagation();
+        this.openDetails(b.dataset.details, false);
+      });
+    });
     scope.querySelectorAll(".item-card").forEach((card) => {
-      card.addEventListener("click", () => this.openDetails(card.dataset.id, false));
+      card.setAttribute("tabindex", "0");
+      card.setAttribute("role", "button");
+      card.setAttribute("aria-label", "Flip card to view details");
+      card.addEventListener("click", (e) => {
+        if (e.target.closest("[data-wish],[data-borrow],[data-details],[data-flip-back]")) return;
+        card.classList.toggle("is-flipped");
+      });
+      card.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          if (e.target !== card) return;
+          e.preventDefault();
+          card.classList.toggle("is-flipped");
+        }
+      });
     });
     // manage actions on own-listing cards
     scope.querySelectorAll("[data-edit]").forEach((btn) => {
@@ -468,10 +669,10 @@ const BorrowModule = {
       btn.addEventListener("click", (e) => {
         e.stopPropagation();
         const item = BorrowStore.findItem(btn.dataset.delete);
-        this.confirm("Delete this listing?", `“${item ? item.name : "This listing"}” will be removed from Browse, search and Quick Borrow. This cannot be undone.`, () => {
+        this.confirm(t("dlg_del_title"), `“${item ? item.name : t("sb_this_listing")}${t("dlg_del_body_pre")}`, () => {
           const res = BorrowStore.deleteListing(btn.dataset.delete);
           if (res && res.blocked) this.toast(res.reason);
-          else { this.refreshCatalogue(); this.toast("Listing deleted."); }
+          else { this.refreshCatalogue(); this.toast(t("toast_deleted")); }
         });
       });
     });
@@ -483,7 +684,7 @@ const BorrowModule = {
         const next = item.status === "available" ? "unavailable" : "available";
         BorrowStore.updateListing(item.id, { status: next });
         this.refreshCatalogue();
-        this.toast(next === "available" ? "Listing is now available." : "Listing marked unavailable.");
+        this.toast(next === "available" ? t("toast_now_avail") : t("toast_marked_unavail"));
       });
     });
   },
@@ -493,6 +694,9 @@ const BorrowModule = {
     const count = document.getElementById("result-count");
     if (!grid) return;
     const items = this.applyFilters();
+    const sortMode = this.sortFilter || "newest";
+    if (sortMode === "rating") items.sort((a, b) => (this.ownerInfo(b).rating || 0) - (this.ownerInfo(a).rating || 0));
+    else if (sortMode === "name") items.sort((a, b) => a.name.localeCompare(b.name));
     if (count) count.textContent = items.length;
     grid.innerHTML = items.length
       ? items.map((i) => this.cardHTML(i)).join("")
@@ -503,7 +707,7 @@ const BorrowModule = {
          </div>`;
 
     grid.querySelectorAll("[data-empty-request]").forEach((btn) => {
-      btn.addEventListener("click", () => this.openRequestForm(null));
+      btn.addEventListener("click", () => { this.showWorkspaceChrome(); this.showTab("post"); });
     });
     this.wireCardActions(grid);
   },
@@ -516,6 +720,35 @@ const BorrowModule = {
     this.renderGrid();
     this.renderWishlist();
     this.renderMyListings();
+    this.renderAvailableNow();
+  },
+
+  /* ================= V2.7.5: Available Now (Quick Borrow) =================
+   * Up to 8 currently borrowable items from the shared catalogue, rendered
+   * with the same flip-card component as Browse. Excludes self-owned and
+   * unavailable/reserved listings; re-rendered whenever inventory or
+   * transaction state changes via refreshCatalogue(). */
+
+  renderAvailableNow() {
+    const grid = document.getElementById("qb-available-grid");
+    const wrap = document.getElementById("qb-available");
+    if (!grid || !wrap) return;
+    if (document.getElementById("view-quickborrow")?.hidden) return;
+    const me = BorrowStore.currentUser();
+    const items = BorrowStore.allItems()
+      .filter((i) => {
+        const owner = this.ownerInfo(i);
+        if (owner.id === me.id) return false;           // exclude self-owned
+        if (!this.isAvailable(i)) return false;         // exclude on-loan / unavailable
+        return true;
+      })
+      .slice(0, 8);
+    grid.innerHTML = items.length
+      ? items.map((i) => this.cardHTML(i)).join("")
+      : `<p class="qb-available__empty">${t("sb_qb_none")}</p>`;
+    const count = document.getElementById("qb-available-count");
+    if (count) count.textContent = items.length;
+    this.wireCardActions(grid);
   },
 
   /* ================= search + image search ================= */
@@ -611,43 +844,43 @@ const BorrowModule = {
       <div class="detail">
         <img class="detail__img" src="${img}" alt="${item.name}">
         <div class="detail__info">
-          <span class="detail__free">Free to borrow · no deposit · owner approval required</span>
+          <span class="detail__free">${t("sb_dt_free_note")}</span>
           <h3 class="detail__name">${item.name}</h3>
           <p class="detail__model">${[item.brand, item.model].filter(Boolean).join(" · ") || "—"}</p>
           <p class="detail__desc">${item.desc}</p>
-          ${item.specs ? `<p class="detail__model">Specs / size: ${item.specs}</p>` : ""}
+          ${item.specs ? `<p class="detail__model">${t("sb_dt_specs")}: ${item.specs}</p>` : ""}
           ${photosHTML}
           <dl class="detail__specs">
-            <div><dt>Status</dt><dd>${this.statusLabel(item)}</dd></div>
-            <div><dt>Condition</dt><dd>${item.condition}</dd></div>
-            <div><dt>Collection point</dt><dd>${item.location}</dd></div>
-            <div><dt>Max duration</dt><dd>${item.maxDays} (set by owner)</dd></div>
-            <div><dt>Available from</dt><dd>${item.availableFrom ? new Date(item.availableFrom).toLocaleString() : "Now"}</dd></div>
-            <div><dt>Owner</dt><dd>${owner.name}${own ? " (you)" : ""} <span class="detail__rating">★ ${owner.rating}</span></dd></div>
+            <div><dt>${t("sb_dt_status")}</dt><dd>${this.statusLabel(item)}</dd></div>
+            <div><dt>${t("sb_dt_condition")}</dt><dd>${item.condition}</dd></div>
+            <div><dt>${t("sb_dt_point")}</dt><dd>${item.location}</dd></div>
+            <div><dt>${t("sb_dt_maxdur")}</dt><dd>${item.maxDays}${t("sb_dt_owner_set")}</dd></div>
+            <div><dt>${t("sb_dt_from")}</dt><dd>${item.availableFrom ? new Date(item.availableFrom).toLocaleString() : t("sb_dt_avail_now")}</dd></div>
+            <div><dt>${t("sb_dt_owner")}</dt><dd>${owner.name}${own ? t("sb_dt_you") : ""} <span class="detail__rating">★ ${owner.rating}</span></dd></div>
           </dl>
-          ${item.rules ? `<p class="detail__rules">Lending rules: ${item.rules}</p>`
-            : `<p class="detail__rules">Lending rules: free of charge, no deposit. The owner picks one request and both sides confirm collection, handover and return.</p>`}
+          ${item.rules ? `<p class="detail__rules">${t("sb_dt_rules")}: ${item.rules}</p>`
+            : `<p class="detail__rules">${t("sb_dt_rules_default")}</p>`}
           <div class="detail__actions">
             ${own && isUserListing
-              ? `<button type="button" class="btn-primary btn-borrow-lg" data-manage-edit="${item.id}">Edit listing</button>
-                 <button type="button" class="btn-filter btn-filter--clear" data-manage-delete="${item.id}">Delete</button>`
+              ? `<button type="button" class="btn-primary btn-borrow-lg" data-manage-edit="${item.id}">${t("sb_act_edit_listing")}</button>
+                 <button type="button" class="btn-filter btn-filter--clear" data-manage-delete="${item.id}">${t("sb_act_delete")}</button>`
               : own
                 ? `<span class="detail__phase">This is a sample catalogue item shown under your demo account context. Switch demo users to manage listings.</span>`
                 : `<button type="button" class="btn-primary btn-borrow-lg" id="detail-request" ${avail ? "" : "disabled"}>
-                     ${avail ? "Request to borrow" : "Currently unavailable"}
+                     ${avail ? t("sb_act_request_borrow") : t("sb_act_unavailable")}
                    </button>
-                   <button type="button" class="btn-filter btn-filter--clear" data-msg-owner="${item.id}">Message owner</button>`}
+                   <button type="button" class="btn-filter btn-filter--clear" data-msg-owner="${item.id}">${t("sb_act_msg_owner")}</button>`}
             <button type="button" class="wish-btn wish-btn--lg ${BorrowWishlist.has(item.id) ? "is-on" : ""}"
               data-wish-modal="${item.id}" aria-pressed="${BorrowWishlist.has(item.id)}" aria-label="Toggle wishlist">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="${BorrowWishlist.has(item.id) ? "currentColor" : "none"}"
                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
                 aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
-              Wishlist
+              ${t("sb_act_wishlist")}
             </button>
           </div>
           <p class="detail__phase">${own
-            ? (isUserListing ? "Manage this listing from My Activity. Others see it in Browse and Quick Borrow while it's available." : "")
-            : "Borrowing is free. The owner must approve before any handover."}</p>
+            ? (isUserListing ? t("sb_dt_manage_note") : "")
+            : t("sb_dt_free_phase")}</p>
         </div>
       </div>`;
 
@@ -670,7 +903,7 @@ const BorrowModule = {
       btn.classList.toggle("is-on", on);
       btn.querySelector("svg").setAttribute("fill", on ? "currentColor" : "none");
       btn.setAttribute("aria-pressed", String(on));
-      this.toast(on ? "Added to wishlist." : "Removed from wishlist.");
+      this.toast(on ? t("toast_wish_add") : t("toast_wish_rm"));
       this.renderGrid();
       this.renderWishlist();
     });
@@ -681,10 +914,10 @@ const BorrowModule = {
     body.querySelector("[data-manage-delete]")?.addEventListener("click", () => {
       this.closeDetails();
       const del = BorrowStore.findItem(itemId);
-      this.confirm("Delete this listing?", `“${del ? del.name : "This listing"}” will be removed from Browse, search and Quick Borrow. This cannot be undone.`, () => {
+      this.confirm(t("dlg_del_title"), `“${del ? del.name : t("sb_this_listing")}${t("dlg_del_body_pre")}`, () => {
         BorrowStore.deleteListing(itemId);
         this.refreshCatalogue();
-        this.toast("Listing deleted.");
+        this.toast(t("toast_deleted"));
       });
     });
 
@@ -694,6 +927,7 @@ const BorrowModule = {
   closeDetails() {
     const modal = document.getElementById("item-modal");
     if (modal) modal.hidden = true;
+    document.body.style.overflow = "";
   },
 
   /* ================= wishlist view ================= */
@@ -702,8 +936,10 @@ const BorrowModule = {
     const grid = document.getElementById("wishlist-grid");
     const count = document.getElementById("wishlist-count");
     if (!grid) return;
-    const data = BorrowStore.load();
-    const items = data.wishlist
+    // V2.7 fix: read the current demo user's wishlist (userWishlists) — the
+    // legacy shared data.wishlist array is not per-user and caused hearts
+    // saved on Browse to be missing from the Wishlist view.
+    const items = BorrowStore.wishlistFor(BorrowStore.currentUser().id)
       .map((id) => BorrowStore.findItem(id))
       .filter(Boolean); // deleted listings drop off gracefully
 
@@ -712,9 +948,9 @@ const BorrowModule = {
     grid.innerHTML = items.length
       ? items.map((i) => this.cardHTML(i)).join("")
       : `<div class="grid-empty" style="grid-column:1/-1;">
-           <p class="grid-empty__title">Your wishlist is empty.</p>
-           <p class="grid-empty__text">Tap the heart on any item to save it here for later.</p>
-           <button type="button" class="btn-filter btn-filter--done" id="wishlist-browse">Browse Items</button>
+           <p class="grid-empty__title">${t("sb_wish_empty_title")}</p>
+           <p class="grid-empty__text">${t("sb_wish_empty_text")}</p>
+           <button type="button" class="btn-filter btn-filter--done" id="wishlist-browse">${t("sb_tab_browse")}</button>
          </div>`;
 
     grid.querySelector("#wishlist-browse")?.addEventListener("click", () => {
@@ -783,7 +1019,16 @@ const BorrowModule = {
       this.fillSubSelect("#lend-sub", existing.category, true);
       document.getElementById("lend-name").value = existing.name;
       document.getElementById("lend-category").value = existing.category;
-      document.getElementById("lend-sub").value = existing.sub;
+      const lendCatObj = BORROW_CATEGORIES.find((c) => c.id === existing.category);
+      if (lendCatObj && lendCatObj.subs.includes(existing.sub)) {
+        document.getElementById("lend-sub").value = existing.sub;
+      } else {
+        // custom subcategory stored earlier — restore via Other + input
+        document.getElementById("lend-sub").value = "__other__";
+        const ci = document.getElementById("lend-sub-custom");
+        ci.value = existing.sub;
+        ci.hidden = false;
+      }
       document.getElementById("lend-brand").value = existing.brand || "";
       document.getElementById("lend-model").value = existing.model || "";
       document.getElementById("lend-specs").value = existing.specs || "";
@@ -923,11 +1168,11 @@ const BorrowModule = {
     if (box) box.hidden = true;
   },
 
-  validateFutureDateTime(value, label) {
-    if (!value) return `Please choose ${label}.`;
+  validateFutureDateTime(value, key) {
+    if (!value) return t("v_choose_" + key);
     const d = new Date(value);
-    if (isNaN(d.getTime())) return `${label} is not a valid date.`;
-    if (d.getTime() < Date.now() - 60e3) return `${label} cannot be in the past.`;
+    if (isNaN(d.getTime())) return t("v_invalid_" + key);
+    if (d.getTime() < Date.now() - 60e3) return t("v_past_" + key);
     return null;
   },
 
@@ -938,7 +1183,7 @@ const BorrowModule = {
 
     const name = get("lend-name");
     const category = get("lend-category");
-    const sub = get("lend-sub");
+    const sub = this.resolvedSubValue("lend"); // "__other__" resolves to the typed custom value
     const desc = get("lend-desc");
     const location = get("lend-location");
     const qty = Number(get("lend-qty"));
@@ -946,19 +1191,19 @@ const BorrowModule = {
     const maxUnit = get("lend-maxunit");
     const availableFrom = get("lend-available");
 
-    if (!name) bad = bad || "lend-name", this.fieldError("lend-name", "Item name is required.");
-    if (!category) bad = bad || "lend-category", this.fieldError("lend-category", "Choose a main category.");
-    if (!sub) bad = bad || "lend-sub", this.fieldError("lend-sub", "Choose a subcategory.");
-    if (!desc) bad = bad || "lend-desc", this.fieldError("lend-desc", "A short description is required.");
-    if (!location) bad = bad || "lend-location", this.fieldError("lend-location", "Choose a collection location.");
-    if (!Number.isInteger(qty) || qty < 1 || qty > 20) bad = bad || "lend-qty", this.fieldError("lend-qty", "Quantity must be a whole number between 1 and 20.");
-    if (!Number.isInteger(maxNum) || maxNum < 1 || maxNum > 365) bad = bad || "lend-maxnum", this.fieldError("lend-maxnum", "Duration must be between 1 and 365.");
-    const dtErr = this.validateFutureDateTime(availableFrom, "the available date");
+    if (!name) bad = bad || "lend-name", this.fieldError("lend-name", t("v_name_req"));
+    if (!category) bad = bad || "lend-category", this.fieldError("lend-category", t("v_cat_req"));
+    if (!sub) bad = bad || "lend-sub-custom", this.fieldError("lend-sub-custom", t("v_sub_custom_req"));
+    if (!desc) bad = bad || "lend-desc", this.fieldError("lend-desc", t("v_desc_req"));
+    if (!location) bad = bad || "lend-location", this.fieldError("lend-location", t("v_loc_req"));
+    if (!Number.isInteger(qty) || qty < 1 || qty > 20) bad = bad || "lend-qty", this.fieldError("lend-qty", t("v_qty"));
+    if (!Number.isInteger(maxNum) || maxNum < 1 || maxNum > 365) bad = bad || "lend-maxnum", this.fieldError("lend-maxnum", t("v_dur"));
+    const dtErr = this.validateFutureDateTime(availableFrom, "avail");
     if (dtErr) bad = bad || "lend-available", this.fieldError("lend-available", dtErr);
 
     if (bad) {
       document.getElementById(bad)?.focus();
-      this.toast("Please fix the highlighted fields.");
+      this.toast(t("v_fix"));
       return;
     }
 
@@ -976,7 +1221,7 @@ const BorrowModule = {
         status, rules: get("lend-rules"),
         photos: this.listingPhotos.slice(),
       });
-      this.toast("Listing updated.");
+      this.toast(t("toast_updated"));
     } else {
       BorrowStore.addListing({
         id: BorrowStore.newId("it"),
@@ -995,14 +1240,14 @@ const BorrowModule = {
         photos: this.listingPhotos.slice(),
         wishes: 0,
       });
-      this.toast("Listing published! It's now visible in Browse and Quick Borrow.");
+      this.toast(t("toast_published"));
     }
 
     const editing = this.editingListingId;
     this.editingListingId = null;
     this.listingPhotos = [];
     this.refreshCatalogue();
-    if (editing) { this.showView("activity"); }
+    if (editing) { location.hash = "#/listings"; this.showWorkspaceChrome(); this.showTab("listings"); }
     else { this.hideViews(); }
     (editing ? document.getElementById("view-activity") : document.getElementById("browse"))
       .scrollIntoView({ behavior: "smooth" });
@@ -1032,11 +1277,11 @@ const BorrowModule = {
       const manageBar = `
         <div class="manage-bar">
           <span class="manage-status manage-status--${item.status}">${this.statusLabel(item)}</span>
-          <button type="button" class="btn-filter btn-filter--clear" data-edit="${item.id}">Edit</button>
+          <button type="button" class="btn-filter btn-filter--clear" data-edit="${item.id}">${t("sb_edit")}</button>
           <button type="button" class="btn-filter btn-filter--clear" data-toggle="${item.id}">
-            ${item.status === "available" ? "Mark unavailable" : "Mark available"}
+            ${item.status === "available" ? t("sb_act_mark_unavail") : t("sb_act_mark_avail")}
           </button>
-          <button type="button" class="btn-filter btn-filter--done manage-delete" data-delete="${item.id}">Delete</button>
+          <button type="button" class="btn-filter btn-filter--done manage-delete" data-delete="${item.id}">${t("sb_act_delete")}</button>
         </div>`;
       return base.replace('</article>', manageBar + '</article>');
     }).join("");
@@ -1046,9 +1291,9 @@ const BorrowModule = {
 
   startEditListing(itemId) {
     const item = BorrowStore.findItem(itemId);
-    if (!item) { this.toast("That listing no longer exists."); this.refreshCatalogue(); return; }
+    if (!item) { this.toast(t("toast_gone")); this.refreshCatalogue(); return; }
     if (!item.own && !BorrowStore.isOwnListing(itemId)) {
-      this.toast("You can only edit your own listings.");
+      this.toast(t("toast_own_edit"));
       return;
     }
     this.openLendForm(item);
@@ -1122,7 +1367,7 @@ const BorrowModule = {
 
     const query = { item: itemInput.value, location: locInput?.value || "", time: timeInput?.value || "" };
     if (!query.item.trim()) {
-      this.toast("Type the item you need first, e.g. “calculator”.");
+      this.toast(t("toast_type_item"));
       itemInput.focus();
       return;
     }
@@ -1138,7 +1383,7 @@ const BorrowModule = {
         <p class="grid-empty__title">No available match right now.</p>
         <p class="grid-empty__text">Try a broader keyword, or post a request so nearby owners can respond.</p>
         <button type="button" class="btn-filter btn-filter--done" id="qb-post-request">Post a Request</button></div>`;
-      results.querySelector("#qb-post-request")?.addEventListener("click", () => this.openRequestForm(null));
+      results.querySelector("#qb-post-request")?.addEventListener("click", () => { this.showWorkspaceChrome(); this.showTab("post"); });
       return;
     }
 
@@ -1222,14 +1467,23 @@ const BorrowModule = {
   },
 
   openRequestForm(existing) {
-    this.hideViews();
-    this.showView("requests");
+    // V2.7.8: ensure the Community Requests view is visible (callers may be in
+    // browse / quickborrow / smart-search views), without re-rendering the grid
+    const reqView = document.getElementById("view-requests");
+    if (!reqView || reqView.hidden) {
+      this.showWorkspaceChrome();
+      this.hideViews();
+      reqView.hidden = false;
+      this.currentTab = "post";
+      this.updateTabStates();
+      history.replaceState(null, "", "#/post");
+    }
     const shell = document.getElementById("request-form-shell");
     shell.hidden = false;
     this.editingRequestId = existing ? existing.id : null;
     document.getElementById("request-form-title").textContent =
-      existing ? "Edit Request" : "Post a Request";
-    document.getElementById("req-publish").textContent = existing ? "Save changes" : "Publish request";
+      existing ? t("sb_edit_request") : t("sb_post_request");
+    document.getElementById("req-publish").textContent = existing ? t("sb_save_changes") : t("sb_req_publish");
 
     const form = document.getElementById("request-form");
     form.reset();
@@ -1242,7 +1496,15 @@ const BorrowModule = {
       document.getElementById("req-item").value = existing.item;
       document.getElementById("req-category").value = existing.category;
       this.fillSubSelect("#req-sub", existing.category, true);
-      document.getElementById("req-sub").value = existing.sub;
+      const reqCatObj = BORROW_CATEGORIES.find((c) => c.id === existing.category);
+      if (reqCatObj && reqCatObj.subs.includes(existing.sub)) {
+        document.getElementById("req-sub").value = existing.sub;
+      } else {
+        document.getElementById("req-sub").value = "__other__";
+        const ci = document.getElementById("req-sub-custom");
+        ci.value = existing.sub;
+        ci.hidden = false;
+      }
       document.getElementById("req-brand").value = existing.preferredBrand || "";
       document.getElementById("req-urgency").value = existing.urgency;
       document.getElementById("req-desc").value = existing.desc;
@@ -1267,9 +1529,27 @@ const BorrowModule = {
   },
 
   closeRequestForm() {
-    const shell = document.getElementById("request-form-shell");
-    if (shell) shell.hidden = true;
+    // V2.7.7: the form lives permanently at the top of the combined Post a
+    // Request view, so it is never hidden — Cancel just resets it.
     this.editingRequestId = null;
+    const title = document.getElementById("request-form-title");
+    if (title) title.textContent = t("sb_post_request");
+    const pub = document.getElementById("req-publish");
+    if (pub) pub.textContent = t("sb_req_publish");
+  },
+
+  /* V2.7.7: blank the permanent form after publish/cancel. */
+  resetRequestForm() {
+    this.editingRequestId = null;
+    const form = document.getElementById("request-form");
+    if (form) form.reset();
+    this.requestPhotos = [];
+    this.renderPhotoSlots("request");
+    this.clearFieldErrors("request-form");
+    const title = document.getElementById("request-form-title");
+    if (title) title.textContent = t("sb_post_request");
+    const pub = document.getElementById("req-publish");
+    if (pub) pub.textContent = t("sb_req_publish");
   },
 
   submitRequestForm() {
@@ -1279,25 +1559,25 @@ const BorrowModule = {
 
     const item = get("req-item");
     const category = get("req-category");
-    const sub = get("req-sub");
+    const sub = this.resolvedSubValue("req"); // "__other__" resolves to the typed custom value
     const desc = get("req-desc");
     const neededAt = get("req-needed");
     const durNum = Number(get("req-duration"));
     const durUnit = get("req-duration-unit");
     const location = get("req-location");
 
-    if (!item) bad = bad || "req-item", this.fieldError("req-item", "Please state the item you need.");
-    if (!category) bad = bad || "req-category", this.fieldError("req-category", "Choose a main category.");
-    if (!sub) bad = bad || "req-sub", this.fieldError("req-sub", "Choose a subcategory.");
-    if (!desc) bad = bad || "req-desc", this.fieldError("req-desc", "Describe what you need.");
-    const dtErr = this.validateFutureDateTime(neededAt, "the needed date");
+    if (!item) bad = bad || "req-item", this.fieldError("req-item", t("v_item_req"));
+    if (!category) bad = bad || "req-category", this.fieldError("req-category", t("v_cat_req"));
+    if (!sub) bad = bad || "req-sub-custom", this.fieldError("req-sub-custom", t("v_sub_custom_req"));
+    if (!desc) bad = bad || "req-desc", this.fieldError("req-desc", t("v_desc_need"));
+    const dtErr = this.validateFutureDateTime(neededAt, "need");
     if (dtErr) bad = bad || "req-needed", this.fieldError("req-needed", dtErr);
-    if (!Number.isInteger(durNum) || durNum < 1 || durNum > 365) bad = bad || "req-duration", this.fieldError("req-duration", "Duration must be between 1 and 365.");
-    if (!location) bad = bad || "req-location", this.fieldError("req-location", "Choose a preferred collection location.");
+    if (!Number.isInteger(durNum) || durNum < 1 || durNum > 365) bad = bad || "req-duration", this.fieldError("req-duration", t("v_dur"));
+    if (!location) bad = bad || "req-location", this.fieldError("req-location", t("v_pref_loc_req"));
 
     if (bad) {
       const box = document.getElementById("request-form-error");
-      if (box) { box.textContent = "Please fix the highlighted fields."; box.hidden = false; }
+      if (box) { box.textContent = t("v_fix"); box.hidden = false; }
       document.getElementById(bad)?.focus();
       return;
     }
@@ -1314,7 +1594,7 @@ const BorrowModule = {
         photo: this.requestPhotos[0] || null,
         status: "open",
       });
-      this.toast("Request updated.");
+      this.toast(t("toast_req_updated"));
     } else {
       BorrowStore.addRequest({
         id: BorrowStore.newId("req"),
@@ -1329,10 +1609,12 @@ const BorrowModule = {
         status: "open",
         date: new Date().toISOString(),
       });
-      this.toast("Request published! It's now visible in Community Requests.");
+      this.toast(t("toast_req_published"));
     }
 
-    this.closeRequestForm();
+    // V2.7.7: form is permanent — reset it for the next entry; the feed below
+    // re-renders immediately so the new request appears right under the form.
+    this.resetRequestForm();
     this.renderRequests();
     document.getElementById("req-grid")?.scrollIntoView({ behavior: "smooth", block: "start" });
   },
@@ -1393,15 +1675,15 @@ const BorrowModule = {
         </p>
         ${offerNote}
         <div class="req-card__foot">
-          <span class="req-status req-status--${r.status}">${r.status === "open" ? "Open" : r.status}</span>
+          <span class="req-status req-status--${r.status}">${r.status === "open" ? t("sb_status_open") : r.status}</span>
           <div>
             ${mine
-              ? `<button type="button" class="btn-filter btn-filter--clear" data-req-edit="${r.id}">Edit</button>
-                 <button type="button" class="btn-filter btn-filter--clear" data-req-cancel="${r.id}">Cancel</button>`
+              ? `<button type="button" class="btn-filter btn-filter--clear" data-req-edit="${r.id}">${t("sb_edit")}</button>
+                 <button type="button" class="btn-filter btn-filter--clear" data-req-cancel="${r.id}">${t("sb_req_cancel")}</button>`
               : (r.status === "open"
-                  ? `<button type="button" class="btn-borrow" data-req-offer="${r.id}">Offer an Item</button>`
+                  ? `<button type="button" class="btn-borrow" data-req-offer="${r.id}">${t("sb_offer_item")}</button>`
                   : "")}
-            <button type="button" class="btn-filter btn-filter--clear" data-req-details="${r.id}">Details</button>
+            <button type="button" class="btn-filter btn-filter--clear" data-req-details="${r.id}">${t("sb_card_details")}</button>
           </div>
         </div>
       </article>`;
@@ -1421,10 +1703,10 @@ const BorrowModule = {
     grid.querySelectorAll("[data-req-cancel]").forEach((btn) =>
       btn.addEventListener("click", () => {
         const r = BorrowStore.load().requests.find((x) => x.id === btn.dataset.reqCancel);
-        this.confirm("Cancel this request?", `Your request for “${r ? r.item : "this item"}” will be marked cancelled and hidden from new offers.`, () => {
+        this.confirm(t("dlg_cancel_title"), `${t("dlg_cancel_intro")}“${r ? r.item : t("sb_this_item")}${t("dlg_cancel_body_pre")}`, () => {
           BorrowStore.updateRequest(btn.dataset.reqCancel, { status: "cancelled" });
           this.renderRequests();
-          this.toast("Request cancelled.");
+          this.toast(t("toast_req_cancelled"));
         });
       }));
     grid.querySelectorAll("[data-req-offer]").forEach((btn) =>
@@ -1444,7 +1726,7 @@ const BorrowModule = {
 
   openRequestDetails(reqId) {
     const r = BorrowStore.load().requests.find((x) => x.id === reqId);
-    if (!r) { this.toast("This request is no longer available."); this.renderRequests(); return; }
+    if (!r) { this.toast(t("toast_req_gone")); this.renderRequests(); return; }
     const me = BorrowStore.currentUser();
     const modal = document.getElementById("request-modal");
     const body = document.getElementById("request-modal-body");
@@ -1489,7 +1771,7 @@ const BorrowModule = {
             <div><dt>Needed</dt><dd>${new Date(r.neededAt).toLocaleString()}</dd></div>
             <div><dt>Duration</dt><dd>${r.duration}</dd></div>
             <div><dt>Expected return</dt><dd>${new Date(r.returnAt).toLocaleString()}</dd></div>
-            <div><dt>Status</dt><dd>${r.status === "open" ? "Open" : r.status}</dd></div>
+            <div><dt>${t("sb_dt_status")}</dt><dd>${r.status === "open" ? "Open" : r.status}</dd></div>
           </dl>
           ${offersHTML}
           ${mine
@@ -1589,7 +1871,7 @@ const BorrowModule = {
     this.availability = "all";
     this.brandFilter = "";
     this.conditionFilter = "";
-    const reset = [["filter-location", ""], ["filter-availability", "all"], ["filter-brand", ""], ["filter-condition", ""]];
+    const reset = [["filter-location", ""], ["filter-availability", "all"], ["filter-brand", ""], ["filter-condition", ""], ["filter-category-new", ""], ["filter-sub-new", ""], ["filter-area-new", ""], ["filter-sort", "newest"]];
     reset.forEach(([id, v]) => { const el = document.getElementById(id); if (el) el.value = v; });
     this.renderSubPanel();
     this.closeRequestForm();

@@ -3,21 +3,257 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Home · milo.exe</title>
-  <link rel="stylesheet" href="css/styles.css">
+  <title data-i18n="home_title">SapePunya — Your Campus Sharing Community</title>
+  <link rel="stylesheet" href="css/styles.css?v=102">
+  <link rel="stylesheet" href="css/landing.css?v=3">
+  <link rel="stylesheet" href="css/home.css?v=4">
 </head>
 <body>
   <div id="site-header"></div>
 
-  <main class="page">
-    <h1 class="page__title">Home</h1>
-    <div class="placeholder">
-      <div class="placeholder__icon">🏠</div>
-      <h2 class="placeholder__title">Coming soon</h2>
-      <p class="placeholder__text">The Home page is being built by the team. Check back later!</p>
-    </div>
+  <main>
+    <!-- ===== SECTION 2: Hero ===== -->
+    <section class="lp-hero">
+      <div class="lp-hero__inner">
+        <div class="lp-hero__copy">
+          <p class="lp-eyebrow" data-i18n="home_eyebrow">Built for UUM students</p>
+          <h1 class="lp-hero__title" data-i18n="home_hero_title">Find It. Borrow It. Share It.</h1>
+          <p class="lp-hero__desc" data-i18n="home_hero_desc">One campus, endless possibilities. Find what you've lost, borrow what
+            you need, and share what you have — all in one place.</p>
+          <div class="lp-hero__cta">
+            <a class="btn-primary" href="#lp-modules" data-i18n="home_cta_explore">Explore SapePunya</a>
+            <a class="btn-secondary" href="#lp-how" data-i18n="home_cta_how">Discover How It Works</a>
+          </div>
+        </div>
+        <div class="lp-hero__art" aria-hidden="true">
+          <img class="lp-hero__logo" src="images/logo-mark.png" alt="">
+          <div class="lp-float lp-float--1">🎒</div>
+          <div class="lp-float lp-float--2">🧮</div>
+          <div class="lp-float lp-float--3">☂️</div>
+          <div class="lp-float lp-float--4">🔌</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SECTION 3: About ===== -->
+    <section class="lp-section">
+      <div class="lp-section__inner">
+        <h2 class="lp-section__title" data-i18n="home_about_title">A Smarter Way to Share on Campus</h2>
+        <p class="lp-section__desc" data-i18n="home_about_desc">Sape Punya is Malay slang for “whose is it?” — the question we ask when we find a lost item or need to borrow something. SapePunya is a
+          student-focused campus sharing platform designed to make university life easier. Whether you
+          have misplaced your belongings, need something temporarily, or want to help another student,
+          SapePunya helps everyone find out whose it is and get it back to them through a simple and convenient digital platform.</p>
+        <div class="lp-benefits">
+          <div class="lp-benefit">
+            <span class="lp-benefit__icon">⚡</span>
+            <h3 data-i18n="home_benefit_convenience">Convenience</h3>
+            <p data-i18n="home_benefit_convenience_desc">Access multiple campus services in one platform.</p>
+          </div>
+          <div class="lp-benefit">
+            <span class="lp-benefit__icon">🤝</span>
+            <h3 data-i18n="home_benefit_community">Community</h3>
+            <p data-i18n="home_benefit_community_desc">Encourage students to help and support one another.</p>
+          </div>
+          <div class="lp-benefit">
+            <span class="lp-benefit__icon">🏅</span>
+            <h3 data-i18n="home_benefit_rewards">Rewards</h3>
+            <p data-i18n="home_benefit_rewards_desc">Get recognised for contributing to the campus community.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SECTION 4: Three modules ===== -->
+    <section class="lp-section lp-section--tint" id="lp-modules">
+      <div class="lp-section__inner">
+        <h2 class="lp-section__title" data-i18n="home_modules_title">Explore Our Three Main Modules</h2>
+        <div class="lp-modules">
+          <article class="lp-module">
+            <div class="lp-module__art"><img class="lp-module__img" alt="" src="images/checkin/gradcap.png"></div>
+            <h3 class="lp-module__title">Lost Something? Let's Find It.</h3>
+            <p class="lp-module__desc" data-i18n="home_mod_lf_desc">Report lost and found items, browse available reports, and let our
+              smart matching system help connect misplaced belongings with their potential owners.</p>
+            <ul class="lp-module__features">
+              <li data-i18n="home_mod_lf_feat1">Report lost items</li>
+              <li data-i18n="home_mod_lf_feat2">Post found items</li>
+              <li data-i18n="home_mod_lf_feat3">Browse reported items</li>
+              <li data-i18n="home_mod_lf_feat4">Rule-based potential matching</li>
+              <li data-i18n="home_mod_lf_feat5">Ownership verification</li>
+              <li data-i18n="home_mod_lf_feat6">Claim requests and item handover</li>
+            </ul>
+            <a class="btn-bento" href="lost-found.html" data-i18n="home_mod_lf_cta">Explore Lost &amp; Found</a>
+          </article>
+          <article class="lp-module">
+            <div class="lp-module__art"><img class="lp-module__img" alt="" src="images/checkin/bike.png"></div>
+            <h3 class="lp-module__title" data-i18n="home_mod_borrow_title">Borrow More. Buy Less.</h3>
+            <p class="lp-module__desc" data-i18n="home_mod_borrow_desc">Need something for class or everyday campus life? Discover useful
+              items shared by fellow students and borrow what you need.</p>
+            <ul class="lp-module__features">
+              <li data-i18n="home_mod_borrow_feat1">Browse available borrowing items</li>
+              <li data-i18n="home_mod_borrow_feat2">Search using keywords</li>
+              <li data-i18n="home_mod_borrow_feat3">Smart Search</li>
+              <li data-i18n="home_mod_borrow_feat4">Quick Borrow</li>
+              <li data-i18n="home_mod_borrow_feat5">Lend personal belongings</li>
+              <li data-i18n="home_mod_borrow_feat6">Borrowing request and return management</li>
+            </ul>
+            <a class="btn-bento" href="quick-borrow.html" data-i18n="home_mod_borrow_cta">Explore Smart Borrowing</a>
+          </article>
+          <article class="lp-module">
+            <div class="lp-module__art"><img class="lp-module__img" alt="" src="images/checkin/wheel.png"></div>
+            <h3 class="lp-module__title">Every Good Deed Deserves a Reward.</h3>
+            <p class="lp-module__desc" data-i18n="home_mod_rewards_desc">Earn points by helping other students, participating in activities,
+              and contributing to a more supportive campus community.</p>
+            <ul class="lp-module__features">
+              <li data-i18n="tab_checkin">Daily Check-in</li>
+              <li data-i18n="spin_title">Spin Wheel</li>
+              <li data-i18n="scratch_title">Scratch Card</li>
+              <li data-i18n="invitecard_btn">Invite Friends</li>
+              <li data-i18n="tab_store">Voucher Store</li>
+              <li data-i18n="tab_history">Points History</li>
+              <li data-i18n="home_mod_rewards_feat">My Pet: a virtual campus companion</li>
+            </ul>
+            <a class="btn-bento" href="rewards.html" data-i18n="home_mod_rewards_cta">Explore Rewards</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SECTION 5: How it works ===== -->
+    <section class="lp-section" id="lp-how">
+      <div class="lp-section__inner">
+        <h2 class="lp-section__title" data-i18n="home_how_title">Simple Steps. Meaningful Connections.</h2>
+        <div class="lp-steps">
+          <div class="lp-step">
+            <span class="lp-step__num">1</span>
+            <h3 data-i18n="home_how1_title">Join the Community</h3>
+            <p data-i18n="home_how1_desc">Sign in using your university email and set up your student profile.</p>
+          </div>
+          <div class="lp-step">
+            <span class="lp-step__num">2</span>
+            <h3 data-i18n="home_how2_title">Discover What You Need</h3>
+            <p data-i18n="home_how2_desc">Find lost belongings, browse borrowable items, or share something with others.</p>
+          </div>
+          <div class="lp-step">
+            <span class="lp-step__num">3</span>
+            <h3 data-i18n="home_how3_title">Connect and Help</h3>
+            <p data-i18n="home_how3_desc">Submit requests, communicate with other students, and arrange item collection or return.</p>
+          </div>
+          <div class="lp-step">
+            <span class="lp-step__num">4</span>
+            <h3 data-i18n="home_how4_title">Earn Rewards</h3>
+            <p data-i18n="home_how4_desc">Get recognised for contributing to a more helpful and supportive campus community.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SECTION 6: Why choose ===== -->
+    <section class="lp-section lp-section--tint">
+      <div class="lp-section__inner">
+        <h2 class="lp-section__title" data-i18n="home_why_title">More Than Just a Campus Platform</h2>
+        <div class="lp-benefits">
+          <div class="lp-benefit">
+            <span class="lp-benefit__icon">💰</span>
+            <h3 data-i18n="home_why1_title">Save Money</h3>
+            <p data-i18n="home_why1_desc">Borrow instead of purchasing items that are only needed temporarily.</p>
+          </div>
+          <div class="lp-benefit">
+            <span class="lp-benefit__icon">♻️</span>
+            <h3 data-i18n="home_why2_title">Reduce Waste</h3>
+            <p data-i18n="home_why2_desc">Encourage sharing and reusing existing belongings.</p>
+          </div>
+          <div class="lp-benefit">
+            <span class="lp-benefit__icon">🎓</span>
+            <h3 data-i18n="home_why3_title">Build Connections</h3>
+            <p data-i18n="home_why3_desc">Promote cooperation and mutual assistance among students.</p>
+          </div>
+          <div class="lp-benefit">
+            <span class="lp-benefit__icon">⭐</span>
+            <h3 data-i18n="home_why4_title">Get Rewarded</h3>
+            <p data-i18n="home_why4_desc">Earn points and enjoy rewards for positive contributions.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Final CTA ===== -->
+    <section class="lp-section">
+      <div class="lp-section__inner">
+        <div class="card lp-final">
+          <h2 class="lp-final__title" data-i18n="home_final_title">Ready to Make Campus Life Easier?</h2>
+          <p class="lp-final__desc" data-i18n="home_final_desc">Join the SapePunya community and start discovering a smarter way to
+            find, borrow and share.</p>
+          <div class="lp-final__cta">
+            <a class="btn-primary" href="profile.html" data-i18n="home_final_cta1">Get Started Today</a>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
-  <script src="js/main.js"></script>
+  <script>
+    // Invite link landing: ?ref=CODE → stash the code, send the visitor to
+    // registration on the Profile page with the code prefilled.
+    (function () {
+      const ref = new URLSearchParams(location.search).get("ref");
+      if (ref) {
+        sessionStorage.setItem("sape_ref_code", ref.toUpperCase());
+        location.replace("profile.html");
+      }
+    })();
+  </script>
+
+  <script>
+    // Signed-out visitors: add "Get Started" next to the avatar, pointing at
+    // the register form (profile.js renders it when __authMode is "register").
+    // Injected on window load so it runs AFTER js/main.js has built the shared
+    // header (a DOMContentLoaded hook would be wiped by buildHeader).
+    window.addEventListener("load", function () {
+      let me = null;
+      try {
+        const raw = localStorage.getItem("sape_punya_session");
+        if (raw) {
+          const session = JSON.parse(raw);
+          const list = JSON.parse(localStorage.getItem("sape_punya_accounts") || "[]");
+          me = list.find(function (a) { return a.email.toLowerCase() === session.email.toLowerCase(); }) || null;
+        }
+      } catch (e) { /* signed out */ }
+      if (me) return; // signed-in visitors keep the normal header actions
+
+      const host = document.querySelector(".site-header__inner");
+      if (!host || document.getElementById("lp-get-started")) return;
+      const getStarted = document.createElement("a");
+      getStarted.className = "btn-primary btn-small lp-getstarted";
+      getStarted.id = "lp-get-started";
+      getStarted.href = "profile.html";
+      getStarted.textContent = "Get Started";
+      getStarted.addEventListener("click", function () { window.__authMode = "register"; });
+      host.appendChild(getStarted);
+    });
+  </script>
+
+  <script>
+    // Scroll fade-in: sections get .lp-reveal and gain .is-visible as they enter
+    // the viewport. Skipped entirely when the visitor prefers reduced motion.
+    (function () {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const targets = document.querySelectorAll(
+        ".lp-section__inner, .lp-hero__copy, .lp-hero__art");
+      targets.forEach(function (el) { el.classList.add("lp-reveal"); });
+      const io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            io.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.15 });
+      targets.forEach(function (el) { io.observe(el); });
+    })();
+  </script>
+
+  <script src="js/main.js?v=101"></script>
+  <script src="js/home-i18n.js?v=1"></script>
+  <script src="js/chat-launcher.js?v=1"></script>
 </body>
 </html>

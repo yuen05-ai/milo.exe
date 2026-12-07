@@ -9,15 +9,16 @@
  *   API is connected; the UI explains this wherever matches are shown.
  * - All data is persisted to localStorage "milo_lost_found_v1" only.
  *   It never reads or writes milo_rewards_v2 or any milo_borrow_* key.
- * - Reward notifications are demonstration text only. Integration point:
- *   Store.awardIfNew(eventRef, points, reason, source) in js/main.js can be
- *   called on confirmed handovers once Module 3 wiring is approved.
+ * - Notifications reuse the application-wide notification system: LF events
+ *   are appended to ProfileStore's "sape_punya_notifications" store (shared
+ *   with the site header bell → profile.html#notifications). Toasts use the
+ *   shared showToast() from main.js.
  * - Chat messages are stored locally per handover; there is no messaging
  *   backend.
  */
 
 const LF = {
-  KEY: "milo_lost_found_v1",
+  KEY: "milo_lost_found_v3",
 
   CATEGORIES: ["Stationery", "Electronics", "Clothing & Accessories", "Personal Belongings", "Documents", "Sports Equipment", "Others"],
 
@@ -45,13 +46,13 @@ const LF = {
   },
 
   TABS: [
-    { id: "overview", label: "Overview" },
-    { id: "browse", label: "Browse Items" },
-    { id: "report-lost", label: "Report Lost" },
-    { id: "report-found", label: "Report Found" },
-    { id: "matches", label: "AI Matches" },
-    { id: "my-reports", label: "My Reports" },
-    { id: "claims", label: "Claim Requests" },
+    { id: "overview", i18n: "lf_tab_overview", label: "Overview" },
+    { id: "browse", i18n: "lf_tab_browse", label: "Browse Items" },
+    { id: "report-lost", i18n: "lf_tab_reportlost", label: "Report Lost" },
+    { id: "report-found", i18n: "lf_tab_reportfound", label: "Report Found" },
+    { id: "matches", i18n: "lf_tab_matches", label: "AI Matches" },
+    { id: "my-reports", i18n: "lf_tab_myreports", label: "My Reports" },
+    { id: "claims", i18n: "lf_tab_claims", label: "Claim Requests" },
   ],
 
   /* ---------- Data layer ---------- */
@@ -72,7 +73,7 @@ const LF = {
           category: "Electronics", colour: "Black",
           desc: "Came with a slide-on hard cover.",
           chars: "Small scratch on the top-left corner of the cover",
-          photo: null, date: d(2).date, time: "10:30",
+          photo: "images/lost-found/casio-calculator.jpg", date: d(2).date, time: "10:30",
           location: "Lecture Halls", collection: null, verify: null,
           status: "Potential Match",
         },
@@ -81,7 +82,7 @@ const LF = {
           name: "Casio Scientific Calculator", brand: "Casio", model: "FX-991EX",
           category: "Electronics", colour: "Black",
           desc: "Found on a desk after the afternoon lecture.",
-          chars: null, photo: null, date: d(1).date, time: "15:45",
+          chars: null, photo: "images/lost-found/casio-calculator.jpg", date: d(1).date, time: "15:45",
           location: "Lecture Halls", collection: "Lecture Hall 3, front desk",
           verify: "Scratch mark on the top-left corner of the slide cover",
           status: "Potential Match",
@@ -92,7 +93,7 @@ const LF = {
           category: "Personal Belongings", colour: "Mint green",
           desc: "24oz bottle with a sticker on it.",
           chars: "Cat sticker near the base",
-          photo: null, date: d(3).date, time: "13:20",
+          photo: "images/lost-found/hydro-flask.jpg", date: d(3).date, time: "13:20",
           location: "Library", collection: null, verify: null,
           status: "Lost",
         },
@@ -101,7 +102,7 @@ const LF = {
           name: "Student ID Card Holder", brand: "", model: "",
           category: "Documents", colour: "Blue",
           desc: "Lanyard included. Handed in at the counter.",
-          chars: null, photo: null, date: d(1).date, time: "09:05",
+          chars: null, photo: "images/lost-found/student-id-card-holder.jpg", date: d(1).date, time: "09:05",
           location: "Library", collection: "Library front desk",
           verify: "Hairline crack at the holder's bottom-right corner",
           status: "Found",
@@ -111,7 +112,7 @@ const LF = {
           name: "Black Umbrella", brand: "", model: "",
           category: "Personal Belongings", colour: "Black",
           desc: "Compact umbrella left in the cafeteria.",
-          chars: null, photo: null, date: d(4).date, time: "14:00",
+          chars: null, photo: "images/lost-found/black-umbrella.jpg", date: d(4).date, time: "14:00",
           location: "Cafeteria", collection: "Cafeteria stall 2",
           verify: "Wooden handle with a carved initial",
           status: "Claim Pending",
@@ -121,7 +122,7 @@ const LF = {
           name: "Wireless Earbuds", brand: "Anker", model: "Soundcore",
           category: "Electronics", colour: "White",
           desc: "Left charging case behind in the sports centre.",
-          chars: null, photo: null, date: d(5).date, time: "18:10",
+          chars: null, photo: "images/lost-found/wireless-earbuds.jpg", date: d(5).date, time: "18:10",
           location: "Sports Centre", collection: null, verify: null,
           status: "Closed",
         },
@@ -130,7 +131,7 @@ const LF = {
           name: "Anker Wireless Earbuds", brand: "Anker", model: "Soundcore",
           category: "Electronics", colour: "White",
           desc: "Charging case found near the court entrance.",
-          chars: null, photo: null, date: d(4).date, time: "19:30",
+          chars: null, photo: "images/lost-found/anker-wireless-earbuds.jpg", date: d(4).date, time: "19:30",
           location: "Sports Centre", collection: "Sports Centre reception",
           verify: "Small blue dot of paint on the bottom of the case",
           status: "Claim Pending",
@@ -163,11 +164,6 @@ const LF = {
             { from: "aisyah", text: "Sure, I'll drop it off after my 2pm class.", at: new Date(Date.now() - 86400e3 + 3600e3).toISOString() },
           ],
         },
-      ],
-      notifications: [
-        { id: "n1", text: "🤖 AI found a potential match for your “Casio Scientific Calculator” (94% similarity).", date: new Date(Date.now() - 3600e3).toISOString(), read: false, goto: "matches" },
-        { id: "n2", text: "📝 Lim Wei Jian submitted a claim for your found “Black Umbrella”.", date: new Date(Date.now() - 7200e3).toISOString(), read: false, goto: "claims" },
-        { id: "n3", text: "✅ Handover completed — the Wireless Earbuds were successfully returned. Thank you for helping!", date: new Date(Date.now() - 86400e3).toISOString(), read: true, goto: "claims" },
       ],
       suspicious: [],
     };
@@ -204,37 +200,37 @@ const LF = {
     const reasons = [];
     let score = 0;
 
-    if (lost.category === found.category) { score += 25; reasons.push(`Both items belong to ${lost.category}.`); }
+    if (lost.category === found.category) { score += 25; reasons.push(t("lf_why_cat").replace("{cat}", lost.category)); }
 
     if (lost.colour && found.colour &&
         lost.colour.toLowerCase() === found.colour.toLowerCase()) {
-      score += 20; reasons.push(`Similar colour (${lost.colour}).`);
+      score += 20; reasons.push(t("lf_why_colour").replace("{colour}", lost.colour));
     } else if (lost.colour && found.colour &&
                found.colour.toLowerCase().includes(lost.colour.toLowerCase().split(" ")[0])) {
-      score += 10; reasons.push(`Partially similar colour (${lost.colour} / ${found.colour}).`);
+      score += 10; reasons.push(t("lf_why_colour_partial").replace("{a}", lost.colour).replace("{b}", found.colour));
     }
 
     if (lost.brand && found.brand &&
         lost.brand.toLowerCase() === found.brand.toLowerCase()) {
-      score += 20; reasons.push(`Similar brand (${lost.brand}).`);
+      score += 20; reasons.push(t("lf_why_brand").replace("{brand}", lost.brand));
     }
 
     if (lost.model && found.model &&
         lost.model.toLowerCase() === found.model.toLowerCase()) {
-      score += 15; reasons.push(`Matching model description (${lost.model}).`);
+      score += 15; reasons.push(t("lf_why_model").replace("{model}", lost.model));
     } else if (lost.name.toLowerCase() === found.name.toLowerCase()) {
-      score += 12; reasons.push("Very similar item names.");
+      score += 12; reasons.push(t("lf_why_name"));
     }
 
     if (lost.location === found.location) {
-      score += 12; reasons.push(`Found within the same campus location (${lost.location}).`);
+      score += 12; reasons.push(t("lf_why_location").replace("{loc}", lost.location));
     }
 
     const days = Math.abs((Date.parse(lost.date) - Date.parse(found.date)) / 86400e3);
     if (days <= 3) {
-      score += 8; reasons.push(`Reported within a similar time period (${Math.max(days, 0).toFixed(days < 1 ? 0 : 1)} day(s) apart).`);
+      score += 8; reasons.push(t("lf_why_time_close").replace("{n}", Math.max(days, 0).toFixed(days < 1 ? 0 : 1)));
     } else if (days <= 7) {
-      score += 4; reasons.push(`Reported about a week apart (${Math.round(days)} days).`);
+      score += 4; reasons.push(t("lf_why_time_week").replace("{n}", Math.round(days)));
     }
 
     return { score: Math.min(100, score), reasons };
@@ -268,7 +264,7 @@ const LF = {
       "Claim Pending": "claim-pending", "Verified": "verified",
       "Ready for Collection": "ready-for-collection", "Returned": "returned", "Closed": "closed",
     }[status] || "closed";
-    return `<span class="lf-badge lf-badge--${cls}">${status}</span>`;
+    return `<span class="lf-badge lf-badge--${cls}">${this.statusLabel(status)}</span>`;
   },
 
   // Status progression used in the item details modal.
@@ -276,7 +272,7 @@ const LF = {
 
   photoHtml(item, cls) {
     if (item.photo) return `<img class="${cls}" src="${item.photo}" alt="${this.escape(item.name)}">`;
-    return `<div class="${cls} lf-itemcard__photo--${item.kind}" role="img" aria-label="No photo available">${this.ICONS[item.category] || "📦"}</div>`;
+    return `<div class="${cls} lf-itemcard__photo--${item.kind}" role="img" aria-label="" + t("lf_no_photo") + ">${this.ICONS[item.category] || "📦"}</div>`;
   },
 
   escape(s) {
@@ -290,7 +286,6 @@ const LF = {
   init() {
     this.data = this.load();
     this.buildNav();
-    this.buildNotif();
     this.populateSelects();
     this.bindGlobal();
     this.bindLostForm();
@@ -300,17 +295,36 @@ const LF = {
     // deep link: lost-found.html#matches
     const hash = (location.hash || "").replace("#", "");
     this.showView(this.TABS.some((t) => t.id === hash) ? hash : "overview");
+
+    // rebuild the nav when the user switches language (main.js dispatches this).
+    // buildNav() re-applies the is-active class for this.view, and renderAll()
+    // re-renders the current view so dynamic strings switch language too —
+    // we stay on the same tab and keep filter state (inputs are untouched).
+    document.addEventListener("lang:changed", () => {
+      this.buildNav();
+      if (this.view) {
+        document.querySelectorAll("#lf-nav [data-view]").forEach((b) =>
+          b.classList.toggle("is-active", b.dataset.view === this.view));
+        document.querySelectorAll(".lf-view").forEach((v) =>
+          v.classList.toggle("is-active", v.id === "lf-view-" + this.view));
+      }
+      if (typeof this.renderAll === "function") this.renderAll();
+    });
   },
 
   buildNav() {
     const host = document.getElementById("lf-nav");
-    host.innerHTML = this.TABS.map((t) =>
-      `<button type="button" role="tab" class="lf-modnav__link" data-view="${t.id}">${t.label}` +
-      `${t.id === "matches" ? '<span class="lf-navbadge" id="lf-nav-badge" hidden>0</span>' : ""}</button>`
+    const tr = (k) => (typeof t === "function" ? t(k) : this.TABS.find((x) => x.i18n === k)?.label || k);
+    host.innerHTML = this.TABS.map((t2) =>
+      `<button type="button" role="tab" class="lf-modnav__link" data-view="${t2.id}"` +
+      `${this.view === t2.id ? " is-active" : ""}>${tr(t2.i18n)}` +
+      `${t2.id === "matches" ? '<span class="lf-navbadge" id="lf-nav-badge" hidden>0</span>' : ""}</button>`
     ).join("");
     host.querySelectorAll("[data-view]").forEach((btn) => {
       btn.addEventListener("click", () => this.showView(btn.dataset.view));
     });
+    // keep the AI Matches badge (if any) in sync after a rebuild
+    if (this.data && typeof this.updateNavBadge === "function") this.updateNavBadge();
   },
 
   showView(name) {
@@ -324,77 +338,72 @@ const LF = {
     window.scrollTo({ top: 0 });
   },
 
-  buildNotif() {
-    const host = document.getElementById("lf-notif");
-    host.innerHTML = `
-      <button type="button" class="lf-notif__btn" id="lf-notif-btn" aria-label="Notifications">
-        🔔<span class="lf-notif__count" id="lf-notif-count" hidden>0</span>
-      </button>
-      <div class="lf-notif__panel" id="lf-notif-panel" hidden>
-        <div class="lf-notif__head">
-          <strong>Notifications</strong>
-          <button type="button" class="lf-notif__clear" id="lf-notif-clear">Mark all read</button>
-        </div>
-        <div id="lf-notif-list"></div>
-        <p class="lf-notif__foot">Demonstration notifications stored in your browser.</p>
-      </div>`;
-    document.getElementById("lf-notif-btn").addEventListener("click", () => {
-      const panel = document.getElementById("lf-notif-panel");
-      panel.hidden = !panel.hidden;
-      if (!panel.hidden) this.renderNotifs();
-    });
-    document.getElementById("lf-notif-clear").addEventListener("click", () => {
-      this.data.notifications.forEach((n) => (n.read = true));
-      this.save(this.data);
-      this.renderNotifs();
-    });
-    host.addEventListener("click", (e) => {
-      const item = e.target.closest("[data-notif-goto]");
-      if (item) this.showView(item.dataset.notifGoto);
-    });
+  /* ---------- Notifications (application-wide system) ----------
+   * LF events are appended to ProfileStore's shared notification store
+   * ("sape_punya_notifications"), so they appear in the site header bell and
+   * on profile.html#notifications — the same place as every other module.
+   * The unread badge in the header updates via the "profile:changed" event
+   * that ProfileStore.saveNotifications() dispatches. Entries store plain
+   * text (LF events are page-specific, unlike the seeded structured ones). */
+  lfAccountId() {
+    // profile.js declares Account as a top-level const — it is a global
+    // binding but not a window property, so test with typeof.
+    const me = typeof Account !== "undefined" ? Account.current() : null;
+    return me ? me.email : "guest";
   },
 
-  renderNotifs() {
-    const list = document.getElementById("lf-notif-list");
-    const notifs = this.data.notifications;
-    const unread = notifs.filter((n) => !n.read).length;
-    const count = document.getElementById("lf-notif-count");
-    count.hidden = unread === 0;
-    count.textContent = unread;
+  lfNotifications() {
+    if (typeof ProfileStore === "undefined") return [];
+    const email = this.lfAccountId();
+    if (!email || email === "guest") return [];
+    return ProfileStore.notifications(email);
+  },
+
+  updateNavBadge() {
     const badge = document.getElementById("lf-nav-badge");
-    if (badge) {
-      const matches = this.computeMatches(this.data).length;
-      badge.hidden = matches === 0;
-      badge.textContent = matches;
-    }
-    list.innerHTML = notifs.map((n) => `
-      <div class="lf-notif-item ${n.read ? "" : "is-unread"}" data-notif-goto="${n.goto || "overview"}" role="button" tabindex="0">
-        <span class="lf-notif-item__dot"></span>
-        <div>
-          <p class="lf-notif-item__text">${this.escape(n.text)}</p>
-          <p class="lf-notif-item__date">${new Date(n.date).toLocaleString()}</p>
-        </div>
-      </div>`).join("") || `<p class="lf-notif-empty">No notifications yet.</p>`;
-    list.querySelectorAll("[data-notif-goto]").forEach((el) => {
-      el.addEventListener("click", () => {
-        const n = notifs.find((x) => x.goto === el.dataset.notifGoto);
-        if (n) n.read = true;
-        this.save(this.data);
-        document.getElementById("lf-notif-panel").hidden = true;
-        this.showView(el.dataset.notifGoto);
-      });
-    });
+    if (!badge) return;
+    const matches = this.computeMatches(this.data).length;
+    badge.hidden = matches === 0;
+    badge.textContent = matches;
   },
 
-  notify(text, goto) {
-    this.data.notifications.unshift({ id: this.uid("n"), text, date: new Date().toISOString(), read: false, goto });
-    this.save(this.data);
-    this.renderNotifs();
+  notify(text, view) {
+    if (typeof ProfileStore === "undefined") return;
+    const email = this.lfAccountId();
+    if (email === "guest") return; // shared store is per-account; nothing to append when signed out
+    const list = ProfileStore.notifications(email);
+    list.unshift({
+      id: this.uid("n"),
+      type: "lostfound",
+      text,
+      date: new Date().toISOString(),
+      read: false,
+      link: "lost-found.html" + (view ? "#" + view : ""),
+    });
+    ProfileStore.saveNotifications(email, list);
+  },
+
+  // Language-neutral value -> translated display label (data stays English).
+  catLabel(c) { return t("lf_cat_" + c.replace(/[^a-z]+/gi, "_").toLowerCase().replace(/_+$/, "")) || c; },
+  locLabel(l) { return t("lf_loc_" + l.replace(/[^a-z]+/gi, "_").toLowerCase().replace(/_+$/, "")) || l; },
+  statusLabel(st) {
+    const map = { "Lost": "lf_k_lost", "Found": "lf_k_found", "Potential Match": "lf_st_potential",
+      "Claim Pending": "lf_st_claim", "Verified": "lf_st_verified", "Ready for Collection": "lf_st_ready",
+      "Returned": "lf_stat_returned", "Closed": "lf_st_closed" };
+    const key = map[st];
+    const label = key ? t(key) : st;
+    return label === key ? st : label;
+  },
+  acceptedLabel(st) {
+    const map = { "Pending": "lf_ac_pending", "Accepted": "lf_ac_accepted", "Rejected": "lf_ac_rejected" };
+    const key = map[st];
+    const label = key ? t(key) : st;
+    return label === key ? st : label;
   },
 
   populateSelects() {
-    const catHtml = this.CATEGORIES.map((c) => `<option value="${c}">${c}</option>`).join("");
-    const locHtml = this.LOCATIONS.map((l) => `<option value="${l}">${l}</option>`).join("");
+    const catHtml = this.CATEGORIES.map((c) => `<option value="${c}">${this.catLabel(c)}</option>`).join("");
+    const locHtml = this.LOCATIONS.map((l) => `<option value="${l}">${this.locLabel(l)}</option>`).join("");
     document.getElementById("lf-lost-category").insertAdjacentHTML("beforeend", catHtml);
     document.getElementById("lf-found-category").insertAdjacentHTML("beforeend", catHtml);
     document.getElementById("lf-lost-location").insertAdjacentHTML("beforeend", locHtml);
@@ -402,7 +411,7 @@ const LF = {
     document.getElementById("lf-filter-category").insertAdjacentHTML("beforeend", catHtml);
     document.getElementById("lf-filter-location").insertAdjacentHTML("beforeend", locHtml);
     document.getElementById("lf-filter-status").insertAdjacentHTML("beforeend",
-      this.STATUSES.map((s) => `<option value="${s}">${s}</option>`).join(""));
+      this.STATUSES.map((s) => `<option value="${s}">${this.statusLabel(s)}</option>`).join(""));
   },
 
   /* ---------- Global bindings ---------- */
@@ -421,6 +430,23 @@ const LF = {
         document.querySelectorAll("#lf-view-browse [data-kind]").forEach((x) => x.classList.toggle("is-active", x === b));
         this.renderBrowse();
       }));
+
+    // Collapsible filter panel: toggle + live "Filters (n)" count
+    const filterToggle = document.getElementById("lf-filter-toggle");
+    const filterPanel = document.getElementById("lf-filter-panel");
+    if (filterToggle && filterPanel) {
+      filterToggle.addEventListener("click", () => {
+        filterPanel.hidden = !filterPanel.hidden;
+        filterToggle.setAttribute("aria-expanded", String(!filterPanel.hidden));
+      });
+    }
+    // "Clear all" resets every filter (search, chips, dropdowns, date); the
+    // sort select is an ordering, not a filter, and is left untouched.
+    const filterClear = document.getElementById("lf-filter-clear");
+    if (filterClear) filterClear.addEventListener("click", () => this.clearAllFilters());
+    const emptyClear = document.getElementById("lf-empty-clear");
+    if (emptyClear) emptyClear.addEventListener("click", () => this.clearAllFilters());
+    this.syncClearAll();
 
     // Modal close
     document.getElementById("lf-modal").addEventListener("click", (e) => {
@@ -479,12 +505,12 @@ const LF = {
       e.preventDefault();
       const err = document.getElementById("lf-lost-err");
       const required = [
-        ["lf-lost-name", "Item name"],
-        ["lf-lost-category", "Category"],
-        ["lf-lost-colour", "Colour"],
-        ["lf-lost-date", "Lost date"],
-        ["lf-lost-time", "Lost time"],
-        ["lf-lost-location", "Last known location"],
+        ["lf-lost-name", t("lf_f_name")],
+        ["lf-lost-category", t("lf_f_category")],
+        ["lf-lost-colour", t("lf_f_colour")],
+        ["lf-lost-date", t("lf_f_lost_date")],
+        ["lf-lost-time", t("lf_f_lost_time")],
+        ["lf-lost-location", t("lf_f_lost_loc")],
       ];
       const missing = [];
       let firstInvalid = null;
@@ -496,7 +522,7 @@ const LF = {
       });
       err.hidden = missing.length === 0;
       if (missing.length) {
-        err.textContent = "Please fill in the required fields: " + missing.join(", ") + ".";
+        err.textContent = t("lf_required_err").replace("{fields}", missing.join(", "));
         firstInvalid.focus();
         return;
       }
@@ -529,10 +555,10 @@ const LF = {
       this.save(this.data);
 
       this.resetLostForm(false);
-      showToast(`✅ Lost report submitted for “${item.name}”.`);
-      this.notify(`🔎 Your lost report “${item.name}” was submitted.`, "my-reports");
+      showToast(t("lf_toast_lost_submitted").replace("{name}", item.name));
+      this.notify(t("lf_notify_lost").replace("{name}", item.name), "my-reports");
       if (best) {
-        this.notify(`🤖 AI found a possible match for your “${item.name}” (${best.score}% similarity). Open AI Matches to review it.`, "matches");
+        this.notify(t("lf_notify_match_lost").replace("{name}", item.name).replace("{score}", best.score), "matches");
       }
 
       // Smart Borrowing recommendation (Module 1 → Module 2 bridge, demo)
@@ -545,8 +571,10 @@ const LF = {
     this.lostUpload.clear();
     document.getElementById("lf-lost-err").hidden = true;
     document.querySelectorAll("#lf-form-lost .lf-field").forEach((f) => f.classList.remove("is-invalid"));
+    const more = document.getElementById("lf-lost-more");
+    if (more) more.open = false;
     document.getElementById("lf-borrow-reco").hidden = true;
-    if (showToastMsg) showToast("Lost report form cleared.");
+    if (showToastMsg) showToast(t("lf_toast_lost_cleared"));
   },
 
   /* ---------- Found report form ---------- */
@@ -559,13 +587,13 @@ const LF = {
       e.preventDefault();
       const err = document.getElementById("lf-found-err");
       const required = [
-        ["lf-found-name", "Item name"],
-        ["lf-found-category", "Category"],
-        ["lf-found-date", "Found date"],
-        ["lf-found-time", "Found time"],
-        ["lf-found-location", "Found location"],
-        ["lf-found-collection", "Collection location"],
-        ["lf-found-verify", "Hidden ownership verification details"],
+        ["lf-found-name", t("lf_f_name")],
+        ["lf-found-category", t("lf_f_category")],
+        ["lf-found-date", t("lf_f_found_date")],
+        ["lf-found-time", t("lf_f_found_time")],
+        ["lf-found-location", t("lf_f_found_loc")],
+        ["lf-found-collection", t("lf_f_collection")],
+        ["lf-found-verify", t("lf_legend_verify")],
       ];
       const missing = [];
       let firstInvalid = null;
@@ -577,7 +605,7 @@ const LF = {
       });
       err.hidden = missing.length === 0;
       if (missing.length) {
-        err.textContent = "Please fill in the required fields: " + missing.join(", ") + ".";
+        err.textContent = t("lf_required_err").replace("{fields}", missing.join(", "));
         firstInvalid.focus();
         return;
       }
@@ -608,10 +636,10 @@ const LF = {
       this.save(this.data);
 
       this.resetFoundForm(false);
-      showToast(`✅ Found report submitted for “${item.name}”.`);
-      this.notify(`📦 Your found report “${item.name}” was submitted.`, "my-reports");
+      showToast(t("lf_toast_found_submitted").replace("{name}", item.name));
+      this.notify(t("lf_notify_found").replace("{name}", item.name), "my-reports");
       if (best) {
-        this.notify(`🤖 AI matched your found “${item.name}” with a lost report (${best.score}% similarity). Open AI Matches to review it.`, "matches");
+        this.notify(t("lf_notify_match_found").replace("{name}", item.name).replace("{score}", best.score), "matches");
       }
       this.renderAll();
     });
@@ -622,7 +650,9 @@ const LF = {
     this.foundUpload.clear();
     document.getElementById("lf-found-err").hidden = true;
     document.querySelectorAll("#lf-form-found .lf-field").forEach((f) => f.classList.remove("is-invalid"));
-    if (showToastMsg) showToast("Found report form cleared.");
+    const more = document.getElementById("lf-found-more");
+    if (more) more.open = false;
+    if (showToastMsg) showToast(t("lf_toast_found_cleared"));
   },
 
   /* ---------- AI Auto-Fill from photo (DEMO) ----------
@@ -651,7 +681,7 @@ const LF = {
   autoFillFromPhoto(prefix, fileName) {
     const hint = this.AUTO_FILL_HINTS.find((h) => h.re.test(fileName || ""));
     if (!hint) {
-      showToast("📷 Photo added. AI auto-fill found no recognisable item in this demo — please fill the details manually.");
+      showToast(t("lf_autofill_none"));
       return;
     }
     const setIfEmpty = (id, value) => {
@@ -667,7 +697,15 @@ const LF = {
     setIfEmpty("category", hint.category);
     setIfEmpty("colour", hint.colour);
     setIfEmpty("brand", hint.brand);
-    showToast(`📷 Photo added — AI (demo) pre-filled category${hint.colour ? ", colour" : ""}${hint.brand ? ", likely brand" : ""}. Please check and adjust.`);
+    // Brand lives inside the "Add more details (optional)" collapse — open it
+    // when the demo AI filled anything there so the user can see the change.
+    const more = document.getElementById(`lf-${prefix}-more`);
+    if (more) {
+      const hasHiddenValue = ["brand", "model", "desc", "chars"]
+        .some((f) => { const el = document.getElementById(`lf-${prefix}-${f}`); return el && el.value.trim(); });
+      if (hasHiddenValue) more.open = true;
+    }
+    showToast(t("lf_autofill_done").replace("{colour}", hint.colour ? t("lf_autofill_colour") : "").replace("{brand}", hint.brand ? t("lf_autofill_brand") : ""));
   },
 
   /* ---------- Smart Borrowing recommendation (demo bridge) ---------- */
@@ -685,18 +723,18 @@ const LF = {
     };
     const keyword = keywordMap[lostItem.category] || "calculator";
     const reco = {
-      "calculator": { icon: "🧮", name: "Casio FX-991EX Scientific Calculator", meta: "Electronics · Available now · Residential College A" },
-      "umbrella": { icon: "☂️", name: "Compact Umbrella", meta: "Personal Belongings · Available now · Student Centre" },
+      "calculator": { icon: "🧮", name: t("lf_reco_calc"), meta: t("lf_reco_calc_meta") },
+      "umbrella": { icon: "☂️", name: t("lf_reco_umbrella"), meta: t("lf_reco_umbrella_meta") },
     }[keyword];
 
     host.innerHTML = `
       <div class="lf-borrowreco">
         <div class="lf-borrowreco__img">${reco.icon}</div>
         <div class="lf-borrowreco__body">
-          <h3>Your “${this.escape(lostItem.name)}” has not been recovered yet. Need one urgently?</h3>
-          <p>Check available replacements from nearby students on Smart Borrowing (demonstration recommendation).</p>
-          <p><strong>Recommended:</strong> ${reco.name} — ${reco.meta}</p>
-          <button type="button" class="btn-primary" id="lf-goto-borrow">View in Smart Borrowing</button>
+          <h3>${t("lf_reco_title").replace("{name}", this.escape(lostItem.name))}</h3>
+          <p>${t("lf_reco_desc")}</p>
+          <p><strong>${t("lf_reco_rec")}</strong> ${reco.name} — ${reco.meta}</p>
+          <button type="button" class="btn-primary" id="lf-goto-borrow">${t("lf_reco_btn")}</button>
         </div>
       </div>`;
     host.hidden = false;
@@ -708,6 +746,44 @@ const LF = {
   },
 
   /* ---------- Browse ---------- */
+
+  // "Filters (N)" counts only the four panel filters.
+  updateFilterCount() {
+    const btn = document.getElementById("lf-filter-toggle");
+    if (!btn) return;
+    const active = ["lf-filter-category", "lf-filter-location", "lf-filter-date", "lf-filter-status"]
+      .filter((id) => document.getElementById(id).value).length;
+    btn.textContent = active > 0 ? t("lf_filter_n").replace("{n}", active) : t("lf_filters");
+  },
+
+  // "Clear all" is visible only while at least one filter differs from its
+  // default (search text, active chip, or any panel control).
+  syncClearAll() {
+    const btn = document.getElementById("lf-filter-clear");
+    if (!btn) return;
+    const search = document.getElementById("lf-search");
+    const chipActive = !!document.querySelector("#lf-view-browse [data-kind]:not([data-kind='all']).is-active");
+    const panelActive = ["lf-filter-category", "lf-filter-location", "lf-filter-date", "lf-filter-status"]
+      .some((id) => document.getElementById(id).value);
+    btn.hidden = !((search && search.value) || chipActive || panelActive);
+  },
+
+  // Reset every filter to its default, then re-render like a normal change.
+  // The sort select is an ordering, not a filter, and is not reset. The filter
+  // panel keeps its current open/closed state.
+  clearAllFilters() {
+    const search = document.getElementById("lf-search");
+    if (search) search.value = "";
+    this.browseKind = "all";
+    document.querySelectorAll("#lf-view-browse [data-kind]").forEach((x) =>
+      x.classList.toggle("is-active", x.dataset.kind === "all"));
+    ["lf-filter-category", "lf-filter-location", "lf-filter-date", "lf-filter-status"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.value = "";
+    });
+    this.renderBrowse();
+    if (search) search.focus();
+  },
 
   renderBrowse() {
     const q = document.getElementById("lf-search").value.trim().toLowerCase();
@@ -737,35 +813,82 @@ const LF = {
     else items.sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time)); // newest first
 
     document.getElementById("lf-browse-empty").hidden = items.length > 0;
+    this.updateFilterCount();
+    this.syncClearAll();
     document.getElementById("lf-browse-list").innerHTML = items.map((i) => this.itemCard(i, matchScores[i.id])).join("");
     this.bindItemCardActions("lf-browse-list");
   },
 
   itemCard(item, matchScore) {
     const mine = item.ownerId === "me";
-    return `
-      <article class="lf-itemcard">
-        ${this.photoHtml(item, "lf-itemcard__photo")}
+    const flipFront = `
+      <div class="lf-flip__face lf-flip__front">
+        <div class="lf-flip__photo-wrap">${this.photoHtml(item, "lf-itemcard__photo")}</div>
         <div class="lf-itemcard__body">
-          <div class="lf-itemcard__top">
-            <h3 class="lf-itemcard__name" title="${this.escape(item.name)}">${this.escape(item.name)}</h3>
-            ${this.statusBadge(item.status)}
-          </div>
-          <p class="lf-itemcard__meta">${item.kind === "lost" ? "❌ Lost" : "✅ Found"} · ${this.escape(item.category)} · ${this.escape(item.colour || "—")}</p>
-          <p class="lf-itemcard__meta">${item.brand ? "Brand: " + this.escape(item.brand) + " · " : ""}📍 ${this.escape(item.location)}</p>
-          <p class="lf-itemcard__meta">🗓 ${this.fmtWhen(item)} · by ${this.escape(this.userName(item.ownerId))}</p>
-          ${matchScore ? `<p class="lf-itemcard__meta"><strong style="color:var(--lf-purple)">🤖 AI similarity: ${matchScore}%</strong></p>` : ""}
+          ${this.statusBadge(item.status)}
+          <h3 class="lf-itemcard__name">${this.escape(item.name)}</h3>
+          <p class="lf-itemcard__meta">${this.escape(item.category)} · ${this.escape(item.location)}</p>
+          <p class="lf-itemcard__meta">${this.fmtWhen(item)}</p>
+          ${matchScore >= 85 ? `<span class="lf-badge lf-badge--potential-match">🤖 ${t("lf_match_pct").replace("{n}", matchScore)}</span>` : ""}
+          <span class="lf-flip__hint">${t("lf_flip_hint")} ⟳</span>
+        </div>
+      </div>`;
+    const detailRow = (label, value) =>
+      (value === null || value === undefined || String(value).trim() === "") ? "" :
+      `<div class="lf-flip__row"><dt>${label}</dt><dd>${this.escape(value)}</dd></div>`;
+    const flipBack = `
+      <div class="lf-flip__face lf-flip__back">
+        <div class="lf-itemcard__top">
+          <h3 class="lf-itemcard__name" title="${this.escape(item.name)}">${this.escape(item.name)}</h3>
+          ${this.statusBadge(item.status)}
+        </div>
+        <p class="lf-flip__sub">${item.kind === "lost" ? t("lf_k_lost") : t("lf_k_found")} · ${this.catLabel(item.category)} · ${this.escape(item.colour || "")}</p>
+        ${item.desc ? `<p class="lf-flip__desc">${this.escape(item.desc)}</p>` : ""}
+        <div class="lf-flip__divider"></div>
+        <dl class="lf-flip__details">
+          ${detailRow(t("lf_dt_brand"), item.brand)}
+          ${detailRow(t("lf_dt_model"), item.model)}
+          ${detailRow(t("lf_dt_location"), this.locLabel(item.location))}
+          ${detailRow(t("lf_dt_date"), this.fmtWhen(item))}
+          ${item.kind === "found" ? detailRow(t("lf_dt_collect"), item.collection) : ""}
+          ${detailRow(t("lf_dt_features"), item.chars)}
+          ${detailRow(t("lf_dt_reported_by"), this.userName(item.ownerId) + (mine ? " (" + t("lf_you") + ")" : ""))}
+        </dl>
+        <div class="lf-flip__footer">
+          ${mine ? `
           <div class="lf-itemcard__actions">
-            <button type="button" class="btn-secondary btn-small" data-detail="${item.id}">View Details</button>
-            ${mine ? `<button type="button" class="lf-btn-ghost lf-btn-ghost--small btn-small" data-edit="${item.id}">Edit</button>
-                      <button type="button" class="lf-btn-danger lf-btn-danger--small" data-delete="${item.id}">Delete</button>` : ""}
-          </div>
+            <button type="button" class="btn-secondary btn-small" data-edit="${item.id}">${t("lf_edit")}</button>
+            <button type="button" class="btn-danger btn-small" data-delete="${item.id}">${t("lf_delete")}</button>
+          </div>` : ""}
+          <span class="lf-flip__hint">${t("lf_flip_back")} ⟳</span>
+        </div>
+      </div>`;
+    return `
+      <article class="lf-itemcard lf-flip" tabindex="0" aria-label="${this.escape(item.name)} - click to flip for details">
+        <div class="lf-flip__inner">
+          ${flipFront}
+          ${flipBack}
         </div>
       </article>`;
   },
 
   bindItemCardActions(containerId) {
     const host = document.getElementById(containerId);
+    // Flip cards: click / Enter / Space toggles the back face, but clicks on
+    // the action buttons must not trigger the flip.
+    host.querySelectorAll(".lf-flip").forEach((card) => {
+      const flip = () => card.classList.toggle("is-flipped");
+      card.addEventListener("click", (e) => {
+        if (e.target.closest("button, a")) return;
+        flip();
+      });
+      card.addEventListener("keydown", (e) => {
+        if ((e.key === "Enter" || e.key === " ") && e.target === card) {
+          e.preventDefault();
+          flip();
+        }
+      });
+    });
     host.querySelectorAll("[data-detail]").forEach((b) =>
       b.addEventListener("click", () => this.openDetail(b.dataset.detail)));
     host.querySelectorAll("[data-edit]").forEach((b) =>
@@ -781,68 +904,93 @@ const LF = {
     if (!item) return;
 
     const flowIdx = this.STATUS_FLOW.indexOf(item.status);
-    const flowHtml = this.STATUS_FLOW.map((s, idx) => {
-      const reached = item.status === "Lost" && item.kind === "lost" && s === "Lost";
-      const done = idx <= flowIdx || (reached);
-      const colour = done ? "color:var(--brand-deep);font-weight:700" : "color:var(--ink-soft);opacity:.65";
-      return `<span style="${colour}">${idx < flowIdx && !reached ? "✓ " : ""}${s}</span>`;
-    }).join('<span style="color:var(--ink-soft)"> → </span>');
+    // Segmented progress bar: one 6px segment per STATUS_FLOW step, filled up
+    // to and including the current step.
+    const stepReached = (idx) => idx <= flowIdx ||
+      (item.status === "Lost" && item.kind === "lost" && this.STATUS_FLOW[idx] === "Lost");
+    const segHtml = this.STATUS_FLOW.map((s, idx) =>
+      `<span class="lf-flowseg${stepReached(idx) ? " lf-flowseg--done" : ""}"></span>`).join("");
+    const flowLine = `<span class="lf-flowline"><strong>${this.statusLabel(item.status)}</strong> · ${t("lf_step_of").replace("{n}", flowIdx + 1).replace("{total}", this.STATUS_FLOW.length)}</span>`;
 
     const isFound = item.kind === "found";
     const mine = item.ownerId === "me";
     const canClaim = isFound && !mine && !["Returned", "Closed"].includes(item.status);
     const claims = this.data.claims.filter((c) => c.itemId === item.id);
 
+    // Label/value pair, skipped entirely when the value is empty (no "—").
+    const pair = (label, value, full) => {
+      if (value === null || value === undefined || String(value).trim() === "") return "";
+      return `<div class="lf-dpair${full ? " lf-dpair--full" : ""}"><dt>${label}</dt><dd>${this.escape(value)}</dd></div>`;
+    };
+
     this.openModal(`
-      <h3>${isFound ? "✅ Found" : "❌ Lost"}: ${this.escape(item.name)} ${this.statusBadge(item.status)}</h3>
-      ${item.photo ? `<img class="lf-modal__img" src="${item.photo}" alt="Item photo">` : ""}
+      <div class="lf-modal__head">
+        <div class="lf-modal__headtext">
+          <p class="lf-modal__eyebrow lf-modal__eyebrow--${isFound ? "found" : "lost"}">${isFound ? t("lf_eyebrow_found") : t("lf_eyebrow_lost")}</p>
+          <div class="lf-itemcard__top">
+            <h3>${this.escape(item.name)}</h3>
+            ${this.statusBadge(item.status)}
+          </div>
+        </div>
+        <button type="button" class="lf-modal__close" data-lf-close aria-label="${t("lf_close")}">×</button>
+      </div>
+      ${item.photo ? `<img class="lf-modal__img" src="${item.photo}" alt="${t("lf_dt_photo_alt")}">` : ""}
       <dl class="lf-detailgrid">
-        <div><dt>Category</dt><dd>${this.escape(item.category)}</dd></div>
-        <div><dt>Colour</dt><dd>${this.escape(item.colour || "—")}</dd></div>
-        <div><dt>Brand</dt><dd>${this.escape(item.brand || "—")}</dd></div>
-        <div><dt>Model</dt><dd>${this.escape(item.model || "—")}</dd></div>
-        <div><dt>${isFound ? "Found" : "Lost"} date &amp; time</dt><dd>${this.fmtWhen(item)}</dd></div>
-        <div><dt>${isFound ? "Found" : "Last known"} location</dt><dd>${this.escape(item.location)}</dd></div>
-        ${isFound ? `<div><dt>Collection location</dt><dd>${this.escape(item.collection)}</dd></div>` : ""}
-        <div class="lf-detailgrid__full"><dt>Reported by</dt><dd>${this.escape(this.userName(item.ownerId))}${mine ? " (you)" : ""}</dd></div>
-        ${item.desc ? `<div class="lf-detailgrid__full"><dt>Description</dt><dd>${this.escape(item.desc)}</dd></div>` : ""}
-        ${item.chars ? `<div class="lf-detailgrid__full"><dt>Identifying characteristics</dt><dd>${this.escape(item.chars)}</dd></div>` : ""}
+        ${pair(t("lf_dt_cat"), this.catLabel(item.category))}
+        ${pair(t("lf_dt_colour"), item.colour)}
+        ${pair(t("lf_dt_brand"), item.brand)}
+        ${pair(t("lf_dt_model"), item.model)}
       </dl>
-      <div class="lf-verifybox" style="background:var(--brand-soft);border-color:var(--line)">
-        <strong>Status progression</strong>
-        <p style="margin:0;font-size:.82rem">${flowHtml}</p>
+      <dl class="lf-detailgrid">
+        ${pair(isFound ? t("lf_dt_found_when") : t("lf_dt_lost_when"), this.fmtWhen(item))}
+        ${pair(isFound ? t("lf_dt_found_loc") : t("lf_dt_lost_loc"), this.locLabel(item.location))}
+        ${isFound ? pair(t("lf_dt_collect_loc"), item.collection, true) : ""}
+      </dl>
+      <dl class="lf-detailgrid">
+        ${pair(t("lf_dt_desc"), item.desc, true)}
+        ${pair(t("lf_dt_ident"), item.chars, true)}
+      </dl>
+      <p class="lf-modal__reporter">${t("lf_reporter_line").replace("{who}", this.escape(this.userName(item.ownerId))).replace("{you}", mine ? " (" + t("lf_you") + ")" : "")}</p>
+      <div class="lf-flow">
+        <div class="lf-flowbar">${segHtml}</div>
+        ${flowLine}
       </div>
       ${canClaim ? `
         <div class="lf-verifybox">
-          <strong>Think this is yours?</strong>
-          Submit a claim. You'll be asked to describe hidden ownership details from memory —
-          these are never shown before you submit.
-          <button type="button" class="btn-primary" style="margin-top:10px" data-claim="${item.id}">Submit Claim</button>
+          <strong>${t("lf_think_yours")}</strong>
+          <p>${t("lf_think_yours_desc")}</p>
+          <button type="button" class="btn-primary btn-small" data-claim="${item.id}">${t("lf_submit_claim")}</button>
         </div>` : ""}
       ${mine && claims.length ? `
         <div class="lf-claimreview">
-          <h5>Incoming claims (${claims.length}) — finder view</h5>
+          <h5>${t("lf_claims_on").replace("{n}", claims.length)}</h5>
           ${mine && item.verify ? `
-            <div class="lf-verifybox" style="margin-bottom:10px">
-              <strong>🔒 Hidden Detail Verification</strong>
-              <p style="margin:0;font-size:.82rem">Compare the claimant's answers against the hidden details you recorded:
-                “${this.escape(item.verify)}” (only you can see this).</p>
+            <div class="lf-verifybox">
+              <strong>🔒 ${t("lf_verify_box")}</strong>
+              <p>${t("lf_verify_box_desc")}
+                “${this.escape(item.verify)}”${t("lf_verify_onlyyou")}</p>
             </div>` : ""}
           ${claims.map((c) => `
-            <p><strong>${this.escape(this.userName(c.claimantId))}</strong> · ${this.statusBadge(c.status)}</p>
-            <p>Marking described: “${this.escape(c.marking)}”</p>
-            <p>Condition: “${this.escape(c.condition)}”</p>
-            <p>Extra evidence: “${this.escape(c.extra || "—")}”</p>
-            ${c.status === "Pending" ? `
-              <div class="lf-claimreview__actions">
-                <button type="button" class="btn-primary btn-small" data-accept-claim="${c.id}">Accept</button>
-                <button type="button" class="lf-btn-danger lf-btn-danger--small" data-reject-claim="${c.id}">Reject</button>
-                <button type="button" class="lf-btn-ghost btn-small" data-suspect="${c.id}">🚩 Report suspicious</button>
-              </div>` : ""}
-          `).join("")}
+            <div class="lf-claimcard">
+              <div class="lf-itemcard__top">
+                <p class="lf-claimcard__name">${this.escape(this.userName(c.claimantId))}</p>
+                ${this.statusBadge(c.status)}
+              </div>
+              <dl class="lf-detailgrid">
+                ${pair(t("lf_dt_marking"), c.marking, true)}
+                ${pair(t("lf_dt_condition"), c.condition, true)}
+                ${pair(t("lf_dt_extra"), c.extra, true)}
+              </dl>
+              ${c.status === "Pending" ? `
+                <div class="lf-claimreview__actions">
+                  <button type="button" class="btn-primary btn-small" data-accept-claim="${c.id}">${t("lf_accept")}</button>
+                  <button type="button" class="btn-danger btn-small" data-reject-claim="${c.id}">${t("lf_reject")}</button>
+                  <button type="button" class="btn-secondary btn-small" data-suspect="${c.id}">${t("lf_suspect_flag")}</button>
+                </div>` : ""}
+            </div>`).join("")}
         </div>` : ""}
       <div class="modal__actions">
-        <button type="button" class="btn-secondary" data-lf-close>Close</button>
+        <button type="button" class="btn-secondary" data-lf-close>${t("lf_close")}</button>
       </div>`);
 
     const claimBtn = this.modalEl.querySelector("[data-claim]");
@@ -861,34 +1009,33 @@ const LF = {
     const item = this.data.items.find((i) => i.id === itemId);
     if (!item) return;
     this.openModal(`
-      <h3>Submit a claim for “${this.escape(item.name)}”</h3>
-      <p class="lf-finenote" style="padding:0">Answer the verification questions from memory.
-        The finder's hidden details are not shown — they will be compared after you submit.</p>
+      <h3>${t("lf_claim_form_title").replace("{name}", this.escape(item.name))}</h3>
+      <p class="lf-finenote" style="padding:0">${t("lf_claim_form_note")}</p>
       <form id="lf-claim-form" class="lf-form" style="padding:0" novalidate>
         <p class="lf-form__err" id="lf-claim-err" hidden></p>
-        <label class="lf-field">1. What is the unique marking on the item? <em>*</em>
-          <textarea class="lf-input" id="lf-claim-marking" rows="2" maxlength="300" placeholder="e.g. a scratch, sticker or engraving you remember"></textarea>
+        <label class="lf-field">${t("lf_q1")} <em>*</em>
+          <textarea class="lf-input" id="lf-claim-marking" rows="2" maxlength="300" placeholder="${t("lf_q1_ph")}"></textarea>
         </label>
-        <label class="lf-field" style="margin-top:10px">2. What is the approximate condition of the item? <em>*</em>
-          <textarea class="lf-input" id="lf-claim-condition" rows="2" maxlength="300" placeholder="e.g. good condition, slight wear on the corners"></textarea>
+        <label class="lf-field" style="margin-top:10px">${t("lf_q2")} <em>*</em>
+          <textarea class="lf-input" id="lf-claim-condition" rows="2" maxlength="300" placeholder="${t("lf_q2_ph")}"></textarea>
         </label>
-        <label class="lf-field" style="margin-top:10px">3. Can you describe another hidden characteristic? <em>*</em>
-          <textarea class="lf-input" id="lf-claim-extra" rows="2" maxlength="300" placeholder="e.g. something inside the case, a personal note"></textarea>
+        <label class="lf-field" style="margin-top:10px">${t("lf_q3")} <em>*</em>
+          <textarea class="lf-input" id="lf-claim-extra" rows="2" maxlength="300" placeholder="${t("lf_q3_ph")}"></textarea>
         </label>
         <div class="modal__actions">
-          <button type="button" class="btn-secondary" data-lf-close>Cancel</button>
-          <button type="submit" class="btn-primary">Submit Claim for Review</button>
+          <button type="button" class="btn-secondary" data-lf-close>${t("lf_cancel")}</button>
+          <button type="submit" class="btn-primary">${t("lf_submit_claim_review")}</button>
         </div>
       </form>`);
 
     document.getElementById("lf-claim-form").addEventListener("submit", (e) => {
       e.preventDefault();
-      const fields = [["lf-claim-marking", "Unique marking"], ["lf-claim-condition", "Condition"], ["lf-claim-extra", "Hidden characteristic"]];
+      const fields = [["lf-claim-marking", t("lf_vf_marking")], ["lf-claim-condition", t("lf_vf_condition")], ["lf-claim-extra", t("lf_vf_char")]];
       const missing = fields.filter(([id]) => !document.getElementById(id).value.trim()).map(([, l]) => l);
       const err = document.getElementById("lf-claim-err");
       err.hidden = missing.length === 0;
       if (missing.length) {
-        err.textContent = "Please answer all verification questions: " + missing.join(", ") + ".";
+        err.textContent = t("lf_claim_err").replace("{fields}", missing.join(", "));
         return;
       }
       const claim = {
@@ -906,10 +1053,10 @@ const LF = {
       item.status = "Claim Pending";
       this.save(this.data);
       this.closeModal();
-      showToast("📨 Claim submitted — awaiting the finder's review.");
-      this.notify(`📝 You submitted a claim for the found “${item.name}”.`, "claims");
+      showToast(t("lf_claim_submitted"));
+      this.notify(t("lf_notify_claim_mine").replace("{name}", item.name), "claims");
       if (item.ownerId !== "me") {
-        this.notify(`📝 ${this.userName("me")} submitted a claim for your found “${item.name}”. Review it in Claim Requests.`, "claims");
+        this.notify(t("lf_notify_claim_finder").replace("{who}", this.userName("me")).replace("{name}", item.name), "claims");
       }
     });
   },
@@ -934,9 +1081,9 @@ const LF = {
     });
     this.save(this.data);
     this.closeModal();
-    showToast("✅ Claim accepted — handover created. Item is Ready for Collection.");
-    this.notify(`🤝 Your claim for “${item.name}” was accepted. Arrange the handover in Claim Requests.`, "claims");
-    this.notify(`🤝 A claim was accepted for “${item.name}”. Handover created.`, "claims");
+    showToast(t("lf_claim_accepted"));
+    this.notify(t("lf_notify_claim_accepted").replace("{name}", item.name), "claims");
+    this.notify(t("lf_notify_claim_accepted_finder").replace("{name}", item.name), "claims");
     this.renderAll();
   },
 
@@ -947,9 +1094,9 @@ const LF = {
     if (item.status === "Claim Pending") item.status = "Found";
     this.save(this.data);
     this.closeModal();
-    showToast("Claim rejected.");
-    this.notify(`❌ Your claim for “${item.name}” was rejected by the finder.`, "claims");
-    this.notify(`❌ A claim was rejected for “${item.name}”.`, "claims");
+    showToast(t("lf_claim_rejected"));
+    this.notify(t("lf_notify_claim_rejected").replace("{name}", item.name), "claims");
+    this.notify(t("lf_notify_claim_rejected_finder").replace("{name}", item.name), "claims");
     this.renderAll();
   },
 
@@ -960,43 +1107,64 @@ const LF = {
     const mineFinder = hv.finderId === "me";
     const mineClaimant = hv.claimantId === "me";
     const bothDone = hv.finderConfirmed && hv.claimantConfirmed;
+    const completed = hv.status === "Completed";
+    const otherName = mineFinder ? this.userName(hv.claimantId) : this.userName(hv.finderId);
+    const chip = (confirmed) => confirmed
+      ? `<span class="lf-chipstatus lf-chipstatus--done">${t("lf_confirmed")}</span>`
+      : `<span class="lf-chipstatus">${t("lf_waiting")}</span>`;
+    const person = (roleLabel, roleDesc, name, confirmed) => `
+      <div class="lf-handover__person">
+        <p class="lf-handover__role">${roleLabel} · ${roleDesc}</p>
+        <p class="lf-handover__name">${this.escape(name)}</p>
+        ${chip(confirmed)}
+      </div>`;
     const chatLog = (hv.chat || []).map((m) => `
       <div class="lf-chat__msg ${m.from === "me" ? "lf-chat__msg--me" : "lf-chat__msg--them"}">
-        <strong style="font-size:.74rem">${this.escape(this.userName(m.from))}</strong>
-        ${this.escape(m.text)}
-        <time>${new Date(m.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</time>
+        <p class="lf-chat__sender">${m.from === "me" ? t("lf_you_sender") : this.escape(this.userName(m.from))}</p>
+        <p class="lf-chat__text">${this.escape(m.text)}</p>
+        <time>${new Date(m.at).toLocaleString([], { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}</time>
       </div>`).join("");
+    const chatCount = (hv.chat || []).length;
+    const myRole = mineFinder ? "finder" : "claimant";
+    const myConfirmed = mineFinder ? hv.finderConfirmed : hv.claimantConfirmed;
 
     return `
       <div class="lf-handover" data-hv="${hv.id}">
         <div class="lf-handover__head">
-          <h3>🤝 Handover: ${item ? this.escape(item.name) : "Item"}</h3>
+          <h3>${t("lf_handover").replace("{name}", item ? this.escape(item.name) : t("lf_deleted_item"))}</h3>
           ${this.statusBadge(hv.status === "Completed" ? "Returned" : hv.status)}
         </div>
         <div class="lf-handover__people">
-          <div class="lf-handover__person"><h4>Claimant</h4><p>${this.escape(this.userName(hv.claimantId))}${mineClaimant ? " (you)" : ""}</p></div>
-          <div class="lf-handover__person"><h4>Finder</h4><p>${this.escape(this.userName(hv.finderId))}${mineFinder ? " (you)" : ""}</p></div>
+          ${person(t("lf_claimant"), t("lf_claimant_desc"), this.userName(hv.claimantId) + (mineClaimant ? " (" + t("lf_you") + ")" : ""), hv.claimantConfirmed)}
+          ${person(t("lf_finder"), t("lf_finder_desc"), this.userName(hv.finderId) + (mineFinder ? " (" + t("lf_you") + ")" : ""), hv.finderConfirmed)}
         </div>
-        <p class="lf-handover__loc">📍 Agreed collection location: <strong>${this.escape(hv.location)}</strong></p>
-        ${!bothDone && (mineFinder || mineClaimant) ? `
-          <div class="lf-confirmrow">
-            <button type="button" class="btn-primary" data-hv-confirm="${hv.id}" data-role="${mineFinder ? "finder" : "claimant"}"
-              ${mineFinder && hv.finderConfirmed || mineClaimant && hv.claimantConfirmed ? "disabled" : ""}>
-              ${mineFinder && hv.finderConfirmed ? "✔ You confirmed handover" : mineClaimant && hv.claimantConfirmed ? "✔ You confirmed handover" : "Confirm I received / handed over the item"}
-            </button>
-            <span class="lf-confirmok">
-              Finder: ${hv.finderConfirmed ? "✔ confirmed" : "⏳ pending"} · Claimant: ${hv.claimantConfirmed ? "✔ confirmed" : "⏳ pending"}
-            </span>
-          </div>` : bothDone ? `
-          <p class="lf-confirmok">✅ Both parties confirmed — item marked as <strong>Returned</strong>.</p>` : ""}
-        <div class="lf-chat">
-          <div class="lf-chat__log" id="lf-chat-${hv.id}">${chatLog || '<p class="lf-notif-empty">No messages yet. Say hello!</p>'}</div>
-          <div class="lf-chat__row">
-            <input type="text" class="lf-input" placeholder="Type a demonstration message…" data-hv-chat="${hv.id}" aria-label="Chat message">
-            <button type="button" class="btn-secondary btn-small" data-hv-send="${hv.id}">Send</button>
+        <div class="lf-handover__locrow">
+          <span class="lf-handover__loclabel">${t("lf_collection_point")}</span>
+          <strong>${this.escape(hv.location)}</strong>
+        </div>
+        ${!bothDone ? `
+        <div class="lf-handover__confirm">
+          <p class="lf-handover__helper">${t("lf_both_confirm")}</p>
+          ${mineFinder || mineClaimant ? `
+          <button type="button" class="btn-primary" data-hv-confirm="${hv.id}" data-role="${myRole}"
+            ${myConfirmed ? "disabled" : ""}>
+            ${myConfirmed
+              ? t("lf_you_confirmed").replace("{name}", this.escape(otherName))
+              : mineFinder ? t("lf_i_handed") : t("lf_i_received")}
+          </button>` : ""}
+        </div>` : `
+        <p class="lf-handover__success"><span class="lf-handover__check">✓</span> ${t("lf_both_done")}</p>`}
+        <details class="lf-chat-wrap"${completed ? "" : " open"}>
+          <summary>${t("lf_chat_msgs").replace("{n}", chatCount)}</summary>
+          <div class="lf-chat">
+            <div class="lf-chat__log" id="lf-chat-${hv.id}">${chatLog || `<p class="lf-chat__empty">${t("lf_chat_empty")}</p>`}</div>
+            <div class="lf-chat__row">
+              <input type="text" class="lf-input" placeholder="${t("lf_chat_ph")}" data-hv-chat="${hv.id}" aria-label="" data-hv-chat-label="xChat message">
+              <button type="button" class="btn-secondary btn-small" data-hv-send="${hv.id}">${t("lf_send")}</button>
+            </div>
+            <p class="lf-chat__note">${t("lf_chat_note")}</p>
           </div>
-        </div>
-        <p class="lf-finenote" style="padding:0">Demonstration chat — messages are stored in your browser only.</p>
+        </details>
       </div>`;
   },
 
@@ -1009,6 +1177,19 @@ const LF = {
       inp.addEventListener("keydown", (e) => {
         if (e.key === "Enter") this.sendChat(inp.dataset.hvChat);
       }));
+    // Scroll each chat log to the newest message when its <details> is opened.
+    host.querySelectorAll(".lf-chat-wrap").forEach((wrap) => {
+      wrap.addEventListener("toggle", () => {
+        if (!wrap.open) return;
+        const log = wrap.querySelector(".lf-chat__log");
+        if (log) log.scrollTop = log.scrollHeight;
+      });
+    });
+  },
+
+  scrollChatToBottom(hvId) {
+    const log = document.getElementById(`lf-chat-${hvId}`);
+    if (log) log.scrollTop = log.scrollHeight;
   },
 
   confirmHandover(hvId, role) {
@@ -1021,8 +1202,8 @@ const LF = {
       hv.status = "Completed";
       item.status = "Returned";
       this.save(this.data);
-      showToast("🎉 Both parties confirmed — item successfully returned!");
-      this.notify(`🎉 “${item.name}” was successfully returned to its owner.`, "overview");
+      showToast(t("lf_toast_both_confirmed"));
+      this.notify(t("lf_notify_returned").replace("{name}", item.name), "overview");
       // Demo reward notification for the finder. Integration point: call
       // Store.awardIfNew("lf-return-" + item.id, 20, reason, "lostfound")
       // here once Module 3 cross-module wiring is approved.
@@ -1031,17 +1212,16 @@ const LF = {
         this.openModal(`
           <div class="lf-successbox">
             <div class="lf-successbox__icon">🎁</div>
-            <h3>Reward earned!</h3>
-            <p>Thank you for returning “${this.escape(item.name)}”.</p>
-            <p><strong style="color:var(--gold)">+20 reward points (demonstration)</strong></p>
-            <p class="lf-finenote" style="padding:0">Demonstration notification — in the full system the finder's
-              reward points would be credited through the Module 3 Reward Point System.</p>
-            <div class="modal__actions"><button type="button" class="btn-primary" data-lf-close>Great!</button></div>
+            <h3>${t("lf_reward_title")}</h3>
+            <p>${t("lf_reward_desc").replace("{name}", this.escape(item.name))}</p>
+            <p><strong style="color:var(--gold)">${t("lf_reward_pts")}</strong></p>
+            <p class="lf-finenote" style="padding:0">${t("lf_reward_note")}</p>
+            <div class="modal__actions"><button type="button" class="btn-primary" data-lf-close>${t("lf_great")}</button></div>
           </div>`);
       }
     } else {
       this.save(this.data);
-      showToast("Confirmation saved — waiting for the other party.");
+      showToast(t("lf_toast_confirm_saved"));
     }
     this.renderAll();
   },
@@ -1061,49 +1241,50 @@ const LF = {
     setTimeout(() => {
       hv.chat.push({
         from: other,
-        text: ["See you at the collection point!", "Sure — what time works for you?", "Thanks! I'll bring my student ID."][Math.floor(Math.random() * 3)],
+        text: [t("lf_chat_reply1"), t("lf_chat_reply2"), t("lf_chat_reply3")][Math.floor(Math.random() * 3)],
         at: new Date().toISOString(),
       });
       this.save(this.data);
       this.renderAll();
+      this.scrollChatToBottom(hvId);
     }, 900);
     this.renderAll();
+    this.scrollChatToBottom(hvId);
   },
 
   /* ---------- Suspicious claim reporting ---------- */
 
   openSuspiciousForm(claimId) {
     this.openModal(`
-      <h3>🚩 Report a suspicious claim</h3>
-      <p class="lf-finenote" style="padding:0">Reports are reviewed by the campus Lost &amp; Found team.
-        Do not include personal contact information or identification numbers.</p>
+      <h3>${t("lf_suspect_title")}</h3>
+      <p class="lf-finenote" style="padding:0">${t("lf_suspect_note")}</p>
       <form id="lf-suspect-form" class="lf-form" style="padding:0" novalidate>
-        <label class="lf-field">Reason <em>*</em>
+        <label class="lf-field">${t("lf_reason")} <em>*</em>
           <select class="lf-input" id="lf-suspect-reason">
-            <option value="">Select a reason…</option>
-            <option>Claim answers clearly wrong</option>
-            <option>Claimant behaves suspiciously in chat</option>
-            <option>Duplicate claim from the same person</option>
-            <option>Other (describe below)</option>
+            <option value="">${t("lf_select_reason")}</option>
+            <option>${t("lf_reason1")}</option>
+            <option>${t("lf_reason2")}</option>
+            <option>${t("lf_reason3")}</option>
+            <option>${t("lf_reason4")}</option>
           </select>
         </label>
-        <label class="lf-field" style="margin-top:10px">Description <em>*</em>
-          <textarea class="lf-input" id="lf-suspect-desc" rows="3" maxlength="400" placeholder="Describe what happened…"></textarea>
+        <label class="lf-field" style="margin-top:10px">${t("lf_suspect_desc")} <em>*</em>
+          <textarea class="lf-input" id="lf-suspect-desc" rows="3" maxlength="400" placeholder="${t("lf_suspect_ph")}"></textarea>
         </label>
         <div class="modal__actions">
-          <button type="button" class="btn-secondary" data-lf-close>Cancel</button>
-          <button type="submit" class="lf-btn-danger">Submit Report</button>
+          <button type="button" class="btn-secondary" data-lf-close>${t("lf_cancel")}</button>
+          <button type="submit" class="btn-danger btn-small">${t("lf_submit_report")}</button>
         </div>
       </form>`);
     document.getElementById("lf-suspect-form").addEventListener("submit", (e) => {
       e.preventDefault();
       const reason = document.getElementById("lf-suspect-reason").value;
       const desc = document.getElementById("lf-suspect-desc").value.trim();
-      if (!reason || !desc) { showToast("Please select a reason and add a description."); return; }
+      if (!reason || !desc) { showToast(t("lf_suspect_toast")); return; }
       this.data.suspicious.unshift({ id: this.uid("sus"), claimId, reason, desc, date: new Date().toISOString() });
       this.save(this.data);
       this.closeModal();
-      showToast("🚩 Report submitted. The campus team will review it. Thank you.");
+      showToast(t("lf_suspect_done"));
     });
   },
 
@@ -1114,43 +1295,43 @@ const LF = {
     if (!item || item.ownerId !== "me") return;
     const isLost = item.kind === "lost";
     this.openModal(`
-      <h3>Edit ${isLost ? "lost" : "found"} report</h3>
+      <h3>${isLost ? t("lf_edit_lost") : t("lf_edit_found")}</h3>
       <form id="lf-edit-form" class="lf-form" style="padding:0" novalidate>
         <p class="lf-form__err" id="lf-edit-err" hidden></p>
-        <label class="lf-field">Item name <em>*</em>
+        <label class="lf-field">${t("lf_f_name")} <em>*</em>
           <input type="text" class="lf-input" id="lf-edit-name" maxlength="80" value="${this.escape(item.name)}">
         </label>
         <div class="lf-fieldgrid" style="margin-top:10px">
-          <label class="lf-field">Category <em>*</em>
+          <label class="lf-field">${t("lf_f_category")} <em>*</em>
             <select class="lf-input" id="lf-edit-category">
-              ${this.CATEGORIES.map((c) => `<option ${c === item.category ? "selected" : ""}>${c}</option>`).join("")}
+              ${this.CATEGORIES.map((c) => `<option ${c === item.category ? "selected" : ""}>${this.catLabel(c)}</option>`).join("")}
             </select>
           </label>
-          <label class="lf-field">Colour <span class="lf-opt">(optional)</span>
+          <label class="lf-field">${t("lf_f_colour")} <span class="lf-opt">${t("lf_opt")}</span>
             <input type="text" class="lf-input" id="lf-edit-colour" maxlength="30" value="${this.escape(item.colour)}">
           </label>
-          <label class="lf-field">${isLost ? "Lost" : "Found"} date <em>*</em>
+          <label class="lf-field">${isLost ? t("lf_f_lost_date") : t("lf_f_found_date")} <em>*</em>
             <input type="date" class="lf-input" id="lf-edit-date" value="${item.date}">
           </label>
-          <label class="lf-field">${isLost ? "Lost" : "Found"} time <em>*</em>
+          <label class="lf-field">${isLost ? t("lf_f_lost_time") : t("lf_f_found_time")} <em>*</em>
             <input type="time" class="lf-input" id="lf-edit-time" value="${item.time}">
           </label>
-          <label class="lf-field">Location <em>*</em>
+          <label class="lf-field">${t("lf_dt_location")} <em>*</em>
             <select class="lf-input" id="lf-edit-location">
-              ${this.LOCATIONS.map((l) => `<option ${l === item.location ? "selected" : ""}>${l}</option>`).join("")}
+              ${this.LOCATIONS.map((l) => `<option ${l === item.location ? "selected" : ""}>${this.locLabel(l)}</option>`).join("")}
             </select>
           </label>
-          ${!isLost ? `<label class="lf-field">Collection location <em>*</em>
+          ${!isLost ? `<label class="lf-field">${t("lf_dt_collect_loc")} <em>*</em>
             <input type="text" class="lf-input" id="lf-edit-collection" maxlength="80" value="${this.escape(item.collection || "")}"></label>` : ""}
         </div>
-        <label class="lf-field" style="margin-top:10px">Description
+        <label class="lf-field" style="margin-top:10px">${t("lf_f_desc")}
           <textarea class="lf-input" id="lf-edit-desc" rows="3" maxlength="400">${this.escape(item.desc || "")}</textarea>
         </label>
-        ${!isLost ? `<label class="lf-field" style="margin-top:10px">🔒 Hidden verification details (never public) <em>*</em>
+        ${!isLost ? `<label class="lf-field" style="margin-top:10px">🔒 ${t("lf_dt_verify")} <em>*</em>
           <input type="text" class="lf-input" id="lf-edit-verify" maxlength="200" value="${this.escape(item.verify || "")}"></label>` : ""}
         <div class="modal__actions">
-          <button type="button" class="btn-secondary" data-lf-close>Cancel</button>
-          <button type="submit" class="btn-primary">Save Changes</button>
+          <button type="button" class="btn-secondary" data-lf-close>${t("lf_cancel")}</button>
+          <button type="submit" class="btn-primary">${t("lf_save")}</button>
         </div>
       </form>`);
 
@@ -1162,7 +1343,7 @@ const LF = {
       const missing = req.filter(([id]) => !document.getElementById(id).value.trim()).length;
       if (missing) {
         document.getElementById("lf-edit-err").hidden = false;
-        document.getElementById("lf-edit-err").textContent = "Please fill in all required fields.";
+        document.getElementById("lf-edit-err").textContent = t("lf_fill_all");
         return;
       }
       item.name = document.getElementById("lf-edit-name").value.trim();
@@ -1178,7 +1359,7 @@ const LF = {
       }
       this.save(this.data);
       this.closeModal();
-      showToast("✏️ Report updated.");
+      showToast(t("lf_edit_updated"));
     });
   },
 
@@ -1186,11 +1367,11 @@ const LF = {
     const item = this.data.items.find((i) => i.id === id);
     if (!item || item.ownerId !== "me") return;
     this.openModal(`
-      <h3>Delete report?</h3>
-      <p>“${this.escape(item.name)}” and its claims will be permanently removed from this browser demo.</p>
+      <h3>${t("lf_delete_title")}</h3>
+      <p>${t("lf_delete_desc").replace("{name}", this.escape(item.name))}</p>
       <div class="modal__actions">
-        <button type="button" class="btn-secondary" data-lf-close>Cancel</button>
-        <button type="button" class="lf-btn-danger" id="lf-delete-confirm">Delete</button>
+        <button type="button" class="btn-secondary" data-lf-close>${t("lf_cancel")}</button>
+        <button type="button" class="btn-danger" id="lf-delete-confirm">${t("lf_delete")}</button>
       </div>`);
     document.getElementById("lf-delete-confirm").addEventListener("click", () => {
       this.data.items = this.data.items.filter((i) => i.id !== id);
@@ -1198,7 +1379,7 @@ const LF = {
       this.data.handovers = this.data.handovers.filter((h) => h.itemId !== id);
       this.save(this.data);
       this.closeModal();
-      showToast("🗑 Report deleted.");
+      showToast(t("lf_deleted"));
     });
   },
 
@@ -1210,7 +1391,7 @@ const LF = {
     this.renderMatches();
     this.renderMyReports();
     this.renderClaims();
-    this.renderNotifs();
+    this.updateNavBadge();
   },
 
   renderOverview() {
@@ -1219,25 +1400,24 @@ const LF = {
     const pendingClaims = d.claims.filter((c) => c.status === "Pending").length;
     const returned = d.items.filter((i) => i.status === "Returned").length;
 
-    const stat = (icon, value, label, cls) => `
+    const stat = (value, label, cls) => `
       <div class="lf-stat lf-stat--${cls}">
-        <div class="lf-stat__icon">${icon}</div>
         <div class="lf-stat__value">${value}</div>
         <p class="lf-stat__label">${label}</p>
       </div>`;
     document.getElementById("lf-stats").innerHTML =
-      stat("❌", d.items.filter((i) => i.kind === "lost").length, "Total Lost Reports", "lost") +
-      stat("✅", d.items.filter((i) => i.kind === "found").length, "Total Found Reports", "found") +
-      stat("🤖", matches.length, "Potential Matches", "match") +
-      stat("📝", pendingClaims, "Pending Claims", "claims") +
-      stat("🎉", returned, "Successfully Returned", "returned");
+      stat(d.items.filter((i) => i.kind === "lost").length, t("lf_stat_lost"), "lost") +
+      stat(d.items.filter((i) => i.kind === "found").length, t("lf_stat_found"), "found") +
+      stat(matches.length, t("lf_stat_matches"), "match") +
+      stat(pendingClaims, t("lf_stat_pending"), "claims") +
+      stat(returned, t("lf_stat_returned"), "returned");
 
     const mini = (item, extra) => `
       <li data-detail="${item.id}" role="button" tabindex="0">
         ${this.photoHtml(item, "lf-thumb")}
         <div class="lf-minilist__meta">
           <p class="lf-minilist__title">${this.escape(item.name)}</p>
-          <p class="lf-minilist__sub">${this.escape(item.location)} · ${this.fmtWhen(item)}</p>
+          <p class="lf-minilist__sub">${this.locLabel(item.location)} · ${this.fmtWhen(item)}</p>
         </div>
         <div class="lf-minilist__side">${extra || this.statusBadge(item.status)}</div>
       </li>`;
@@ -1245,28 +1425,30 @@ const LF = {
     const recentLost = d.items.filter((i) => i.kind === "lost").sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time)).slice(0, 4);
     const recentFound = d.items.filter((i) => i.kind === "found").sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time)).slice(0, 4);
     document.getElementById("lf-recent-lost").innerHTML =
-      recentLost.map((i) => mini(i)).join("") || `<li class="lf-empty-min">No lost reports yet.</li>`;
+      recentLost.map((i) => mini(i)).join("") || `<li class="lf-empty-min">${t("lf_no_lost_reports")}</li>`;
     document.getElementById("lf-recent-found").innerHTML =
-      recentFound.map((i) => mini(i)).join("") || `<li class="lf-empty-min">No found reports yet.</li>`;
+      recentFound.map((i) => mini(i)).join("") || `<li class="lf-empty-min">${t("lf_no_found_reports")}</li>`;
 
     document.getElementById("lf-overview-matches").innerHTML =
       matches.slice(0, 3).map((m) => mini(m.found,
-        `<span class="lf-badge lf-badge--potential-match">${m.score}% match</span>`)).join("") ||
-      `<li class="lf-empty-min">No potential matches yet. The demo matcher pairs lost &amp; found reports automatically.</li>`;
+        `<span class="lf-badge lf-badge--potential-match">${t("lf_match_pct").replace("{n}", m.score)}</span>`)).join("") ||
+      `<li class="lf-empty-min">${t("lf_no_matches_auto")}</li>`;
 
-    // Heatmap: count lost reports per location (demo data).
+    // Heatmap: count lost reports per location (demo data). The heatmap lives
+    // inside a collapsed <details>; guard in case its host is ever missing.
     const counts = this.LOCATIONS.map((loc) => ({
       loc,
       n: d.items.filter((i) => i.location === loc && i.kind === "lost").length,
     }));
     const max = Math.max(...counts.map((c) => c.n), 1);
-    document.getElementById("lf-heatmap").innerHTML = counts.map((c) => {
+    const heatHost = document.getElementById("lf-heatmap");
+    if (heatHost) heatHost.innerHTML = counts.map((c) => {
       const level = c.n === 0 ? 0 : Math.ceil((c.n / max) * 3);
       return `
-        <div class="lf-heat lf-heat--level-${level}" title="${c.n} lost item report(s) in ${c.loc}">
-          <span class="lf-heat__name">📍 ${c.loc}</span>
+        <div class="lf-heat lf-heat--level-${level}" title="${t("lf_lost_reports_in").replace("{n}", c.n).replace("{loc}", this.locLabel(c.loc))}">
+          <span class="lf-heat__name">📍 ${this.locLabel(c.loc)}</span>
           <div class="lf-heat__bar"><span style="width:${Math.max((c.n / max) * 100, level ? 12 : 0)}%"></span></div>
-          <span class="lf-heat__count">${c.n} lost report${c.n === 1 ? "" : "s"}</span>
+          <span class="lf-heat__count">${t("lf_lost_report_n").replace("{n}", c.n)}</span>
         </div>`;
     }).join("");
 
@@ -1284,50 +1466,45 @@ const LF = {
 
     host.innerHTML = matches.map((m) => {
       const level = this.matchLevel(m.score);
-      const labels = { high: "High Match", medium: "Medium Match", low: "Low Match" };
-      const mine = m.lost.ownerId === "me" || m.found.ownerId === "me";
+      const labels = { high: t("lf_high_match"), medium: t("lf_medium_match"), low: t("lf_low_match") };
+      const title = m.lost.name === m.found.name
+        ? this.escape(m.lost.name)
+        : `${this.escape(m.lost.name)} ↔ ${this.escape(m.found.name)}`;
+      const side = (item, kindLabel, cls) => `
+        <div class="lf-matchcard__side">
+          ${this.photoHtml(item, "lf-thumb")}
+          <div class="lf-matchcard__sideinfo">
+            <p class="lf-matchcard__kind lf-matchcard__kind--${cls}">${kindLabel}</p>
+            <p class="lf-matchcard__itemname">${this.escape(item.name)}</p>
+            <p class="lf-matchcard__line">${this.catLabel(item.category)} · ${this.escape(item.colour || "")}</p>
+            <p class="lf-matchcard__line">${this.locLabel(item.location)} · ${this.fmtWhen(item)}</p>
+            <p class="lf-matchcard__line">${t("lf_reported_by_line").replace("{who}", this.escape(this.userName(item.ownerId)))}</p>
+          </div>
+        </div>`;
       return `
         <div class="lf-matchcard lf-matchcard--${level}">
           <div class="lf-matchcard__head">
-            <h3>🤖 ${this.escape(m.lost.name)} ↔ ${this.escape(m.found.name)}</h3>
-            <span class="lf-matchbadge lf-matchbadge--${level}">${labels[level]}</span>
+            <h3>${title}</h3>
+            <div class="lf-matchcard__headright">
+              <span class="lf-matchbadge lf-matchbadge--${level}">${labels[level]}</span>
+              <span class="lf-matchcard__score-num lf-matchcard__score-num--${level}">${m.score}%</span>
+            </div>
           </div>
+          <div class="lf-scorebar"><span class="lf-scorebar__fill--${level}" style="width:${m.score}%"></span></div>
+          <p class="lf-matchcard__caption">${t("lf_similarity")}</p>
           <div class="lf-matchcard__grid">
-            <div class="lf-matchcard__side">
-              ${this.photoHtml(m.lost, "lf-thumb")}
-              <div>
-                <h4>❌ Lost report</h4>
-                <p>${this.escape(m.lost.name)}</p>
-                <p>${this.escape(m.lost.category)} · ${this.escape(m.lost.colour || "—")}</p>
-                <p>📍 ${this.escape(m.lost.location)} · ${this.fmtWhen(m.lost)}</p>
-                <p>by ${this.escape(this.userName(m.lost.ownerId))}</p>
-              </div>
-            </div>
-            <div class="lf-matchcard__score">
-              <div class="lf-matchcard__score-num lf-matchcard__score-num--${level}">${m.score}%</div>
-              <div class="lf-scorebar"><span class="lf-scorebar__fill--${level}" style="width:${m.score}%"></span></div>
-              <small style="color:var(--ink-soft)">similarity</small>
-            </div>
-            <div class="lf-matchcard__side">
-              ${this.photoHtml(m.found, "lf-thumb")}
-              <div>
-                <h4>✅ Found report</h4>
-                <p>${this.escape(m.found.name)}</p>
-                <p>${this.escape(m.found.category)} · ${this.escape(m.found.colour || "—")}</p>
-                <p>📍 ${this.escape(m.found.location)} · ${this.fmtWhen(m.found)}</p>
-                <p>by ${this.escape(this.userName(m.found.ownerId))}</p>
-              </div>
-            </div>
+            ${side(m.lost, t("lf_k_lost"), "lost")}
+            ${side(m.found, t("lf_k_found"), "found")}
           </div>
-          <div class="lf-matchcard__reasons">
-            <h5>AI matching reasons (demonstration logic)</h5>
+          <details class="lf-matchcard__why">
+            <summary>${t("lf_why").replace("{n}", m.reasons.length)}</summary>
             <ul>${m.reasons.map((r) => `<li>${this.escape(r)}</li>`).join("")}</ul>
-          </div>
+          </details>
           <div class="lf-matchcard__actions">
-            <button type="button" class="btn-secondary btn-small" data-m-lost="${m.lost.id}">View Lost Details</button>
-            <button type="button" class="btn-secondary btn-small" data-m-found="${m.found.id}">View Found Details</button>
+            <button type="button" class="btn-secondary btn-small" data-m-lost="${m.lost.id}">${t("lf_view_lost")}</button>
+            <button type="button" class="btn-secondary btn-small" data-m-found="${m.found.id}">${t("lf_view_found")}</button>
             ${m.found.ownerId !== "me" && !["Returned", "Closed"].includes(m.found.status)
-              ? `<button type="button" class="btn-primary btn-small" data-m-claim="${m.found.id}">Submit Claim</button>` : ""}
+              ? `<button type="button" class="btn-primary btn-small" data-m-claim="${m.found.id}">${t("lf_submit_claim")}</button>` : ""}
           </div>
         </div>`;
     }).join("");
@@ -1352,10 +1529,10 @@ const LF = {
     const myFound = mine.filter((i) => i.kind === "found");
     document.getElementById("lf-my-lost").innerHTML =
       myLost.map((i) => this.itemCard(i, matchScores[i.id])).join("") ||
-      `<div class="lf-empty" style="grid-column:1/-1"><div class="lf-empty__icon">🔎</div><h3>No lost items reported</h3><p>Use the Report Lost tab to create your first report.</p></div>`;
+      `<div class="lf-empty" style="grid-column:1/-1"><div class="lf-empty__icon">🔎</div><h3>${t("lf_no_lost")}</h3><p>${t("lf_no_lost_desc")}</p></div>`;
     document.getElementById("lf-my-found").innerHTML =
       myFound.map((i) => this.itemCard(i, matchScores[i.id])).join("") ||
-      `<div class="lf-empty" style="grid-column:1/-1"><div class="lf-empty__icon">📦</div><h3>No found items reported</h3><p>Use the Report Found tab to post an item you discovered.</p></div>`;
+      `<div class="lf-empty" style="grid-column:1/-1"><div class="lf-empty__icon">📦</div><h3>${t("lf_no_found")}</h3><p>${t("lf_no_found_desc")}</p></div>`;
 
     const myMatches = this.computeMatches(this.data).filter((m) => m.lost.ownerId === "me" || m.found.ownerId === "me");
     const row = (title, meta, side, detailId) => `
@@ -1366,30 +1543,30 @@ const LF = {
     document.getElementById("lf-my-matches").innerHTML =
       myMatches.map((m) => row(
         `🤖 ${this.escape(m.lost.name)} ↔ ${this.escape(m.found.name)}`,
-        `${this.escape(m.lost.location)} / ${this.escape(m.found.location)} · ${m.reasons.length} matching signals`,
+        `${this.locLabel(m.lost.location)} / ${this.locLabel(m.found.location)} · ${t("lf_matching_signals").replace("{n}", m.reasons.length)}`,
         `<span class="lf-badge lf-badge--potential-match">${m.score}%</span>`,
         m.found.id)).join("") ||
-      `<li class="lf-empty-min">No AI matches involving your reports yet.</li>`;
+      `<li class="lf-empty-min">${t("lf_no_mymatches")}</li>`;
 
     const myClaims = this.data.claims.filter((c) => c.claimantId === "me");
     document.getElementById("lf-my-claims").innerHTML =
       myClaims.map((c) => {
         const item = this.data.items.find((i) => i.id === c.itemId);
         return row(
-          `📝 Claim: ${item ? this.escape(item.name) : "deleted item"}`,
-          `Submitted ${new Date(c.date).toLocaleString()} · to ${this.escape(this.userName(c.finderId))}`,
+          `${t("lf_claim_prefix").replace("{name}", item ? this.escape(item.name) : t("lf_deleted_item"))}`,
+          `${t("lf_submitted").replace("{when}", new Date(c.date).toLocaleString()).replace("{who}", this.escape(this.userName(c.finderId)))}`,
           this.statusBadge(c.status), c.itemId);
-      }).join("") || `<li class="lf-empty-min">You haven't submitted any claims yet. Open a found item and press “Submit Claim”.</li>`;
+      }).join("") || `<li class="lf-empty-min">${t("lf_no_claims")}</li>`;
 
     const myHandovers = this.data.handovers.filter((h) => h.finderId === "me" || h.claimantId === "me");
     document.getElementById("lf-my-handovers").innerHTML =
       myHandovers.map((h) => {
         const item = this.data.items.find((i) => i.id === h.itemId);
         return row(
-          `🤝 Handover: ${item ? this.escape(item.name) : "deleted item"}`,
-          `${this.escape(h.location)} · ${new Date(h.date).toLocaleDateString()} · ${h.status}`,
+          `${t("lf_handover").replace("{name}", item ? this.escape(item.name) : t("lf_deleted_item"))}`,
+          `${this.locLabel(h.location)} · ${new Date(h.date).toLocaleDateString()} · ${this.statusLabel(h.status)}`,
           this.statusBadge(h.status === "Completed" ? "Returned" : "Ready for Collection"), h.itemId);
-      }).join("") || `<li class="lf-empty-min">No handover history yet.</li>`;
+      }).join("") || `<li class="lf-empty-min">${t("lf_no_handovers")}</li>`;
 
     ["lf-my-lost", "lf-my-found"].forEach((id) => this.bindItemCardActions(id));
     ["lf-my-matches", "lf-my-claims", "lf-my-handovers"].forEach((id) => {
@@ -1401,39 +1578,48 @@ const LF = {
   renderClaims() {
     const myClaims = this.data.claims.filter((c) => c.claimantId === "me");
     const incoming = this.data.claims.filter((c) => c.finderId === "me");
-    const handovers = this.data.handovers;
+    // Active handovers first, Completed/Returned after (sorted copy only).
+    const handovers = this.data.handovers.slice().sort((a, b) => {
+      const done = (h) => h.status === "Completed" ? 1 : 0;
+      return done(a) - done(b);
+    });
 
     const claimRow = (c, incomingView) => {
       const item = this.data.items.find((i) => i.id === c.itemId);
-      const side = this.statusBadge(c.status) +
-        (incomingView && c.status === "Pending" ? `
-          <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">
-            <button type="button" class="btn-primary btn-small" data-accept-claim="${c.id}">Accept</button>
-            <button type="button" class="lf-btn-danger lf-btn-danger--small" data-reject-claim="${c.id}">Reject</button>
-            <button type="button" class="lf-btn-ghost btn-small" data-suspect="${c.id}">🚩 Suspicious</button>
-          </div>` : "");
+      const who = incomingView
+        ? t("lf_from").replace("{who}", this.escape(this.userName(c.claimantId)))
+        : t("lf_to").replace("{who}", this.escape(this.userName(c.finderId)));
+      const when = new Date(c.date).toLocaleString([], { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
       return `
         <li data-detail="${c.itemId}" role="button" tabindex="0">
           <div class="lf-minilist__meta">
-            <p class="lf-minilist__title">${item ? this.escape(item.name) : "Deleted item"}</p>
-            <p class="lf-minilist__sub">
-              ${incomingView ? "from " + this.escape(this.userName(c.claimantId)) : "to " + this.escape(this.userName(c.finderId))}
-              · ${new Date(c.date).toLocaleString()}</p>
-            <p class="lf-minilist__sub">Marking: “${this.escape(c.marking)}” · Condition: “${this.escape(c.condition)}”</p>
+            <div class="lf-claimrow__top">
+              <p class="lf-minilist__title">${item ? this.escape(item.name) : t("lf_deleted_item")}</p>
+              ${this.statusBadge(c.status)}
+            </div>
+            <p class="lf-claimrow__who">${who} · ${when}</p>
+            <p class="lf-claimrow__field"><span class="lf-claimrow__label">${t("lf_dt_marking")}</span>“${this.escape(c.marking)}”</p>
+            <p class="lf-claimrow__field"><span class="lf-claimrow__label">${t("lf_dt_condition")}</span>“${this.escape(c.condition)}”</p>
           </div>
-          <div class="lf-minilist__side">${side}</div>
+          <div class="lf-minilist__side">${incomingView && c.status === "Pending" ? `
+            <div class="lf-claimrow__actions">
+              <button type="button" class="btn-primary btn-small" data-accept-claim="${c.id}">${t("lf_accept")}</button>
+              <button type="button" class="btn-danger btn-small" data-reject-claim="${c.id}">${t("lf_reject")}</button>
+              <button type="button" class="btn-secondary btn-small" data-suspect="${c.id}">${t("lf_suspicious")}</button>
+            </div>` : ""}
+          </div>
         </li>`;
     };
 
     document.getElementById("lf-claims-mine").innerHTML =
       myClaims.map((c) => claimRow(c, false)).join("") ||
-      `<li class="lf-empty-min">No claims submitted yet. Browse found items and submit a claim.</li>`;
+      `<li class="lf-empty-min">${t("lf_no_claims_mine")}</li>`;
     document.getElementById("lf-claims-incoming").innerHTML =
       incoming.map((c) => claimRow(c, true)).join("") ||
-      `<li class="lf-empty-min">No incoming claims on your found items yet. Note: the demo seeds show claims only when you post found items.</li>`;
+      `<li class="lf-empty-min">${t("lf_no_claims_incoming")}</li>`;
     document.getElementById("lf-claims-handovers").innerHTML =
       handovers.map((h) => this.handoverCard(h)).join("") ||
-      `<div class="lf-empty"><div class="lf-empty__icon">🤝</div><h3>No handovers yet</h3><p>When a finder accepts a claim, a handover with confirmation buttons and a demo chat appears here.</p></div>`;
+      `<div class="lf-empty lf-empty--compact">${t("lf_no_handovers_yet")}</div>`;
 
     ["lf-claims-mine", "lf-claims-incoming"].forEach((id) => {
       const host = document.getElementById(id);
