@@ -232,7 +232,7 @@ const BorrowRewards = {
       <div class="rating-modal">
         <span class="detail__free">Completed transaction</span>
         <div class="rating-modal__user">
-          <span class="uswitch__avatar">${(other.name || "?").charAt(0)}</span>
+          <span class="rating-modal__avatar">${(other.name || "?").charAt(0)}</span>
           <div>
             <strong>${BorrowTx.escapeHTML(other.name)}</strong>
             <p class="detail__model">${isBorrower ? "You borrowed" : "You lent"}: ${BorrowTx.escapeHTML(item.name || "")} · ${txn.qty}×</p>
@@ -528,7 +528,7 @@ const BorrowRewards = {
     }).join("") : "";
     body.innerHTML = `
       <div class="rating-modal__user">
-        <span class="uswitch__avatar">${(user.name || "?").charAt(0)}</span>
+        <span class="rating-modal__avatar">${(user.name || "?").charAt(0)}</span>
         <div><strong>${BorrowTx.escapeHTML(user.name)}</strong>
           <p class="detail__model">${summary ? `★ ${summary.average} · ${summary.count} verified transaction review${summary.count === 1 ? "" : "s"}` : "No reviews yet"}</p>
         </div>

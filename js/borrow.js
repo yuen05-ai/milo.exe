@@ -865,7 +865,7 @@ const BorrowModule = {
               ? `<button type="button" class="btn-primary btn-borrow-lg" data-manage-edit="${item.id}">${t("sb_act_edit_listing")}</button>
                  <button type="button" class="btn-filter btn-filter--clear" data-manage-delete="${item.id}">${t("sb_act_delete")}</button>`
               : own
-                ? `<span class="detail__phase">This is a sample catalogue item shown under your demo account context. Switch demo users to manage listings.</span>`
+                ? `<span class="detail__phase">${t("sb_dt_sample_note")}</span>`
                 : `<button type="button" class="btn-primary btn-borrow-lg" id="detail-request" ${avail ? "" : "disabled"}>
                      ${avail ? t("sb_act_request_borrow") : t("sb_act_unavailable")}
                    </button>
@@ -1857,33 +1857,6 @@ const BorrowModule = {
         else BorrowTx.renderActivityPanels();
       });
     });
-  },
-
-  /* ================= identity switch hook ================= */
-
-  onUserSwitched() {
-    this.keyword = "";
-    const si = document.getElementById("search-input");
-    if (si) si.value = "";
-    this.selectedSubs.clear();
-    this.selectedCats.clear();
-    this.locationFilter = "";
-    this.availability = "all";
-    this.brandFilter = "";
-    this.conditionFilter = "";
-    const reset = [["filter-location", ""], ["filter-availability", "all"], ["filter-brand", ""], ["filter-condition", ""], ["filter-category-new", ""], ["filter-sub-new", ""], ["filter-area-new", ""], ["filter-sort", "newest"]];
-    reset.forEach(([id, v]) => { const el = document.getElementById(id); if (el) el.value = v; });
-    this.renderSubPanel();
-    this.closeRequestForm();
-    BorrowTx.activeConvId = null;
-    const chat = document.getElementById("chat-panel");
-    if (chat) {
-      chat.classList.remove("is-open");
-      chat.innerHTML = `<div class="chat-empty">
-        <p class="grid-empty__title">Select a conversation</p>
-        <p class="grid-empty__text">Your messages about items and borrowing requests will appear here.</p></div>`;
-    }
-    this.toast(`Now viewing as ${BorrowStore.currentUser().name} (demo switch).`);
   },
 
   /* ================= toast ================= */

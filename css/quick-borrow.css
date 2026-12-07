@@ -92,8 +92,6 @@
 [data-theme="dark"] .qb-page .ai-panel,
 [data-theme="dark"] .qb-page .modnav__inner,
 [data-theme="dark"] .qb-page .modnav__back,
-[data-theme="dark"] .qb-page .uswitch__btn,
-[data-theme="dark"] .qb-page .uswitch__menu,
 [data-theme="dark"] .qb-page .notif-panel {
   background: var(--surface);
   border-color: var(--line);
@@ -1196,45 +1194,14 @@
 .modnav__side:not([hidden]) { display: flex; align-items: center; gap: 10px; position: relative; z-index: 41; }
 .modnav__inner { position: relative; z-index: 1; }
 
-/* demo user switcher */
-.uswitch { position: relative; }
-.uswitch__btn {
-  display: flex; align-items: center; gap: 9px;
-  border: 1px solid var(--qb-mist);
-  background: var(--qb-card);
-  border-radius: 999px; padding: 6px 14px 6px 6px;
-  cursor: pointer; font-family: var(--qb-font-body);
-  box-shadow: var(--qb-shadow);
-}
-.uswitch__avatar {
+/* notifications */
+.rating-modal__avatar {
   width: 32px; height: 32px; border-radius: 50%;
   background: linear-gradient(135deg, var(--qb-accent), var(--qb-primary));
   color: #fff; display: flex; align-items: center; justify-content: center;
   font-weight: 800; font-size: 0.9rem;
+  flex-shrink: 0;
 }
-.uswitch__avatar--sm { width: 26px; height: 26px; font-size: 0.8rem; }
-.uswitch__meta { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; }
-.uswitch__name { font-weight: 700; font-size: 0.85rem; color: var(--qb-ink); }
-.uswitch__hint { font-size: 0.68rem; color: var(--qb-slate); }
-.uswitch__menu {
-  position: absolute; right: 0; top: calc(100% + 8px);
-  width: 280px; max-height: 380px; overflow-y: auto;
-  background: var(--qb-card);
-  border: 1px solid var(--qb-line);
-  border-radius: 14px; box-shadow: 0 16px 44px rgba(23,58,82,.25);
-  padding: 10px; z-index: 320;
-}
-.uswitch__note { margin: 0 0 8px; font-size: 0.7rem; color: var(--qb-slate); background: rgba(226,232,240,.35); border-radius: 8px; padding: 7px 9px; }
-.uswitch__item {
-  display: flex; align-items: center; gap: 9px; width: 100%;
-  border: none; background: transparent; text-align: left;
-  padding: 8px 9px; border-radius: 9px; cursor: pointer;
-  font-family: var(--qb-font-body); font-size: 0.85rem; color: var(--qb-ink);
-}
-.uswitch__item:hover { background: rgba(128,197,255,.14); }
-.uswitch__meta-id { display: block; font-size: 0.72rem; color: var(--qb-slate); }
-
-/* notifications */
 .notif-bell { position: relative; }
 .notif-bell__btn {
   position: relative;

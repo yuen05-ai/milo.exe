@@ -371,14 +371,16 @@ const BORROW_ITEMS = [
   },
 ];
 
-/* ---------- Demo users (stable IDs; real accounts come with the backend) ----------
- * BORROW_USERS powers the Demo User Switcher. BORROW_CURRENT_USER is the default
- * identity for sessions created before the switcher existed (schema ≤ 2). */
+/* ---------- Users ----------
+ * BORROW_USERS is the stable identity list for mock catalogue owners and demo
+ * accounts (mirrors Account.SAMPLES in js/profile.js). The session identity is
+ * NOT switchable: it is always linked to the main profile — the logged-in
+ * Account (Account.current()) when one exists, otherwise the built-in default
+ * demo user. */
 
 const BORROW_USERS = [
-  // email = demo account this user mirrors to (Account.SAMPLES in js/profile.js).
-  // usr-demo-self maps to whichever account is currently logged in (resolved at
-  // notify time). Users without an email stay borrow-module-only.
+  // email = main-profile account this user mirrors to (Account.SAMPLES in
+  // js/profile.js). Users without an email stay borrow-module-only.
   { id: "usr-demo-self", name: "Kai Wen", displayId: "KaiWen_UUM", rating: 4.8, trips: 7, email: "current" },
   { id: "usr-aisyah", name: "Nur Aisyah", displayId: "Aisyah2399", rating: 4.9, trips: 23, email: "aisyah@student.uum.edu.my" },
   { id: "usr-weijian", name: "Lim Wei Jian", displayId: "Weijian07", rating: 4.7, trips: 15, email: "weijian@student.uum.edu.my" },
@@ -414,8 +416,6 @@ function borrowRefLink(ref) {
   return "quick-borrow.html";
 }
 
-const BORROW_CURRENT_USER = BORROW_USERS[0];
-
 /* Map a mock item owner display id (BORROW_OWNERS[].id) to a stable user id. */
 function borrowOwnerIdToUser(ownerId) {
   return BORROW_USERS.find((u) => u.displayId === ownerId) || null;
@@ -426,7 +426,6 @@ function borrowOwnerIdToUser(ownerId) {
  *   v1 (Phase V2.1): { wishlist: [] }
  *   v2 (Phase V2.2): { schema: 2, wishlist: [], listings: [], requests: [] }
  *   v3 (Phase V2.3): adds
- *     activeUserId          — current demo identity
  *     userWishlists         — { [userId]: [itemId] } (legacy `wishlist` migrates to usr-demo-self)
  *     txns                  — borrowing requests (borrow→owner workflow)
  *     reservations          — accepted, date-scoped inventory holds
@@ -465,9 +464,7 @@ const BorrowStore = {
       // migrate legacy shared wishlist to the original demo user
       data.userWishlists = { [BORROW_USERS[0].id]: data.wishlist };
     }
-    if (!data.activeUserId || !BORROW_USERS.some((u) => u.id === data.activeUserId)) {
-      data.activeUserId = BORROW_USERS[0].id;
-    }
+    delete data.activeUserId; // identity now comes from the main profile login
     // v4 (Phase V2.4): lifecycle fields. Existing txns gain safe defaults; no
     // handover/return confirmations are retroactively created.
     data.txns.forEach((t) => {
@@ -536,19 +533,17 @@ const BorrowStore = {
     }
   },
 
-  /* ---------- identity ---------- */
+  /* ---------- identity ----------
+   * Linked to the main profile: if an account is logged in there, mirror it
+   * (stable id = usr-demo-self so stored data keeps working, but name and
+   * email come from the logged-in account). Otherwise fall back to the
+   * default demo user. No in-module user switching. */
   currentUser() {
-    const data = this.load();
-    return BORROW_USERS.find((u) => u.id === data.activeUserId) || BORROW_USERS[0];
-  },
-
-  switchUser(userId) {
-    const data = this.load();
-    if (BORROW_USERS.some((u) => u.id === userId)) {
-      data.activeUserId = userId;
-      this.save();
+    const me = typeof Account !== "undefined" ? Account.current() : null;
+    if (me) {
+      return { ...BORROW_USERS[0], name: me.name || BORROW_USERS[0].name, email: me.email };
     }
-    return this.currentUser();
+    return BORROW_USERS[0];
   },
 
   userById(userId) {
@@ -861,8 +856,8 @@ const BorrowStore = {
   },
 
   /* ---------- notifications ----------
-   * Every notification is written to the borrow-module store (demo switcher)
-   * AND mirrored to the shared ProfileStore ("sape_punya_notifications") for
+   * Every notification is written to the borrow-module store AND mirrored to
+   * the shared ProfileStore ("sape_punya_notifications") for
    * the RECIPIENT's mapped email, so it reaches the site header bell and
    * profile.html#notifications — the same place as Lost & Found (LF.notify).
    * Entry shape matches ProfileStore entries: { id, type, text, date, read,
