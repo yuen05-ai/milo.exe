@@ -17,7 +17,7 @@
  *   sape_punya_accounts  — [{ email, name, faculty, location, verified, badges }]
  *   sape_punya_session   — { email } of the signed-in demo user
  *   sape_punya_profile   — editable profile fields (name, faculty, location…)
- *   sape_punya_activity  — demo lost/lend/borrow records for My Activity
+ *   sape_punya_activity  — demo lost/lend/borrow records for activity history
  *   sape_punya_reviews   — reviews keyed by transaction (one per reviewer)
  *   sape_punya_notifications — [{ id, type, text, date, read, link }]
  *   sape_punya_blocked   — [email] of blocked users
@@ -383,16 +383,34 @@ function renderAuth() {
   }
 
   area.innerHTML = `
-    <h2 class="auth-card__title">Sign in</h2>
+    <div class="auth-card__head">
+      <span class="auth-card__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 10 12 5 2 10l10 5 10-5z"/>
+          <path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/>
+        </svg>
+      </span>
+      <h2 class="auth-card__title">Sign in</h2>
+    </div>
     <p class="auth-status">Demo authentication — no password is collected or stored.</p>
     <form class="auth-form" id="signin-form" novalidate>
       <label class="auth-label" for="login-email">University email</label>
-      <input class="auth-input" id="login-email" type="email" autocomplete="email"
-        placeholder="you@student.uum.edu.my" aria-describedby="login-email-req">
+      <div class="auth-input-wrap">
+        <span class="auth-input__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="4" width="20" height="16" rx="2"/>
+            <path d="m22 7-10 6L2 7"/>
+          </svg>
+        </span>
+        <input class="auth-input" id="login-email" type="email" autocomplete="email"
+          placeholder="you@student.uum.edu.my" aria-describedby="login-email-req">
+      </div>
       <p class="auth-hint" id="login-email-req">Use your university email, e.g. <strong>you@${Account.DOMAINS[0]}</strong>.</p>
       <div id="login-result" class="auth-result" role="alert"></div>
-      <button class="btn-primary" id="login-btn" type="submit">Sign in</button>
-      <button class="btn-secondary btn-small" id="forgot-btn" type="button">Forgot password?</button>
+      <button class="btn-primary auth-card__submit" id="login-btn" type="submit">Sign in</button>
+      <button class="auth-forgot" id="forgot-btn" type="button">Forgot password?</button>
     </form>
     <details class="demo-accounts">
       <summary>Demo accounts</summary>
@@ -600,8 +618,6 @@ function renderOverview() {
   // Signed-in dashboard: hero banner + summary tiles.
   const unread = ProfileStore.unreadCount(me.email);
   const activity = ProfileStore.activity(me.email);
-  const activityCount =
-    activity.lostItems.length + activity.lending.length + activity.borrowing.length;
   const pet = typeof PetStore !== "undefined" ? PetStore.load(me.email) : null;
 
   // Points progress toward the next voucher (cheapest unredeemed one).
@@ -649,11 +665,6 @@ function renderOverview() {
         <p class="summary-tile__label">${t("ov_tile_points")}</p>
         <p class="summary-tile__value summary-tile__value--gold">${balance} <span>${t("pts")}</span></p>
         <p class="summary-tile__hint">${t("ov_tile_points_hint")}</p>
-      </a>
-      <a class="summary-tile" href="#" data-goto-tab="activity">
-        <p class="summary-tile__label">${t("ov_tile_activity")}</p>
-        <p class="summary-tile__value">${activityCount}</p>
-        <p class="summary-tile__hint">${activityCount ? t("ov_tile_activity_hint") : t("ov_tile_activity_empty")}</p>
       </a>
       <a class="summary-tile" href="#" data-goto-tab="reviews">
         <p class="summary-tile__label">${t("ov_tile_reviews")}</p>
@@ -740,89 +751,6 @@ function renderNotifTab() {
     showToast(t("nt_marked_all"));
     renderAll();
   });
-}
-
-/* ---------- My Activity ---------- */
-
-// Translates a structured { msgKey, params } field; falls back to plain text.
-function actText(field) {
-  if (field && typeof field === "object" && field.msgKey && typeof t === "function") {
-    let s = t(field.msgKey);
-    for (const [k, v] of Object.entries(field.params || {})) {
-      s = s.replaceAll("{" + k + "}", String(v));
-    }
-    return s;
-  }
-  return typeof field === "string" ? field : "";
-}
-
-function renderActivity() {
-  const wrap = document.getElementById("pview-activity");
-  if (!wrap) return;
-  const me = Account.current();
-  if (!me) { wrap.innerHTML = `<p class="tx-empty">${t("pf_signin_activity")}</p>`; return; }
-  const a = ProfileStore.activity(me.email);
-
-  // Item display name: structured nameKey (translated) or plain-text name.
-  const itemName = (x) => actText(x.nameKey ? { msgKey: x.nameKey } : (x.name || x.item || ""));
-
-  // Per-row icon emoji from the item's semantic state.
-  function actRowIcon(x) {
-    const key = x.statusKey || "";
-    if (key === "st_returned") return "✅";
-    if (key === "st_searching") return "🔎";
-    if (key === "st_lent_due" || key === "st_borrowing_due") return "📦";
-    if (key === "st_waiting_reply") return "⏳";
-    if (x.due) return "⏰";
-    return "📄";
-  }
-
-  // Status pill colour by semantic state (green done, indigo info,
-  // blue in-progress, amber waiting, grey deadline).
-  function actStatusTone(x) {
-    const key = x.statusKey || "";
-    if (key === "st_returned") return "ok";
-    if (key === "st_searching") return "info";
-    if (key === "st_lent_due" || key === "st_borrowing_due") return "prog";
-    if (key === "st_waiting_reply") return "wait";
-    return "muted";
-  }
-
-  const section = (title, items, tone, emptyText, linkLabel) => `
-    <section class="card act-card">
-      <div class="card__head">
-        <h2 class="card__title act-card__title">${title}</h2>
-      </div>
-      <ul class="act-list">
-        ${items.length ? items.map((x) => `
-          <li class="act-row">
-            <span class="act-row__icon">${actRowIcon(x)}</span>
-            <div class="act-row__main">
-              <p class="act-row__name">${esc(itemName(x))}</p>
-              <p class="act-row__date">${esc(x.date || x.due || "")}</p>
-            </div>
-            ${(x.statusKey || x.reasonKey || x.status || x.reason)
-              ? `<span class="act-row__status act-row__status--${actStatusTone(x)}">${esc(actText(x.statusKey ? { msgKey: x.statusKey, params: x.params } : (x.reasonKey ? { msgKey: x.reasonKey, params: x.params } : (x.status || x.reason))))}</span>` : ""}
-            ${x.link ? `<a class="act-row__link" href="${x.link}">${linkLabel || t("nt_open")} →</a>` : ""}
-          </li>`).join("")
-        : `<li class="act-empty">${emptyText}</li>`}
-      </ul>
-    </section>`;
-
-  wrap.innerHTML = `
-    <p class="activity-demo-note">${t("act_demo_note")}</p>
-    <div class="checkin-grid">
-      ${section(t("act_lost"), a.lostItems, null, t("act_lost_empty"))}
-      ${section(t("act_ai"), a.aiMatches, null, t("act_ai_empty"))}
-    </div>
-    <div class="checkin-grid">
-      ${section(t("act_lending"), a.lending, null, t("act_lending_empty"))}
-      ${section(t("act_borrowing"), a.borrowing, null, t("act_borrowing_empty"))}
-    </div>
-    <div class="checkin-grid">
-      ${section(t("act_pending"), a.pendingRequests, null, t("act_pending_empty"))}
-      ${section(t("act_deadlines"), a.deadlines, null, t("act_deadlines_empty"), t("act_view"))}
-    </div>`;
 }
 
 /* ---------- Reviews ---------- */
@@ -1008,6 +936,13 @@ function initProfileTabs() {
   if (publicViewEmail) showProfileTab("overview");
 }
 
+// Deep links change only the hash when already on this page (e.g. clicking
+// the header's notification bell from the Profile page), so follow hashchange.
+window.addEventListener("hashchange", () => {
+  const hash = (location.hash || "").replace("#", "");
+  if (hash && document.getElementById("pview-" + hash)) showProfileTab(hash);
+});
+
 function showProfileTab(name) {
   document.querySelectorAll("#profile-tabs .rewards-tab[data-view]").forEach((t) =>
     t.classList.toggle("is-active", t.dataset.view === name));
@@ -1028,20 +963,16 @@ function renderAll() {
     document.getElementById("auth-section").hidden = !!me;
     document.getElementById("profile-subtitle").textContent = me
       ? (typeof t === "function" ? t("pf_sub_signedin") : "Your campus account, activity, reputation and notifications.")
-      : (typeof t === "function" ? t("pf_sub_signedout") : "Sign in with your university email to access your campus profile.");
-    if (!me) { window.__authMode = "signin"; }
+      : (typeof t === "function" ? t("pf_sub_signedout") : "Sign in with your university email to access your campus profile.");    if (!me) { window.__authMode = "signin"; }
+    // Signed out: the sign-in card speaks for itself — hide the page
+    // title/subtitle ("Profile", "Sign in with your university email…").
+    document.querySelector(".page__title")?.classList.toggle("is-hidden-signed-out", !me);
+    document.getElementById("profile-subtitle")?.classList.toggle("is-hidden-signed-out", !me);
 
     renderAuth();
     renderOverview();
-    renderActivity();
     renderReviews();
     renderNotifTab();
-    if (me) {
-      const eb = document.getElementById("account-edit-btn");
-      const lb = document.getElementById("account-logout-btn");
-      if (eb) eb.onclick = () => openEditModal(me, ProfileStore.getProfile(me.email));
-      if (lb) lb.onclick = () => { Account.logout(); showToast("Logged out."); window.__authMode = "signin"; if (typeof buildHeader === "function") buildHeader(); renderAll(); };
-    }
   } catch (ex) {
     console.error(ex);
   }

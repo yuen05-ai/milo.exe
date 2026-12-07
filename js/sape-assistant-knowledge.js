@@ -12,7 +12,7 @@
  * Navigation actions use only routes that exist in the app:
  *  - lost-found.html (+#claims / #report modules exist as tabs)
  *  - quick-borrow.html (hash routes: #/browse, #/lend, #/listings, #/wishlist, #/post, #/inbox)
- *  - rewards.html, profile.html (+#activity / #notifications), my-pet.html, index.html
+ *  - rewards.html, profile.html (+#notifications), my-pet.html, index.html
  */
 "use strict";
 
@@ -35,7 +35,7 @@
     open_rewards:  { en: "Explore Rewards",     bm: "Lihat Ganjaran",           href: "rewards.html" },
     checkin:       { en: "Daily Check-in",      bm: "Daftar Masuk Harian",      href: "rewards.html" },
     open_profile:  { en: "Open Profile",        bm: "Buka Profil",              href: "profile.html" },
-    my_activity_pf:{ en: "Open My Activity",    bm: "Buka Aktiviti Saya",       href: "profile.html#activity" },
+    my_activity_pf:{ en: "Open Notifications", bm: "Buka Pemberitahuan",       href: "profile.html#notifications" },
     open_pet:      { en: "Open My Pet",         bm: "Buka Pet Saya",            href: "my-pet.html" },
     home:          { en: "Go to Home",          bm: "Ke Halaman Utama",         href: "index.html" },
   };

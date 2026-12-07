@@ -862,7 +862,7 @@ const I18N = {
     menu_profile: "Profile",
     menu_reset_demo: "Reset Demo",
     reset_title: "Reset demo?",
-    reset_message: "This will reset everything for this account: your pet and its care progress, points balance and history, vouchers, check-ins, referrals, notifications, activity, reviews and profile fields — so you can try the whole demo from scratch.",
+    reset_message: "This resets only Rewards data for this account: points balance and history, vouchers, daily check-ins, spin wheel and scratch card, and invite-friend progress. Your pet, profile, notifications and borrowing data are kept.",
     reset_cancel: "Cancel",
     reset_confirm: "Reset everything",
     reset_done: "Demo reset — everything is fresh again! 🐾",
@@ -1862,7 +1862,7 @@ const I18N = {
     menu_profile: "Profil",
     menu_reset_demo: "Set Semula Demo",
     reset_title: "Set semula demo?",
-    reset_message: "Ini akan menetapkan semula semua perkara untuk akaun ini: haiwan anda dan kemajuan penjagaannya, baki mata dan sejarah, baucar, daftar harian, rujukan, pemberitahuan, aktiviti, ulasan dan medan profil — supaya anda boleh cuba seluruh demo dari permulaan.",
+    reset_message: "Ini akan menetapkan semula data Ganjaran sahaja untuk akaun ini: baki mata dan sejarah, baucar, daftar harian, roda putar dan kad gores, serta kemajuan rujukan rakan. Haiwan peliharaan, profil, pemberitahuan dan data pinjaman anda dikekalkan.",
     reset_cancel: "Batal",
     reset_confirm: "Set semula semua",
     reset_done: "Demo telah diset semula — semuanya baharu semula! 🐾",
@@ -2248,7 +2248,7 @@ const I18N = {
     menu_profile: "个人资料",
     menu_reset_demo: "重置演示",
     reset_title: "重置演示？",
-    reset_message: "这将重置此账户的所有内容：宠物与照顾进度、积分余额与历史、优惠券、每日签到、推荐、通知、活动、评价和资料字段 — 让你从头体验整个演示。",
+    reset_message: "这将仅重置此账户的奖励相关数据：积分余额与历史、优惠券、每日签到、转盘与刮刮卡，以及邀请好友进度。宠物、个人资料、通知和借用数据会保留。",
     reset_cancel: "取消",
     reset_confirm: "重置全部",
     reset_done: "演示已重置 — 一切恢复初始！🐾",
@@ -2709,6 +2709,7 @@ function buildHeader() {
             <div class="account-menu__dropdown" hidden>
               <a class="account-menu__item" href="profile.html" data-i18n="menu_profile">${t("menu_profile")}</a>
               <button class="account-menu__item account-menu__item--danger" id="reset-demo-btn" data-i18n="menu_reset_demo">${t("menu_reset_demo")}</button>
+              <button class="account-menu__item account-menu__item--danger" id="menu-logout-btn" data-i18n="acct_logout">${t("acct_logout")}</button>
             </div>
           </div>
         </div>
@@ -2756,6 +2757,13 @@ function buildHeader() {
       closeMenu();
       openResetDemoModal();
     });
+    menuDrop.querySelector("#menu-logout-btn")?.addEventListener("click", () => {
+      closeMenu();
+      localStorage.removeItem("sape_punya_session"); // same key Account.logout() clears
+      showToast(typeof t === "function" ? t("acct_logout") : "Logged out.");
+      // Go to the sign-in page (profile.html renders the auth card when signed out)
+      window.location.href = "profile.html";
+    });
   }
 
   applyLanguage();
@@ -2764,6 +2772,13 @@ function buildHeader() {
   renderNotifBadge();
   document.addEventListener("rewards:changed", renderPoints);
   document.addEventListener("profile:changed", renderNotifBadge);
+
+  // Notification bell: on profile.html itself the link only re-sets the same
+  // hash (no hashchange event), so switch to the Notifications tab directly.
+  host.querySelector(".notif-bell")?.addEventListener("click", () => {
+    if (!document.getElementById("profile-main")) return; // other pages: normal navigation
+    if (typeof showProfileTab === "function") showProfileTab("notifications");
+  });
 }
 
 // Unread notification count in the header. profile.js provides the exact
@@ -2805,10 +2820,11 @@ function renderPoints() {
 }
 
 /* ---------- Reset Demo (account menu) ----------
- * Full demo reset for the signed-in account: removes the pet and care
- * progress AND all demo data (points ledger, vouchers, check-in history,
- * referrals, notifications, activity, reviews, profile fields, daily games)
- * so every feature can be tried from scratch. Other accounts are untouched. */
+ * Resets ONLY Rewards-related demo data for the signed-in account:
+ * points ledger (incl. vouchers, check-ins/streaks, invite-friend rewards),
+ * daily game limits (spin wheel / scratch card) and referral claims.
+ * My Pet, profile, notifications, activity, reviews, Lost & Found,
+ * Smart Borrowing data and the login session are left untouched. */
 function openResetDemoModal() {
   let modal = document.getElementById("reset-demo-modal");
   if (!modal) {
@@ -2838,30 +2854,22 @@ function openResetDemoModal() {
   modal.hidden = false;
   modal.querySelector("#reset-demo-confirm").onclick = () => {
     modal.hidden = true;
-    const me = (typeof Account !== "undefined" && Account.current()) || null;
-    if (!me) { showToast("Sign in first."); return; }
-    const email = me.email;
+    // Resolve the account directly from the session store: profile.js (which
+    // defines Account) is not loaded on every page, e.g. rewards.html where
+    // the daily games live — so Account.current() would be undefined there.
+    let email = "guest"; // signed-out users play daily games as "guest"
+    try {
+      const raw = localStorage.getItem("sape_punya_session");
+      if (raw) {
+        const sess = JSON.parse(raw);
+        if (sess && sess.email) email = sess.email;
+      }
+    } catch (e) { /* no/corrupt session → guest */ }
 
-    // 1. Pet + care progress
-    if (typeof PetStore !== "undefined" && PetStore.reset) PetStore.reset(petAccountId(me));
-
-    // 2. Points ledger: vouchers, check-ins, streaks, referrals, history
+    // 1. Points ledger: points, vouchers, check-ins/streaks, spend history
     localStorage.removeItem(Store.KEY);
 
-    // 3. Per-account profile demo stores
-    ["sape_punya_notifications", "sape_punya_activity", "sape_punya_reviews",
-     "sape_punya_profile"].forEach((key) => {
-      try {
-        const raw = localStorage.getItem(key);
-        if (!raw) return;
-        const all = JSON.parse(raw);
-        // stores are keyed by email (or wrapped objects keyed by email)
-        delete all[email];
-        localStorage.setItem(key, JSON.stringify(all));
-      } catch (e) { /* ignore malformed */ }
-    });
-
-    // 4. Daily games (spin/scratch limits) keyed per account
+    // 2. Daily games (spin wheel / scratch card limits) keyed per account
     try {
       const raw = localStorage.getItem(DAILY_GAMES_KEY);
       if (raw) {
@@ -2870,20 +2878,29 @@ function openResetDemoModal() {
       }
     } catch (e) { /* ignore */ }
 
-    // 5. Referrals store: drop this account's referral records
+    // 3. Referrals store: drop this account's invite-friend records
     try {
       if (typeof saveReferrals === "function" && typeof referralsAll === "function") {
         const d = referralsAll();
         delete d.claimedBy[email];
+        delete d.claimedFor[email];
         saveReferrals(d);
       }
     } catch (e) { /* ignore */ }
 
+    // Pet, profile, notifications, activity, reviews, Lost & Found,
+    // Smart Borrowing stores and the login session are intentionally NOT reset.
+
     showToast(t("reset_done"));
-    document.dispatchEvent(new CustomEvent("pet:reset"));
     document.dispatchEvent(new CustomEvent("rewards:changed"));
     document.dispatchEvent(new CustomEvent("profile:changed"));
     if (typeof renderAll === "function") renderAll();
+    // Rewards page: the spin/scratch bento cards read dailyGamesFor() inside
+    // renderDailyLogin, so re-render the active view to clear "Come back tomorrow".
+    if (document.getElementById("rewards-tabs") && typeof showView === "function") {
+      const active = document.querySelector(".rewards-tab.is-active")?.dataset.view;
+      showView(active || "checkin");
+    }
   };
 }
 
@@ -4114,6 +4131,13 @@ function openScratchCard() {
 
   overlay.hidden = false;
   initScratchCanvas();
+  // Already claimed today: the silver layer is gone, so tell the user why
+  // they can't scratch instead of showing the default instruction.
+  document.querySelector(".scratch-modal__hint").textContent = scratchRevealed
+    ? "You've already scratched today. Come back tomorrow for a new card!"
+    : "Rub the silver layer with your mouse or finger to reveal the reward.";
+  const canvasEl = document.getElementById("scratch-canvas");
+  if (canvasEl) canvasEl.style.pointerEvents = scratchRevealed ? "none" : "";
   if (scratchRevealed) {
     // show the fully revealed card for an already-claimed day
     if (scratchCtx) scratchCtx.clearRect(0, 0, 280, 160);
@@ -4317,7 +4341,8 @@ document.addEventListener("DOMContentLoaded", () => {
       revealScratch();
     });
     document.getElementById("scratch-close")?.addEventListener("click", closeScratchCard);
-    document.getElementById("scratch-reveal")?.addEventListener("click", revealScratch);
+    // "Reveal reward" button removed from the modal — rubbing the silver
+    // layer reveals the prize (auto-reveals at ~50% scratched).
 
     // Invite Friends popup
     document.getElementById("invite-open-btn")?.addEventListener("click", openInviteModal);
