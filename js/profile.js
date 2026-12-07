@@ -758,8 +758,20 @@ function renderActivity() {
   // Item display name: structured nameKey (translated) or plain-text name.
   const itemName = (x) => actText(x.nameKey ? { msgKey: x.nameKey } : (x.name || x.item || ""));
 
-  // Per-row icon emoji from the item's semantic state.
+  // Real product photos (from the shared demo catalogue) keyed by item nameKey.
+  const ACT_ITEM_PHOTOS = {
+    item_student_card: "images/lost-found/student-id-card-holder.jpg",
+    item_black_umbrella: "images/lost-found/black-umbrella.jpg",
+    item_calculator: "images/borrow-items/calculator.png",
+    item_hdmi: "images/borrow-items/hdmi-cable.png",
+    item_hdmi_return: "images/borrow-items/hdmi-cable.png",
+    item_racket: "images/borrow-items/badminton-racket.png",
+  };
+
+  // Per-row icon: real item photo when known, otherwise the state emoji.
   function actRowIcon(x) {
+    const photo = ACT_ITEM_PHOTOS[x.nameKey];
+    if (photo) return `<img class="act-row__photo" src="${photo}" alt="">`;
     const key = x.statusKey || "";
     if (key === "st_returned") return "✅";
     if (key === "st_searching") return "🔎";
