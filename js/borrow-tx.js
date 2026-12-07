@@ -796,10 +796,10 @@ const BorrowTx = {
   },
 
   showRequestsView() {
-    // V2.7.7: Community Requests merged into the Post a Request tab
+    // V2.7.8: Community Requests and Post a Request merged into one tab
     location.hash = "#/post";
     BorrowModule.showWorkspaceChrome();
-    this.showTab("post");
+    BorrowModule.showTab("post");
   },
 
   /* ================= Messages ================= */

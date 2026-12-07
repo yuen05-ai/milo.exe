@@ -100,11 +100,11 @@ const BorrowModule = {
    * Three top-level views: landing (bento), quickborrow, workspace.
    * The workspace contains six tabs; only one tab's content is visible.
    * Hash routing: #/landing, #/quickborrow, #/browse, #/lend, #/listings,
-   * #/wishlist, #/requests, #/post — plus deep links #/activity, #/inbox,
-   * #/rewards for routes removed from the tab bar. */
+   * #/wishlist, #/post — plus deep links #/activity, #/inbox, #/rewards for
+   * routes removed from the tab bar; #/requests aliases to #/post. */
 
-  VIEWS: ["browse", "lend", "listings", "wishlist", "requests", "post"],
-  ROUTE_ALIASES: { activity: "listings", inbox: "listings", rewards: "listings" },
+  VIEWS: ["browse", "lend", "listings", "wishlist", "post"],
+  ROUTE_ALIASES: { activity: "listings", inbox: "listings", rewards: "listings", requests: "post" },
 
   currentTab: "browse",
 
@@ -132,7 +132,7 @@ const BorrowModule = {
     this.hideViews();
     // workspace content lives in the shared browse/lend/requests sections
     const map = { browse: "browse", lend: "view-lend", listings: "view-activity",
-                  wishlist: "view-wishlist", requests: "view-requests", post: "view-requests" };
+                  wishlist: "view-wishlist", post: "view-requests" };
     const target = map[name];
     if (target === "browse") {
       const ws = document.getElementById("view-workspace");
@@ -146,8 +146,7 @@ const BorrowModule = {
     }
     if (name === "wishlist") this.renderWishlist();
     if (name === "listings") { this.renderMyListings(); BorrowTx.renderActivityPanels(); BorrowRewards.renderMyReports(); }
-    if (name === "requests") this.renderRequests();
-    if (name === "post") { BorrowModule.openRequestForm(null); }
+    if (name === "post") this.renderRequests();
     this.updateTabStates();
     if (location.hash !== "#/" + name) history.replaceState(null, "", "#/" + name);
   },
@@ -213,7 +212,6 @@ const BorrowModule = {
       { key: "lend", label: t("sb_tab_lend") },
       { key: "listings", label: t("sb_tab_listings") },
       { key: "wishlist", label: t("sb_tab_wishlist") },
-      { key: "requests", label: t("sb_tab_requests") },
       { key: "post", label: t("sb_tab_post") },
     ];
     wrap.innerHTML = tabs.map((v) =>
@@ -1391,7 +1389,17 @@ const BorrowModule = {
   },
 
   openRequestForm(existing) {
-    // V2.7: view visibility is handled by showTab("post") before this runs
+    // V2.7.8: ensure the Community Requests view is visible (callers may be in
+    // browse / quickborrow / smart-search views), without re-rendering the grid
+    const reqView = document.getElementById("view-requests");
+    if (!reqView || reqView.hidden) {
+      this.showWorkspaceChrome();
+      this.hideViews();
+      reqView.hidden = false;
+      this.currentTab = "post";
+      this.updateTabStates();
+      history.replaceState(null, "", "#/post");
+    }
     const shell = document.getElementById("request-form-shell");
     shell.hidden = false;
     this.editingRequestId = existing ? existing.id : null;
