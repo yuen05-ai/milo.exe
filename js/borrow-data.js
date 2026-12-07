@@ -518,11 +518,9 @@ const BorrowStore = {
       data.v5HistoryBackfillMarked = true;
     }
     data.schema = this.SCHEMA;
-    // v6 (account-scoped sessions): the stored activeUserId is ignored — the
-    // current user is derived from the signed-in account on every call (see
-    // currentUser()), so switching accounts in the header switches identities
-    // without leaking one account's txns/wishlist into another's view.
-    data.sessionActiveUserId = null;
+    // v6 (account-scoped sessions): the active identity is NOT stored in the
+    // borrow store at all — currentUser() derives it from the global account
+    // session on every call, so the header is the single source of truth.
     this._cache = data;
     this.save();
     return data;
@@ -543,27 +541,35 @@ const BorrowStore = {
   },
 
   /* ---------- identity ----------
-   * The session user is derived from the signed-in account (Account.current()):
-   * - roster emails (Account.SAMPLES / BORROW_USERS entries with an email)
-   *   map to their BORROW_USERS identity;
-   * - any other signed-in email gets a stable on-the-fly borrow user derived
-   *   from the email, so a new account is NOT "Kai Wen";
-   * - signed-out visitors fall back to the first roster user (demo switcher).
-   * switchUser() still works: it overrides the derived identity for the
-   * session (data.sessionActiveUserId), which is what the Demo User Switcher
-   * sets. */
+   * SINGLE SOURCE OF TRUTH: the global account session (the header account
+   * menu's Switch Demo User is the only switcher). currentUser() resolves in
+   * this order:
+   * 1. the signed-in account's email mapped to a roster user (direct email
+   *    match, then the account's stable `borrowUserId` tag written by
+   *    demoSwitchToUser);
+   * 2. any other signed-in email → a stable on-the-fly borrow user derived
+   *    from the email, so a new account is NOT "Kai Wen";
+   * 3. signed-out visitors → the default roster user (demo browsing only;
+   *    writes still carry a real identity via the derived account).
+   * There is NO borrow-module identity override: every page and every module
+   * resolves the same identity from the same session, and a refresh restores
+   * it automatically because it is derived, not stored. */
   currentUser() {
     this.load();
-    // Demo User Switcher override (kept working, session-scoped)
-    if (this._sessionOverride && BORROW_USERS.some((u) => u.id === this._sessionOverride)) {
-      return BORROW_USERS.find((u) => u.id === this._sessionOverride);
-    }
-    const me = (typeof Account !== "undefined" && Account.current()) || null;
+    const me = (typeof Account !== "undefined" && Account.current())
+      || (typeof currentAccount === "function" && currentAccount())
+      || null;
     if (me) {
       const email = String(me.email).toLowerCase();
-      const mapped = BORROW_USERS.find((u) => u.email && u.email.toLowerCase() === email);
+      // 1a. direct roster email match
+      let mapped = BORROW_USERS.find((u) => u.email && u.email !== "current" && u.email.toLowerCase() === email);
+      // 1b. stable borrowUserId tag (demoSwitchToUser stamps this on the
+      // account, including for email-less personas like Danish Hakim)
+      if (!mapped && me.borrowUserId) {
+        mapped = BORROW_USERS.find((u) => u.id === me.borrowUserId);
+      }
       if (mapped) return mapped;
-      // stable per-account user, created on the fly from the account
+      // 2. stable per-account user derived from the email
       const id = "usr-acct-" + email.replace(/[^a-z0-9]+/g, "-");
       if (!this._acctUser || this._acctUser.id !== id) {
         this._acctUser = {
@@ -578,30 +584,32 @@ const BorrowStore = {
       }
       return this._acctUser;
     }
-    // signed out: demo default (switcher still usable)
-    const data = this.load();
-    const chosen = this._sessionOverride ||
-      (data.sessionActiveUserId && BORROW_USERS.some((u) => u.id === data.sessionActiveUserId)
-        ? data.sessionActiveUserId : null);
-    return BORROW_USERS.find((u) => u.id === chosen) || BORROW_USERS[0];
-  },
-
-  switchUser(userId) {
-    this.load();
-    if (BORROW_USERS.some((u) => u.id === userId)) {
-      // session-scoped override of the account-derived identity
-      this._sessionOverride = userId;
-    }
-    return this.currentUser();
+    // 3. signed out: demo default (no override storage — identity is derived)
+    return BORROW_USERS[0];
   },
 
   userById(userId) {
     return BORROW_USERS.find((u) => u.id === userId) || null;
   },
 
-  /* Resolve the stable owner user for any catalogue item (mock or user-published). */
+  /* Resolve the stable owner user for any catalogue item (mock or user-published).
+   * Legacy user listings may carry older identity formats (displayId or
+   * "usr-demo-self"); resolve them safely instead of inventing an owner. */
   ownerOfItem(item) {
-    if (item.own) return this.userById(item.ownerId) || this.currentUser();
+    if (item.own) {
+      const byId = this.userById(item.ownerId);
+      if (byId) return byId;
+      // legacy: ownerId stored as a displayId (e.g. "Aisyah2399")
+      const byDisplay = BORROW_USERS.find((u) => u.displayId === item.ownerId);
+      if (byDisplay) return byDisplay;
+      // legacy: "usr-demo-self" mirrored whoever was signed in when the
+      // listing was created — resolve through the stored email if present
+      if (item.ownerId === "usr-demo-self" && item.ownerEmail) {
+        const byEmail = BORROW_USERS.find((u) => u.email && u.email.toLowerCase() === String(item.ownerEmail).toLowerCase());
+        if (byEmail) return byEmail;
+      }
+      return this.currentUser();
+    }
     const mapped = borrowOwnerIdToUser(item.owner);
     return mapped || { id: "usr-unknown-" + item.id, name: item.owner, displayId: item.owner, rating: item.rating || "—" };
   },

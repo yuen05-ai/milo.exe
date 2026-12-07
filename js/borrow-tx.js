@@ -85,59 +85,6 @@ const BorrowTx = {
 
   me() { return BorrowStore.currentUser(); },
 
-  /* ================= Demo User Switcher ================= */
-
-  buildUserSwitcher() {
-    const wrap = document.getElementById("user-switcher");
-    if (!wrap) return;
-    const me = this.me();
-    const others = BORROW_USERS.filter((u) => u.id !== me.id);
-    // re-render safe: rebuild the whole widget each call (button + menu)
-    wrap.innerHTML = `
-      <button type="button" class="uswitch__btn" id="uswitch-btn"
-        aria-haspopup="menu" aria-expanded="false" title="Demo user switcher (simulated — not real authentication)">
-        <span class="uswitch__avatar">${me.name.charAt(0)}</span>
-        <span class="uswitch__meta">
-          <span class="uswitch__name">${me.name}</span>
-          <span class="uswitch__hint">Demo user ▾</span>
-        </span>
-      </button>
-      <div class="uswitch__menu" id="uswitch-menu" role="menu" hidden>
-        <p class="uswitch__note">Demo mode: switching simulates another student's view on this device.
-        Not real authentication.</p>
-        ${others.map((u) => `
-          <button type="button" role="menuitem" class="uswitch__item" data-uid="${u.id}">
-            <span class="uswitch__avatar uswitch__avatar--sm">${u.name.charAt(0)}</span>
-            <span><strong>${u.name}</strong> <span class="uswitch__meta-id">${u.displayId} · ★ ${u.rating}</span></span>
-          </button>`).join("")}
-      </div>`;
-
-    const btn = document.getElementById("uswitch-btn");
-    const menu = document.getElementById("uswitch-menu");
-    btn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      const open = !menu.hidden;
-      menu.hidden = open;
-      btn.setAttribute("aria-expanded", String(!open));
-    });
-    document.addEventListener("click", (e) => {
-      if (!menu.hidden && !menu.contains(e.target) && e.target !== btn) {
-        menu.hidden = true;
-        btn.setAttribute("aria-expanded", "false");
-      }
-    });
-    menu.querySelectorAll("[data-uid]").forEach((b) => {
-      b.addEventListener("click", () => {
-        BorrowStore.switchUser(b.dataset.uid);
-        BorrowModule.onUserSwitched();
-        this.rerenderAll();
-        this.buildUserSwitcher(); // refresh the label to the new identity
-        menu.hidden = true;
-        btn.setAttribute("aria-expanded", "false");
-      });
-    });
-  },
-
   /* ================= Notifications ================= */
 
   /* open a ref string like "txn:xxx" / "conv:xxx" / "offer:xxx" */
@@ -345,9 +292,15 @@ const BorrowTx = {
     errEl.hidden = true;
     const fail = (msg) => { errEl.textContent = msg; errEl.hidden = false; return false; };
 
+    // Permission + ownership re-check at submit time (identity may have
+    // changed since the form was opened): the borrower is always the
+    // currently signed-in user; the owner is the item's actual owner. Never
+    // allow the current user to be both sides of the transaction.
     const me = this.me();
     const owner = BorrowStore.ownerOfItem(item);
+    if (!owner || !owner.id) return fail(t("tx_item_gone"));
     if (owner.id === me.id) return fail(t("tx_own_item"));
+    if (BorrowStore.isOwnListing(item.id)) return fail(t("tx_own_item"));
 
     const qty = Number(document.getElementById("bform-qty").value);
     const date = document.getElementById("bform-date").value;
@@ -1169,6 +1122,4 @@ function t_participant(txn, user) {
   return txn && user && (txn.borrowerId === user.id || txn.ownerId === user.id);
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-  BorrowTx.buildUserSwitcher();
-});
+

@@ -2805,7 +2805,7 @@ function demoSwitchToUser(userId) {
   }
   // Reset in-memory caches so every module re-derives from the new identity
   if (typeof Store !== "undefined") Store._wrap = null;
-  if (typeof BorrowStore !== "undefined") BorrowStore._sessionOverride = null;
+  if (typeof BorrowStore !== "undefined") BorrowStore._acctUser = null;
   document.dispatchEvent(new CustomEvent("session:changed"));
   return { ok: true, user: u, email };
 }

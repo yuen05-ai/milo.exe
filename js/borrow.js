@@ -915,6 +915,10 @@ const BorrowModule = {
     body.querySelector("[data-manage-delete]")?.addEventListener("click", () => {
       this.closeDetails();
       const del = BorrowStore.findItem(itemId);
+      // ownership enforced against the CURRENT identity
+      const listing = BorrowStore.load().listings.find((l) => l.id === itemId);
+      const meNow = BorrowStore.currentUser();
+      if (listing && listing.ownerId !== meNow.id) { this.toast(t("toast_own_edit")); return; }
       this.confirm(t("dlg_del_title"), `“${del ? del.name : t("sb_this_listing")}${t("dlg_del_body_pre")}`, () => {
         BorrowStore.deleteListing(itemId);
         this.refreshCatalogue();
@@ -1212,6 +1216,10 @@ const BorrowModule = {
     const status = document.getElementById("lend-status").checked ? "available" : "unavailable";
 
     if (this.editingListingId) {
+      // ownership enforced here: only the listing's owner can edit it
+      const editing = BorrowStore.load().listings.find((l) => l.id === this.editingListingId);
+      if (!editing) { this.toast(t("toast_gone")); return; }
+      if (editing.ownerId !== user.id) { this.toast(t("tx_only_participant")); return; }
       BorrowStore.updateListing(this.editingListingId, {
         name, category, sub,
         brand: get("lend-brand"), model: get("lend-model"), specs: get("lend-specs"),
@@ -1228,6 +1236,7 @@ const BorrowModule = {
         id: BorrowStore.newId("it"),
         own: true,
         ownerId: user.id,
+        ownerEmail: user.email || null, // stable identity for legacy resolution
         ownerName: user.name,
         ownerRating: user.rating,
         ownerTrips: user.trips,
@@ -1297,6 +1306,11 @@ const BorrowModule = {
       this.toast(t("toast_own_edit"));
       return;
     }
+    // ownership enforced here, against the CURRENT identity: a stale open
+    // page must not let one demo user edit another user's listing
+    const listing = BorrowStore.load().listings.find((l) => l.id === itemId);
+    const me = BorrowStore.currentUser();
+    if (listing && listing.ownerId !== me.id) { this.toast(t("toast_own_edit")); return; }
     this.openLendForm(item);
   },
 
@@ -1884,6 +1898,18 @@ const BorrowModule = {
         <p class="grid-empty__title">Select a conversation</p>
         <p class="grid-empty__text">Your messages about items and borrowing requests will appear here.</p></div>`;
     }
+    // close any open item/details modal belonging to the previous user
+    const itemModal = document.getElementById("item-modal");
+    if (itemModal) itemModal.hidden = true;
+    // close borrow-form / collection / offer modals from BorrowTx
+    ["borrow-form-modal", "collection-modal", "offer-modal"].forEach((id) => {
+      const m = document.getElementById(id);
+      if (m) m.hidden = true;
+    });
+    this.refreshCatalogue();
+    this.renderMyListings();
+    BorrowTx.rerenderAll();
+    this.renderRequests();
     this.toast(`Now viewing as ${BorrowStore.currentUser().name} (demo switch).`);
   },
 
@@ -1900,3 +1926,10 @@ const BorrowModule = {
 };
 
 document.addEventListener("DOMContentLoaded", () => BorrowModule.init());
+
+/* Global identity switch (header account menu → Switch Demo User): the
+ * borrow module has no identity of its own — re-derive everything from the
+ * global session and re-render, without a page reload. */
+document.addEventListener("session:changed", () => {
+  if (typeof BorrowModule.onUserSwitched === "function") BorrowModule.onUserSwitched();
+});

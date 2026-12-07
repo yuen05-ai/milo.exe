@@ -179,6 +179,8 @@ const BorrowLife = {
     const t = BorrowStore.findTxn(txnId);
     if (!t || !this.activeLike(t)) return false;
     const me = BorrowStore.currentUser();
+    // permission enforced here, not only in the UI
+    if (t.borrowerId !== me.id) { BorrowModule.toast("Only the borrower can request an extension."); return false; }
     const ext = {
       id: BorrowStore.newId("ext"),
       requestedBy: me.id,

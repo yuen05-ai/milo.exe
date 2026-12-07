@@ -94,6 +94,19 @@ body {
 .brand__word-sape { color: #1d4fc4; }
 .brand__word-punya { color: #f5a623; }
 
+/* Dark mode: blue pill buttons (index.html CTAs, module cards) — slightly
+ * deeper gradient + tighter glow so they don't glow too bright on dark bg */
+[data-theme="dark"] .btn-primary,
+[data-theme="dark"] .btn-bento {
+  background: linear-gradient(180deg, #3b7bf0, #2258c8);
+  box-shadow: 0 4px 16px rgba(29, 79, 196, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+[data-theme="dark"] .btn-primary:hover:not(:disabled),
+[data-theme="dark"] .btn-bento:hover:not(:disabled) {
+  background: linear-gradient(180deg, #4d8df5, #2f6fed);
+  box-shadow: 0 8px 22px rgba(77, 141, 245, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
 [data-theme="dark"] .brand__word-sape { color: #7aa8ff; }
 
 @media (max-width: 420px) {
@@ -873,14 +886,20 @@ a.rewards-tab { text-decoration: none; display: inline-block; }
   border: none;
   border-radius: 999px;
   padding: 11px 24px;
-  font-weight: 700;
+  font-weight: 800;
   font-size: 0.95rem;
   cursor: pointer;
-  background: var(--brand);
+  background: linear-gradient(180deg, #4d8df5, #2f6fed);
   color: #fff;
+  box-shadow: 0 4px 14px rgba(47, 111, 237, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transition: background 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
 }
 
-.btn-primary:hover:not(:disabled) { background: var(--brand-deep); }
+.btn-primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #3d7ef0, #1d4fc4);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(47, 111, 237, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
 
 .btn-primary:disabled {
   background: #c8d3e2;
@@ -2929,12 +2948,17 @@ input.auth-input:focus-visible {
   font-weight: 800;
   font-size: 0.95rem;
   cursor: pointer;
-  background: #2f6fed;
+  background: linear-gradient(180deg, #4d8df5, #2f6fed);
   color: #fff;
-  transition: background 0.15s ease, transform 0.12s ease;
+  box-shadow: 0 4px 14px rgba(47, 111, 237, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transition: background 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
 }
 
-.btn-bento:hover:not(:disabled) { background: #1d4fc4; transform: translateY(-1px); }
+.btn-bento:hover:not(:disabled) {
+  background: linear-gradient(180deg, #3d7ef0, #1d4fc4);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(47, 111, 237, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
 
 .btn-bento:disabled { background: var(--brand-soft); color: var(--ink-soft); cursor: not-allowed; }
 
