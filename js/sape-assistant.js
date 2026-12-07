@@ -303,8 +303,7 @@
     root.querySelector("[data-as-close]").addEventListener("click", () => launcher.close());
     root.querySelector("[data-as-clear]").addEventListener("click", () => {
       clear();
-      this.renderConversation();
-      this.pushWelcome();
+      this.renderConversation(); // re-adds the welcome when history is empty
     });
     root.querySelector("[data-as-form]").addEventListener("submit", (e) => {
       e.preventDefault();
