@@ -371,40 +371,35 @@ const BORROW_ITEMS = [
   },
 ];
 
-/* ---------- Users ----------
- * BORROW_USERS is the stable identity list for mock catalogue owners and demo
- * accounts (mirrors Account.SAMPLES in js/profile.js). The session identity is
- * NOT switchable: it is always linked to the main profile — the logged-in
- * Account (Account.current()) when one exists, otherwise the built-in default
- * demo user. */
+/* ---------- Demo users (stable IDs; real accounts come with the backend) ----------
+ * BORROW_USERS powers the Demo User Switcher. BORROW_CURRENT_USER is the default
+ * identity for sessions created before the switcher existed (schema ≤ 2). */
 
 const BORROW_USERS = [
-  // email = main-profile account this user mirrors to (Account.SAMPLES in
-  // js/profile.js). Demo-only owners get a demo mailbox so their mirrored
-  // notifications land in a predictable per-account bucket of the shared
-  // ProfileStore — visible when that demo account is logged in via the
-  // profile sign-in (Account.SAMPLES can be extended in one place).
+  // email = demo account this user mirrors to (Account.SAMPLES in js/profile.js).
+  // usr-demo-self maps to whichever account is currently logged in (resolved at
+  // notify time). Users without an email stay borrow-module-only.
   { id: "usr-demo-self", name: "Kai Wen", displayId: "KaiWen_UUM", rating: 4.8, trips: 7, email: "current" },
   { id: "usr-aisyah", name: "Nur Aisyah", displayId: "Aisyah2399", rating: 4.9, trips: 23, email: "aisyah@student.uum.edu.my" },
   { id: "usr-weijian", name: "Lim Wei Jian", displayId: "Weijian07", rating: 4.7, trips: 15, email: "weijian@student.uum.edu.my" },
-  { id: "usr-danish", name: "Danish Hakim", displayId: "Danish.03", rating: 4.8, trips: 31, email: "danish@student.uum.edu.my" },
-  { id: "usr-meiling", name: "Choo Mei Ling", displayId: "MeiLing_2", rating: 5.0, trips: 12, email: "meiling@student.uum.edu.my" },
-  { id: "usr-arvind", name: "Arvind Sivakumar", displayId: "Arvind_S", rating: 4.6, trips: 9, email: "arvind@student.uum.edu.my" },
-  { id: "usr-siti", name: "Siti Nurhaliza", displayId: "SitiNur_88", rating: 4.8, trips: 20, email: "siti@student.uum.edu.my" },
+  { id: "usr-danish", name: "Danish Hakim", displayId: "Danish.03", rating: 4.8, trips: 31 },
+  { id: "usr-meiling", name: "Choo Mei Ling", displayId: "MeiLing_2", rating: 5.0, trips: 12 },
+  { id: "usr-arvind", name: "Arvind Sivakumar", displayId: "Arvind_S", rating: 4.6, trips: 9 },
+  { id: "usr-siti", name: "Siti Nurhaliza", displayId: "SitiNur_88", rating: 4.8, trips: 20 },
 ];
 
-/* Resolve a borrow user's notification email for the SHARED notification
- * store. The logged-in account always resolves to its own email (notifications
- * are never attributed to a demo identity). Demo owners resolve to their
- * demo mailbox. Users with no email mapping stay borrow-module-only. */
+/* Resolve a borrow user's notification email:
+ * - "current"  -> the logged-in account (usr-demo-self plays the session user)
+ * - a fixed address -> that Account.SAMPLES demo account
+ * - undefined -> null (notifications stay inside the borrow module only) */
 function borrowUserEmail(userId) {
   const u = BORROW_USERS.find((x) => x.id === userId);
-  if (!u) return null;
+  if (!u || !u.email) return null;
   if (u.email === "current") {
     const me = typeof Account !== "undefined" ? Account.current() : null;
     return me ? me.email : null;
   }
-  return u.email || null;
+  return u.email;
 }
 
 /* Shared hash link for a borrow notification ref ("txn:x" / "conv:x" /
@@ -419,6 +414,8 @@ function borrowRefLink(ref) {
   return "quick-borrow.html";
 }
 
+const BORROW_CURRENT_USER = BORROW_USERS[0];
+
 /* Map a mock item owner display id (BORROW_OWNERS[].id) to a stable user id. */
 function borrowOwnerIdToUser(ownerId) {
   return BORROW_USERS.find((u) => u.displayId === ownerId) || null;
@@ -429,6 +426,7 @@ function borrowOwnerIdToUser(ownerId) {
  *   v1 (Phase V2.1): { wishlist: [] }
  *   v2 (Phase V2.2): { schema: 2, wishlist: [], listings: [], requests: [] }
  *   v3 (Phase V2.3): adds
+ *     activeUserId          — current demo identity
  *     userWishlists         — { [userId]: [itemId] } (legacy `wishlist` migrates to usr-demo-self)
  *     txns                  — borrowing requests (borrow→owner workflow)
  *     reservations          — accepted, date-scoped inventory holds
@@ -441,7 +439,7 @@ function borrowOwnerIdToUser(ownerId) {
 
 const BorrowStore = {
   KEY: "milo_borrow_v1",
-  SCHEMA: 5,
+  SCHEMA: 6,
   _cache: null,
 
   load() {
@@ -467,7 +465,9 @@ const BorrowStore = {
       // migrate legacy shared wishlist to the original demo user
       data.userWishlists = { [BORROW_USERS[0].id]: data.wishlist };
     }
-    delete data.activeUserId; // identity now comes from the main profile login
+    if (!data.activeUserId || !BORROW_USERS.some((u) => u.id === data.activeUserId)) {
+      data.activeUserId = BORROW_USERS[0].id; // legacy field; identity now derives from the account
+    }
     // v4 (Phase V2.4): lifecycle fields. Existing txns gain safe defaults; no
     // handover/return confirmations are retroactively created.
     data.txns.forEach((t) => {
@@ -517,6 +517,11 @@ const BorrowStore = {
       data.v5HistoryBackfillMarked = true;
     }
     data.schema = this.SCHEMA;
+    // v6 (account-scoped sessions): the stored activeUserId is ignored — the
+    // current user is derived from the signed-in account on every call (see
+    // currentUser()), so switching accounts in the header switches identities
+    // without leaking one account's txns/wishlist into another's view.
+    data.sessionActiveUserId = null;
     this._cache = data;
     this.save();
     return data;
@@ -537,28 +542,56 @@ const BorrowStore = {
   },
 
   /* ---------- identity ----------
-   * The main SapePunya account is the single source of truth. The session
-   * identity is resolved by EMAIL against the canonical BORROW_USERS list
-   * (which mirrors Account.SAMPLES): logged-in Lim Wei Jian maps to
-   * "usr-weijian", not to the generic usr-demo-self. This keeps seeded item
-   * ownership intact — Lim Wei Jian owns the "Weijian07" items and cannot
-   * borrow them. Unknown emails fall back to a per-account generic user so
-   * newly registered accounts can still lend (their listings are recorded
-   * under their own stable id). Unauthenticated visitors get null: no
-   * account-dependent mutations are attributed to a demo identity. */
-  sessionUser() {
-    const me = typeof Account !== "undefined" ? Account.current() : null;
-    if (!me) return null;
-    const mapped = BORROW_USERS.find((u) => u.email && u.email !== "current" &&
-      u.email.toLowerCase() === String(me.email).toLowerCase());
-    if (mapped) return { ...mapped, email: me.email };
-    return { ...BORROW_USERS[0], id: "usr-acct-" + String(me.email).toLowerCase(), name: me.name || BORROW_USERS[0].name, email: me.email };
+   * The session user is derived from the signed-in account (Account.current()):
+   * - roster emails (Account.SAMPLES / BORROW_USERS entries with an email)
+   *   map to their BORROW_USERS identity;
+   * - any other signed-in email gets a stable on-the-fly borrow user derived
+   *   from the email, so a new account is NOT "Kai Wen";
+   * - signed-out visitors fall back to the first roster user (demo switcher).
+   * switchUser() still works: it overrides the derived identity for the
+   * session (data.sessionActiveUserId), which is what the Demo User Switcher
+   * sets. */
+  currentUser() {
+    this.load();
+    // Demo User Switcher override (kept working, session-scoped)
+    if (this._sessionOverride && BORROW_USERS.some((u) => u.id === this._sessionOverride)) {
+      return BORROW_USERS.find((u) => u.id === this._sessionOverride);
+    }
+    const me = (typeof Account !== "undefined" && Account.current()) || null;
+    if (me) {
+      const email = String(me.email).toLowerCase();
+      const mapped = BORROW_USERS.find((u) => u.email && u.email.toLowerCase() === email);
+      if (mapped) return mapped;
+      // stable per-account user, created on the fly from the account
+      const id = "usr-acct-" + email.replace(/[^a-z0-9]+/g, "-");
+      if (!this._acctUser || this._acctUser.id !== id) {
+        this._acctUser = {
+          id,
+          name: me.name || email.split("@")[0],
+          displayId: email.split("@")[0],
+          rating: "New",
+          trips: 0,
+          email,
+          accountDerived: true,
+        };
+      }
+      return this._acctUser;
+    }
+    // signed out: demo default (switcher still usable)
+    const data = this.load();
+    const chosen = this._sessionOverride ||
+      (data.sessionActiveUserId && BORROW_USERS.some((u) => u.id === data.sessionActiveUserId)
+        ? data.sessionActiveUserId : null);
+    return BORROW_USERS.find((u) => u.id === chosen) || BORROW_USERS[0];
   },
 
-  /* Demo fallback kept for read-only browsing views; account-dependent
-   * actions must check sessionUser() first. */
-  currentUser() {
-    return this.sessionUser() || BORROW_USERS[0];
+  switchUser(userId) {
+    this.load();
+    if (BORROW_USERS.some((u) => u.id === userId)) {
+      // session-scoped override of the account-derived identity
+      this._sessionOverride = userId;
+    }
+    return this.currentUser();
   },
 
   userById(userId) {
@@ -584,7 +617,6 @@ const BorrowStore = {
   },
 
   wishlistToggle(itemId) {
-    if (!this.sessionUser()) return null; // wishlist is per-account
     const data = this.load();
     const list = this.wishlistFor(this.currentUser().id);
     const i = list.indexOf(itemId);
@@ -692,7 +724,6 @@ const BorrowStore = {
     const data = this.load();
     data.txns.unshift(txn);
     this.save();
-    this.syncProfileActivities(); // mirror into the shared Profile activity store
     return txn;
   },
 
@@ -706,7 +737,6 @@ const BorrowStore = {
     if (!t) return null;
     Object.assign(t, patch);
     this.save();
-    this.syncProfileActivities(); // keep Profile activity status in sync
     return t;
   },
 
@@ -874,21 +904,17 @@ const BorrowStore = {
   },
 
   /* ---------- notifications ----------
-   * Every notification is written to the borrow-module store AND mirrored to
-   * the shared ProfileStore ("sape_punya_notifications") for
+   * Every notification is written to the borrow-module store (demo switcher)
+   * AND mirrored to the shared ProfileStore ("sape_punya_notifications") for
    * the RECIPIENT's mapped email, so it reaches the site header bell and
    * profile.html#notifications — the same place as Lost & Found (LF.notify).
-   * Shared entries use the structured { msgKey, params } shape so text
-   * translates at render time; a module tag `module: "borrow"` marks the
-   * origin. Entries may also carry a `ref` for deep-linking. Users without
-   * an email mapping are not mirrored. */
-  notify(userId, type, msgKey, params, ref) {
+   * Entry shape matches ProfileStore entries: { id, type, text, date, read,
+   * link }. Users without an email mapping are not mirrored. */
+  notify(userId, type, text, ref) {
     const data = this.load();
     data.notifications.unshift({
       id: this.newId("ntf"),
-      userId, type,
-      msgKey, params: params || {},
-      ref: ref || null,
+      userId, type, text: String(text), ref: ref || null,
       date: new Date().toISOString(),
       read: false,
     });
@@ -902,10 +928,8 @@ const BorrowStore = {
         const list = ProfileStore.notifications(email);
         list.unshift({
           id: "bn-" + data.notifications[0].id,
-          type,
-          module: "borrow",
-          msgKey,
-          params: params || {},
+          type: "borrow",
+          text: String(text),
           date: new Date().toISOString(),
           read: false,
           link: borrowRefLink(ref),
@@ -941,97 +965,6 @@ const BorrowStore = {
   /* ---------- ids ---------- */
   newId(prefix) {
     return prefix + "-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7);
-  },
-
-  /* ---------- Profile activity integration ----------
-   * Mirrors Smart Borrowing transactions into ProfileStore.activity(email)
-   * (the same shared store the Profile "My Activity" tab renders). Idempotent
-   * per (email, activityId): rows carry activityId "sb:<txnId>:<role>" and are
-   * replaced in place, so status changes stay synchronized without creating
-   * duplicates. Statuses reuse the structured { statusKey, params } shape so
-   * they translate with the UI language (sb_st_* keys exist in both EN/BM). */
-  syncProfileActivities() {
-    if (typeof ProfileStore === "undefined" || typeof Account === "undefined") return;
-    // group transactions per recipient email first, then for each email do a
-    // single read → mutate → write of the shared activity store (reads must
-    // not be interleaved with the write-back or mutations are lost).
-    const perEmail = new Map(); // email -> [{ role, actId, statusKey, params, row }]
-    const data = this.load();
-    for (const t of data.txns) {
-      const item = this.findItem(t.itemId);
-      const itemName = item ? item.name : (t.itemName || "an item");
-      const roles = [
-        { userId: t.borrowerId, role: "borrower", actId: "sb:" + t.id + ":borrower",
-          statusKeyMap: {
-            pending: ["st_waiting_reply"],
-            accepted: ["sb_st_accepted"],
-            ready: ["sb_st_ready"],
-            borrowed: ["st_borrowing_due", { due: new Date(t.endAt).toLocaleString() }],
-            return_pending: ["sb_st_return_pending"],
-            returned: ["sb_st_returned"],
-            rejected: ["sb_st_rejected"],
-            cancelled: ["sb_st_cancelled"],
-          } },
-        { userId: t.ownerId, role: "lender", actId: "sb:" + t.id + ":lender",
-          statusKeyMap: {
-            pending: ["sb_st_pending"],
-            accepted: ["sb_st_accepted"],
-            ready: ["sb_st_ready"],
-            borrowed: ["st_lent_due", { due: new Date(t.endAt).toLocaleString() }],
-            return_pending: ["sb_st_return_pending"],
-            returned: ["sb_st_returned"],
-            rejected: ["sb_st_rejected"],
-            cancelled: ["sb_st_cancelled"],
-          } },
-      ];
-      for (const { userId, role, actId, statusKeyMap } of roles) {
-        const email = (typeof borrowUserEmail === "function") ? borrowUserEmail(userId) : null;
-        if (!email) continue;
-        const entry = statusKeyMap[t.status] || ["sb_st_pending"];
-        perEmail.set(email, (perEmail.get(email) || []).concat([{
-          role, actId,
-          statusKey: entry[0],
-          params: entry[1] || {},
-          row: {
-            id: actId,
-            name: itemName,
-            date: new Date(t.date || Date.now()).toLocaleDateString(),
-            link: "quick-borrow.html#/listings",
-          },
-        }]));
-      }
-    }
-    for (const [email, updates] of perEmail) {
-      try {
-        const raw = localStorage.getItem(ProfileStore.ACTIVITY);
-        const all = raw ? JSON.parse(raw) : {};
-        if (!all[email] || !all[email]._v3) {
-          // first write for this account: seed via the official reader so the
-          // demo baseline is preserved, then re-read it back
-          ProfileStore.activity(email);
-          const raw2 = localStorage.getItem(ProfileStore.ACTIVITY);
-          const all2 = raw2 ? JSON.parse(raw2) : {};
-          if (!all2[email]) continue;
-          all[email] = all2[email];
-        }
-        const a = all[email].data;
-        for (const u of updates) {
-          // pending/rejected/cancelled go to Pending Requests; active states go
-          // to the role's own section (borrowing / lending)
-          const target = ["st_waiting_reply", "sb_st_rejected", "sb_st_cancelled", "sb_st_pending"].includes(u.statusKey)
-            ? "pendingRequests" : (u.role === "borrower" ? "borrowing" : "lending");
-          // remove stale copies from every section this row may occupy
-          for (const sec of ["borrowing", "lending", "pendingRequests"]) {
-            const idx = (a[sec] || []).findIndex((x) => x.id === u.actId);
-            if (idx >= 0) a[sec].splice(idx, 1);
-          }
-          a[target].unshift({ ...u.row, statusKey: u.statusKey, params: u.params });
-        }
-        all[email] = { _v3: true, data: a };
-        localStorage.setItem(ProfileStore.ACTIVITY, JSON.stringify(all));
-        document.dispatchEvent(new CustomEvent("profile:changed"));
-      } catch (e) { /* storage full — activity sync is best-effort */ }
-    }
   },
 
   /* ---------- Module 2 demo lending rewards (schema v5) ----------

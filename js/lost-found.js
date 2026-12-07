@@ -7,8 +7,11 @@
  * - The "AI" matcher is a simple keyword/category/colour/location/time
  *   similarity rule running in the browser. No real AI model or external
  *   API is connected; the UI explains this wherever matches are shown.
- * - All data is persisted to localStorage "milo_lost_found_v1" only.
- *   It never reads or writes milo_rewards_v2 or any milo_borrow_* key.
+ * - All data is persisted to localStorage "milo_lost_found_v3" only (the old
+ *   "milo_lost_found_v1"/v2 blobs are retired). Completed handovers credit the
+ *   FINDER +LF_RETURN_POINTS through Store.awardToAccount() (Module 3's
+ *   per-account ledger, milo_rewards_v3) — no other milo_* or borrow keys are
+ *   touched.
  * - Notifications reuse the application-wide notification system: LF events
  *   are appended to ProfileStore's "sape_punya_notifications" store (shared
  *   with the site header bell → profile.html#notifications). Toasts use the
@@ -1327,6 +1330,19 @@ const LF = {
     if (log) log.scrollTop = log.scrollHeight;
   },
 
+  // Reward amount for a completed return (credited to the FINDER only).
+  LF_RETURN_POINTS: 20,
+  // Abuse limit: max rewarded returns per finder per KL day.
+  LF_RETURN_DAILY_LIMIT: 3,
+
+  /* Does a suspicious report exist for any claim on this handover's item? */
+  claimFlaggedSuspicious(hv) {
+    const claimIds = this.data.claims
+      .filter((c) => c.itemId === hv.itemId)
+      .map((c) => c.id);
+    return (this.data.suspicious || []).some((s) => claimIds.includes(s.claimId));
+  },
+
   confirmHandover(hvId, role) {
     const hv = this.data.handovers.find((h) => h.id === hvId);
     const item = this.data.items.find((i) => i.id === hv.itemId);
@@ -1339,18 +1355,55 @@ const LF = {
       this.save(this.data);
       showToast(t("lf_toast_both_confirmed"));
       this.notify(t("lf_notify_returned").replace("{name}", item.name), "overview");
-      // Demo reward notification for the finder. Integration point: call
-      // Store.awardIfNew("lf-return-" + item.id, 20, reason, "lostfound")
-      // here once Module 3 cross-module wiring is approved.
+
+      // ----- Module 3 integration: +LF_RETURN_POINTS to the FINDER's account.
+      // Guards: finder ≠ claimant, no suspicious report on the claim, the
+      // handover rewards only once, and max LF_RETURN_DAILY_LIMIT per KL day.
+      let rewardBlockedNote = "";
+      if (hv.rewardGranted) {
+        // already credited (e.g. a second confirm click) — no points again
+      } else if (!hv.finderId || hv.finderId === "guest" ||
+          hv.finderId.toLowerCase() === String(hv.claimantId || "").toLowerCase()) {
+        rewardBlockedNote = t("lf_reward_note_real");
+      } else if (this.claimFlaggedSuspicious(hv)) {
+        rewardBlockedNote = t("lf_reward_note_real");
+      } else if ((typeof Store !== "undefined" && Store.countRewardedReturnsForDay(hv.finderId, malaysiaToday())) >= this.LF_RETURN_DAILY_LIMIT) {
+        rewardBlockedNote = t("lf_reward_limit").replace("{n}", this.LF_RETURN_DAILY_LIMIT);
+        if (hv.finderId === this.meId()) showToast(rewardBlockedNote);
+      } else {
+        const credited = (typeof Store !== "undefined" && Store.awardToAccount(
+          hv.finderId,
+          "lf-return:" + hv.id,
+          this.LF_RETURN_POINTS,
+          t("reason_return_found") + " — " + this.itemLabel(item),
+          "lostfound",
+          { key: "reason_return_found", params: {} },
+        ));
+        if (credited) {
+          hv.rewardGranted = true;
+          // Notify the FINDER via the shared bell (their email, not the
+          // current user); saveNotifications dispatches "profile:changed".
+          this.notifyFinder(
+            hv.finderId,
+            `⭐ +${this.LF_RETURN_POINTS} ${t("pts")} — ${t("reason_return_found")}: ${this.itemLabel(item)}`,
+            "rewards.html");
+        }
+      }
+
+      // Demo reward popup: only when the finder is the signed-in user, and it
+      // now describes the REAL amount credited (or why nothing was credited).
       if (!hv.rewardShown && hv.finderId === this.meId()) {
         hv.rewardShown = true;
+        const blocked = rewardBlockedNote && !hv.rewardGranted;
         this.openModal(`
           <div class="lf-successbox">
             <div class="lf-successbox__icon">🎁</div>
             <h3>${t("lf_reward_title")}</h3>
             <p>${t("lf_reward_desc").replace("{name}", this.escape(this.itemLabel(item)))}</p>
-            <p><strong style="color:var(--gold)">${t("lf_reward_pts")}</strong></p>
-            <p class="lf-finenote" style="padding:0">${t("lf_reward_note")}</p>
+            ${hv.rewardGranted
+              ? `<p><strong style="color:var(--gold)">${t("lf_reward_pts_real").replace("{n}", this.LF_RETURN_POINTS)}</strong></p>
+                 <p class="lf-finenote" style="padding:0">${t("lf_reward_note_real")}</p>`
+              : `<p class="lf-finenote" style="padding:0">${blocked ? rewardBlockedNote : t("lf_reward_note_real")}</p>`}
             <div class="modal__actions"><button type="button" class="btn-primary" data-lf-close>${t("lf_great")}</button></div>
           </div>`);
       }
@@ -1359,6 +1412,25 @@ const LF = {
       showToast(t("lf_toast_confirm_saved"));
     }
     this.renderAll();
+  },
+
+  /* Append a notification to a SPECIFIC account's inbox (used to notify the
+   * finder about reward points even when someone else clicked the final
+   * confirm). Guests cannot receive notifications. */
+  notifyFinder(finderEmail, text, link) {
+    if (typeof ProfileStore === "undefined") return;
+    const email = String(finderEmail || "").toLowerCase();
+    if (!email || email === "guest") return;
+    const list = ProfileStore.notifications(email);
+    list.unshift({
+      id: this.uid("n"),
+      type: "points",
+      text,
+      date: new Date().toISOString(),
+      read: false,
+      link: link || "rewards.html",
+    });
+    ProfileStore.saveNotifications(email, list); // dispatches "profile:changed"
   },
 
   sendChat(hvId) {

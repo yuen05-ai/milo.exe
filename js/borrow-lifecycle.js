@@ -78,8 +78,7 @@ const BorrowLife = {
     BorrowTx.sysMsg(t.id, isOwner ? "Owner confirmed they handed over the item." : "Borrower confirmed they received the item.");
     const other = isOwner ? t.borrowerId : t.ownerId;
     BorrowStore.notify(other, "handover",
-      isOwner ? "sbn_collect_confirmed" : "sbn_collect_confirmed",
-      { who: me.name, item: BorrowLife.txnItemSnapshot(t).name },
+      isOwner ? `${me.name} confirmed handing over the item. Confirm you received it.` : `${me.name} confirmed receiving the item. Confirm you handed it over.`,
       "txn:" + t.id);
 
     // both sides confirmed → complete the handover
@@ -107,8 +106,8 @@ const BorrowLife = {
     BorrowStore.markReservationFulfilled(t.id);
     BorrowStore.addTxnEvent(t.id, "handover-complete", "Item handed over — borrowing started.");
     BorrowTx.sysMsg(t.id, "Item handed over. Borrowing started — please return by " + new Date(t.endAt).toLocaleString() + ".");
-    BorrowStore.notify(t.borrowerId, "borrowing", "sbn_borrowing", { item: item ? item.name : "item", due: new Date(t.endAt).toLocaleString(), borrower: BorrowStore.userById(t.borrowerId)?.name || "The borrower" }, "txn:" + t.id);
-    BorrowStore.notify(t.ownerId, "borrowing", "sbn_borrowing", { item: item ? item.name : "your item", due: new Date(t.endAt).toLocaleString(), borrower: BorrowStore.userById(t.borrowerId)?.name || "The borrower" }, "txn:" + t.id);
+    BorrowStore.notify(t.borrowerId, "borrowing", `Borrowing started: ${item ? item.name : "item"}. Due ${new Date(t.endAt).toLocaleString()}.`, "txn:" + t.id);
+    BorrowStore.notify(t.ownerId, "borrowing", `${BorrowStore.userById(t.borrowerId)?.name || "The borrower"} now has ${item ? item.name : "your item"}. Due back ${new Date(t.endAt).toLocaleString()}.`, "txn:" + t.id);
     BorrowModule.toast("Handover complete — item is now Currently Borrowed.");
     this.afterTxnChange(t.id);
   },
@@ -193,7 +192,7 @@ const BorrowLife = {
     BorrowStore.updateTxn(t.id, { extensions });
     BorrowStore.addTxnEvent(t.id, "ext-request-" + ext.id, `Extension requested: new return ${new Date(newEndIso).toLocaleString()}.`);
     BorrowTx.sysMsg(t.id, `Extension requested: return moved to ${new Date(newEndIso).toLocaleString()}.${reason ? " Reason: " + reason : ""}`);
-    BorrowStore.notify(t.ownerId, "extension", "sbn_ext_request", { who: me.name, item: this.txnItemSnapshot(t).name }, "txn:" + t.id);
+    BorrowStore.notify(t.ownerId, "extension", `${me.name} requested an extension for ${this.txnItemSnapshot(t).name}.`, "txn:" + t.id);
     BorrowModule.toast("Extension request sent to the owner.");
     this.afterTxnChange(t.id);
     return true;
@@ -235,7 +234,7 @@ const BorrowLife = {
       BorrowStore.updateTxn(t.id, { extensions });
       BorrowStore.addTxnEvent(t.id, "ext-approved-" + extId, `Extension approved: new return ${new Date(ext.newEndAt).toLocaleString()}${exceeds ? " (exception beyond original owner limit)" : ""}.`);
       BorrowTx.sysMsg(t.id, `Extension approved — new return deadline ${new Date(ext.newEndAt).toLocaleString()}${exceeds ? " (exception beyond the original limit, approved by owner)" : ""}.`);
-      BorrowStore.notify(t.borrowerId, "extension", "sbn_ext_approved", { item: this.txnItemSnapshot(t).name, due: new Date(ext.newEndAt).toLocaleString() }, "txn:" + t.id);
+      BorrowStore.notify(t.borrowerId, "extension", `Extension approved for ${this.txnItemSnapshot(t).name}. New deadline ${new Date(ext.newEndAt).toLocaleString()}.`, "txn:" + t.id);
       BorrowModule.toast("Extension approved — deadline and reservation updated.");
     } else {
       const extensions = (t.extensions || []).map((x) => x.id === extId
@@ -244,7 +243,7 @@ const BorrowLife = {
       BorrowStore.updateTxn(t.id, { extensions });
       BorrowStore.addTxnEvent(t.id, "ext-rejected-" + extId, "Extension rejected — original deadline kept.");
       BorrowTx.sysMsg(t.id, "Extension rejected. The original return deadline still applies.");
-      BorrowStore.notify(t.borrowerId, "extension", "sbn_ext_rejected", { item: this.txnItemSnapshot(t).name }, "txn:" + t.id);
+      BorrowStore.notify(t.borrowerId, "extension", `Extension rejected for ${this.txnItemSnapshot(t).name}. Original deadline unchanged.`, "txn:" + t.id);
       BorrowModule.toast("Extension rejected — deadline unchanged.");
     }
     this.afterTxnChange(t.id);
@@ -323,7 +322,7 @@ const BorrowLife = {
         BorrowStore.addTxnEvent(t.id, "rarr-change-" + Date.now(), `Return arrangement updated: ${loc}, ${new Date(at).toLocaleString()}.`);
         BorrowTx.sysMsg(t.id, `Return arrangement updated: ${loc} at ${new Date(at).toLocaleString()}. Both parties must confirm again.`);
         const other = t.borrowerId === me.id ? t.ownerId : t.borrowerId;
-        BorrowStore.notify(other, "return", "sbn_return_updated", { item: item.name }, "txn:" + t.id);
+        BorrowStore.notify(other, "return", `Return arrangement changed for ${item.name}. Please confirm.`, "txn:" + t.id);
         BorrowModule.toast("Return arrangement saved — both confirmations reset.");
       } else {
         BorrowModule.toast("No changes to save.");
@@ -340,7 +339,7 @@ const BorrowLife = {
       BorrowStore.addTxnEvent(t.id, key + "-" + Date.now(), `${me.id === t.ownerId ? "Owner" : "Borrower"} confirmed the return arrangement.`);
       BorrowTx.sysMsg(t.id, `${me.id === t.ownerId ? "Owner" : "Borrower"} confirmed the return arrangement (${t.returnLocation || t.collectionLocation}).`);
       const other = me.id === t.ownerId ? t.borrowerId : t.ownerId;
-      BorrowStore.notify(other, "return", "sbn_return_confirmed", { who: me.name, item: this.txnItemSnapshot(t).name }, "txn:" + t.id);
+      BorrowStore.notify(other, "return", `${me.name} confirmed the return arrangement.`, "txn:" + t.id);
       BorrowModule.toast("Arrangement confirmation saved.");
       modal.hidden = true;
       this.afterTxnChange(t.id);
@@ -374,8 +373,7 @@ const BorrowLife = {
     BorrowTx.sysMsg(t.id, isBorrower ? "Borrower confirmed they returned the item." : "Owner confirmed they received the item back.");
     const other = isBorrower ? t.ownerId : t.borrowerId;
     BorrowStore.notify(other, "return",
-      "sbn_return_confirmed",
-      { who: me.name, item: BorrowLife.txnItemSnapshot(t).name },
+      isBorrower ? `${me.name} confirmed returning the item. Confirm you received it back.` : `${me.name} confirmed receiving the item back. Confirm your side.`,
       "txn:" + t.id);
 
     // check completion
@@ -405,8 +403,8 @@ const BorrowLife = {
     });
     BorrowStore.addTxnEvent(t.id, "returned", `Transaction completed — item returned ${onTime ? "on time" : "late"}.`);
     BorrowTx.sysMsg(t.id, "Transaction completed. Borrowing completed successfully — both participants confirmed the item return.");
-    BorrowStore.notify(t.borrowerId, "completed", "sbn_completed_borrower", { item: this.txnItemSnapshot(t).name }, "txn:" + t.id);
-    BorrowStore.notify(t.ownerId, "completed", "sbn_completed_owner", { item: this.txnItemSnapshot(t).name }, "txn:" + t.id);
+    BorrowStore.notify(t.borrowerId, "completed", `Borrowing completed: ${this.txnItemSnapshot(t).name}. Thank you for returning it!`, "txn:" + t.id);
+    BorrowStore.notify(t.ownerId, "completed", `Transaction completed: ${this.txnItemSnapshot(t).name} is back with you.`, "txn:" + t.id);
     BorrowModule.toast("Borrowing completed successfully!");
     // completion modal
     const modal = document.getElementById("completion-modal");
@@ -456,9 +454,9 @@ const BorrowLife = {
         t.remindersSent.push(stageKey);
         changed = true;
         const isOverdueStage = target.key === "overdue";
-        BorrowStore.notify(t.borrowerId, "reminder", "sbn_reminder", { item: item.name || "item", due: new Date(t.endAt).toLocaleString() }, "txn:" + t.id);
+        BorrowStore.notify(t.borrowerId, "reminder", target.text(item.name || "item"), "txn:" + t.id);
         if (isOverdueStage) {
-          BorrowStore.notify(t.ownerId, "overdue", "sbn_overdue", { item: item.name || "your item", borrower: BorrowStore.userById(t.borrowerId)?.name || "the borrower" }, "txn:" + t.id);
+          BorrowStore.notify(t.ownerId, "overdue", `${item.name || "Your item"} is overdue with ${BorrowStore.userById(t.borrowerId)?.name || "the borrower"}.`, "txn:" + t.id);
           BorrowTx.sysMsg(t.id, "Item is overdue.");
         }
         // overwrite stale older-stage reminders: mark all other stages of this
@@ -474,7 +472,7 @@ const BorrowLife = {
           if (!t.remindersSent.includes(cKey)) {
             t.remindersSent.push(cKey);
             changed = true;
-            BorrowStore.notify(t.ownerId, "conflict", "sbn_conflict", { item: item.name || "item" }, "txn:" + r.txnId);
+            BorrowStore.notify(t.ownerId, "conflict", `Overdue ${item.name || "item"} may conflict with another reservation. Please arrange a revised schedule.`, "txn:" + r.txnId);
           }
         });
       }

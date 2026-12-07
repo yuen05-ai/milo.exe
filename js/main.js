@@ -756,6 +756,10 @@ const I18N = {
     lf_reward_desc: "Thank you for returning “{name}”.",
     lf_reward_pts: "+20 reward points (demonstration)",
     lf_reward_note: "Demonstration notification — in the full system the finder's reward points would be credited through the Module 3 Reward Point System.",
+    lf_reward_pts_real: "+{n} points credited to your balance",
+    lf_reward_note_real: "The points were added to your account and appear in your Rewards history.",
+    lf_reward_limit: "Daily reward limit reached — this return earned no extra points (max {n} rewarded returns per day).",
+    reason_return_found: "Returned a found item",
     lf_great: "Great!",
     lf_reco_title: "Your “{name}” has not been recovered yet. Need one urgently?",
     lf_reco_desc: "Check available replacements from nearby students on Smart Borrowing (demonstration recommendation).",
@@ -1739,6 +1743,10 @@ const I18N = {
     lf_reward_desc: "Terima kasih kerana memulangkan “{name}”.",
     lf_reward_pts: "+20 mata ganjaran (demonstrasi)",
     lf_reward_note: "Pemberitahuan demonstrasi — dalam sistem penuh, mata ganjaran pemutus akan dikreditkan melalui Sistem Mata Ganjaran Modul 3.",
+    lf_reward_pts_real: "+{n} mata dikreditkan ke baki anda",
+    lf_reward_note_real: "Mata telah ditambah ke akaun anda dan muncul dalam Sejarah Ganjaran.",
+    lf_reward_limit: "Had ganjaran harian dicapai — pemulangan ini tidak mendapat mata tambahan (maksimum {n} pemulangan berhadiah sehari).",
+    reason_return_found: "Memulangkan item yang dijumpai",
     lf_great: "Bagus!",
     lf_reco_title: "“{name}” anda masih belum ditemui lagi. Perlukah dengan segera?",
     lf_reco_desc: "Semak pengganti yang tersedia daripada pelajar berdekatan di Smart Borrowing (cadangan demonstrasi).",
@@ -2598,6 +2606,66 @@ const Store = {
     tx.reasonRef = eventRef;
     this.save(data);
     return true;
+  },
+
+  /* Credit points to a SPECIFIC account's per-account ledger (e.g. the finder
+   * of a returned item), regardless of which account is currently signed in.
+   * - Idempotent per eventRef ("lf-return:<handoverId>") — no double crediting.
+   * - Works on the storage wrapper directly so the signed-in account's live
+   *   ledger/UI state is never disturbed.
+   * - Saves the wrapper and dispatches "rewards:changed" so the header points
+   *   pill refreshes if the recipient is the signed-in user. */
+  awardToAccount(email, eventRef, points, reason, source, reasonMsg) {
+    const ownerKey = String(email || "").toLowerCase();
+    if (!ownerKey || ownerKey === "guest") return false;
+    let wrap = this._wrap;
+    if (!wrap) {
+      try {
+        wrap = JSON.parse(localStorage.getItem(this.KEY) || "{}") || {};
+      } catch (e) { wrap = {}; }
+      if (typeof wrap !== "object" || Array.isArray(wrap)) wrap = {};
+      if (typeof wrap.stock !== "object" || !wrap.stock) wrap.stock = {};
+      if (!wrap.accounts || typeof wrap.accounts !== "object") wrap.accounts = {};
+    }
+    const data = wrap.accounts[ownerKey];
+    if (!data || !Array.isArray(data.transactions)) return false; // unknown account — no points
+    if (data.transactions.some((t) => t.reasonRef === eventRef)) return false; // already rewarded
+    const tx = {
+      id: "tx-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8),
+      type: points >= 0 ? "earn" : "spend",
+      points,
+      reason,
+      reasonMsg: reasonMsg || null,
+      source,
+      date: new Date().toISOString(),
+    };
+    data.transactions.unshift(tx);
+    // rebuild running balances oldest → newest
+    let bal = 0;
+    for (let i = data.transactions.length - 1; i >= 0; i--) {
+      bal += data.transactions[i].points;
+      data.transactions[i].balanceAfter = bal;
+    }
+    this._wrap = wrap;
+    localStorage.setItem(this.KEY, JSON.stringify(wrap));
+    document.dispatchEvent(new CustomEvent("rewards:changed"));
+    return true;
+  },
+
+  /* Abuse limit for LF return rewards: max rewarded returns per finder per
+   * KL day ( malaysiaToday() ). */
+  countRewardedReturnsForDay(email, day) {
+    const ownerKey = String(email || "").toLowerCase();
+    let wrap = this._wrap;
+    if (!wrap) {
+      try { wrap = JSON.parse(localStorage.getItem(this.KEY) || "{}") || {}; }
+      catch (e) { wrap = {}; }
+    }
+    const data = wrap && wrap.accounts && wrap.accounts[ownerKey];
+    if (!data || !Array.isArray(data.transactions)) return 0;
+    return data.transactions.filter((t) =>
+      t.reasonRef && String(t.reasonRef).startsWith("lf-return:") &&
+      klDayOf(t.date) === day).length;
   },
 };
 
