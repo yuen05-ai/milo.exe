@@ -606,9 +606,10 @@ function renderOverview() {
     : null;
   const heroProgress = nextVoucher ? `
     <div class="profile-hero__progress">
+      <div class="voucher-heading"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#e9a100" stroke-width="1.7" aria-hidden="true"><path d="M3 8h18v4H3zM5 12v9h14v-9M12 8v13M12 8C1 8 6 -3 12 8C18 -3 23 8 12 8"/></svg><div>${t("ov_next_voucher").split(":")[0].replace("Baucher","Baucer")}<strong>${esc(nextVoucher.name)}</strong></div></div>
       <div class="profile-hero__progress-label">
-        <span>${t("ov_next_voucher").replace("{name}", nextVoucher.name).replace("{cost}", nextVoucher.cost)}</span>
-        <span>${balance} / ${nextVoucher.cost}</span>
+        <b>${balance} / ${nextVoucher.cost} ${t("pts")}</b>
+        <span>${Math.max(0,nextVoucher.cost-balance)} ${t("pts")} ${getLang()==="en"?"left":"lagi"}</span>
       </div>
       <div class="profile-hero__bar">
         <div class="profile-hero__bar-fill" style="width:${Math.min(100, Math.round((balance / nextVoucher.cost) * 100))}%"></div>
@@ -629,9 +630,10 @@ function renderOverview() {
               <span class="profile-hero__chip">🎓 ${esc(prof.faculty || t("ov_uum_student"))}</span>
               <span class="profile-hero__chip">★ ${balance} ${t("pts")}</span>
             </div>
+        <button class="profile-hero__edit" id="edit-profile-btn">${t("ov_edit_profile")}</button>
           </div>
         </div>
-        <button class="profile-hero__edit" id="edit-profile-btn">${t("ov_edit_profile")}</button>
+
       </div>
       ${heroProgress}
     </section>
@@ -758,20 +760,8 @@ function renderActivity() {
   // Item display name: structured nameKey (translated) or plain-text name.
   const itemName = (x) => actText(x.nameKey ? { msgKey: x.nameKey } : (x.name || x.item || ""));
 
-  // Real product photos (from the shared demo catalogue) keyed by item nameKey.
-  const ACT_ITEM_PHOTOS = {
-    item_student_card: "images/lost-found/student-id-card-holder.jpg",
-    item_black_umbrella: "images/lost-found/black-umbrella.jpg",
-    item_calculator: "images/borrow-items/calculator.png",
-    item_hdmi: "images/borrow-items/hdmi-cable.png",
-    item_hdmi_return: "images/borrow-items/hdmi-cable.png",
-    item_racket: "images/borrow-items/badminton-racket.png",
-  };
-
-  // Per-row icon: real item photo when known, otherwise the state emoji.
+  // Per-row icon emoji from the item's semantic state.
   function actRowIcon(x) {
-    const photo = ACT_ITEM_PHOTOS[x.nameKey];
-    if (photo) return `<img class="act-row__photo" src="${photo}" alt="">`;
     const key = x.statusKey || "";
     if (key === "st_returned") return "✅";
     if (key === "st_searching") return "🔎";
