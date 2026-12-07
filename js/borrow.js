@@ -25,7 +25,6 @@ const BorrowModule = {
   areaFilter: "",
   sortFilter: "newest",
   currentCategory: "stationery",
-  searchImage: null,
 
   // listing form state
   listingPhotos: [],       // array of data URIs (max 4)
@@ -51,7 +50,6 @@ const BorrowModule = {
     this.buildBrandOptions();
     this.buildConditionOptions();
     this.bindSearch();
-    this.bindImageSearch();
     this.bindQuickBorrow();
     this.bindDetailsModal();
     this.bindFilterActions();
@@ -244,21 +242,42 @@ const BorrowModule = {
   /* ================= data-driven option builders ================= */
 
   buildLocationOptions() {
-    // V2.7: detailed locations preserved, grouped under broad campus areas
+    // V2.7: detailed locations preserved, grouped under broad campus areas.
+    // The Post a Request form additionally offers "Other — enter your own"
+    // with a free-text input (same pattern as the custom subcategory).
     const grouped = borrowGroupedLocationOptions("");
-    ["#qb-location", "#search-location", "#lend-location", "#req-location", "#req-filter-location"]
+    const reqList = `<option value="">${t("sb_choose_location")}</option>` +
+      borrowLocationList().map((l) => `<option value="${l}">${l}</option>`).join("") +
+      `<option value="__other__">${t("sub_other_custom")}</option>`;
+    ["#qb-location", "#lend-location", "#req-location", "#req-filter-location"]
       .forEach((sel) => {
         const el = document.querySelector(sel);
         if (!el) return;
         const keep = el.value;
-        if (sel === "#lend-location" || sel === "#req-location") {
+        if (sel === "#lend-location") {
           el.innerHTML = `<option value="">${t("sb_choose_location")}</option>` +
             borrowLocationList().map((l) => `<option value="${l}">${l}</option>`).join("");
+        } else if (sel === "#req-location") {
+          el.innerHTML = reqList;
         } else {
           el.innerHTML = grouped;
         }
         if (keep) el.value = keep;
       });
+    // show/hide the free-text input when "Other" is chosen on the request form
+    const reqLoc = document.getElementById("req-location");
+    const reqLocCustom = document.getElementById("req-location-custom");
+    if (reqLoc && reqLocCustom && !reqLoc.dataset.otherBound) {
+      reqLoc.dataset.otherBound = "1";
+      reqLoc.addEventListener("change", () => {
+        const other = reqLoc.value === "__other__";
+        reqLocCustom.hidden = !other;
+        if (other) reqLocCustom.focus();
+        reqLoc.classList.remove("is-invalid");
+        reqLoc.removeAttribute("aria-invalid");
+        reqLoc.parentElement.querySelector(".lend-field-error")?.remove();
+      });
+    }
   },
 
   buildCategorySelects() {
@@ -768,37 +787,6 @@ const BorrowModule = {
     });
   },
 
-  bindImageSearch() {
-    const fileBtn = document.getElementById("img-search-btn");
-    const fileInput = document.getElementById("img-search-file");
-    const preview = document.getElementById("img-preview");
-    const removeBtn = document.getElementById("img-remove");
-    if (!fileBtn || !fileInput || !preview || !removeBtn) return;
-
-    fileBtn.addEventListener("click", () => fileInput.click());
-
-    fileInput.addEventListener("change", () => {
-      const f = fileInput.files && fileInput.files[0];
-      if (!f) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        this.searchImage = reader.result;
-        preview.innerHTML = `<img src="${this.searchImage}" alt="Uploaded search image preview">
-          <span class="img-preview__mock">Mock image search</span>`;
-        preview.hidden = false;
-        removeBtn.hidden = false;
-        this.toast("Demo only: image recognition is not active yet. Showing keyword results instead.");
-      };
-      reader.readAsDataURL(f);
-    });
-
-    removeBtn.addEventListener("click", () => {
-      this.searchImage = null;
-      fileInput.value = "";
-      preview.hidden = true;
-      removeBtn.hidden = true;
-    });
-  },
 
   /* ================= details modal ================= */
 
@@ -1512,7 +1500,16 @@ const BorrowModule = {
       document.getElementById("req-duration").value = dm ? dm[1] : 1;
       document.getElementById("req-duration-unit").value = dm ? (/hour/i.test(dm[2]) ? "hours" : "days") : "days";
       document.getElementById("req-return").value = this.toLocalInput(new Date(existing.returnAt));
-      document.getElementById("req-location").value = existing.location;
+      // saved custom locations (typed via "Other") don't exist in the select
+      // list — prefill as "Other" + free text so they round-trip correctly
+      const locSel = document.getElementById("req-location");
+      const locCustom = document.getElementById("req-location-custom");
+      const known = borrowLocationList().includes(existing.location);
+      locSel.value = known ? existing.location : "__other__";
+      if (locCustom) {
+        locCustom.hidden = known;
+        if (!known) locCustom.value = existing.location;
+      }
       document.getElementById("req-message").value = existing.message || "";
       if (existing.photo) { this.requestPhotos = [existing.photo]; this.renderPhotoSlots("request"); }
     } else {
@@ -1540,6 +1537,9 @@ const BorrowModule = {
     this.editingRequestId = null;
     const form = document.getElementById("request-form");
     if (form) form.reset();
+    // hide and clear the custom location input (shown by the "Other" option)
+    const locCustom = document.getElementById("req-location-custom");
+    if (locCustom) { locCustom.value = ""; locCustom.hidden = true; }
     this.requestPhotos = [];
     this.renderPhotoSlots("request");
     this.clearFieldErrors("request-form");
@@ -1563,7 +1563,11 @@ const BorrowModule = {
     const neededAt = get("req-needed");
     const durNum = Number(get("req-duration"));
     const durUnit = get("req-duration-unit");
-    const location = get("req-location");
+    // location: the selected option, or the typed custom text when "Other" is chosen
+    const locSel = document.getElementById("req-location");
+    const location = locSel?.value === "__other__"
+      ? get("req-location-custom")
+      : get("req-location");
 
     if (!item) bad = bad || "req-item", this.fieldError("req-item", t("v_item_req"));
     if (!category) bad = bad || "req-category", this.fieldError("req-category", t("v_cat_req"));
@@ -1577,7 +1581,11 @@ const BorrowModule = {
     const dtErr = this.validateFutureDateTime(neededAt, "need");
     if (dtErr) bad = bad || "req-needed", this.fieldError("req-needed", dtErr);
     if (!Number.isInteger(durNum) || durNum < 1 || durNum > 365) bad = bad || "req-duration", this.fieldError("req-duration", t("v_dur"));
-    if (!location) bad = bad || "req-location", this.fieldError("req-location", t("v_pref_loc_req"));
+    // when "Other" is chosen, the typed custom location is required instead
+    if (!location) {
+      bad = bad || "req-location";
+      this.fieldError(locSel?.value === "__other__" ? "req-location-custom" : "req-location", t("v_pref_loc_req"));
+    }
     // urgency has a default selection, but keep it visibly required like the
     // other starred fields
     const urgency = get("req-urgency");
@@ -1636,6 +1644,23 @@ const BorrowModule = {
     document.getElementById("req-filter-category")?.addEventListener("change", (e) => { this.reqCategory = e.target.value; apply(); });
     document.getElementById("req-filter-location")?.addEventListener("change", (e) => { this.reqLocation = e.target.value; apply(); });
     document.getElementById("req-filter-mine")?.addEventListener("change", (e) => { this.reqMineOnly = e.target.checked; apply(); });
+    // Clear Filters: reset every request filter to its default, then re-render
+    document.getElementById("req-filter-clear")?.addEventListener("click", () => {
+      const search = document.getElementById("req-search-input");
+      if (search) search.value = "";
+      this.reqKeyword = "";
+      this.reqCategory = "";
+      this.reqLocation = "";
+      this.reqMineOnly = false;
+      const mine = document.getElementById("req-filter-mine");
+      if (mine) mine.checked = false;
+      const cat = document.getElementById("req-filter-category");
+      if (cat) cat.value = "";
+      const loc = document.getElementById("req-filter-location");
+      if (loc) loc.value = "";
+      apply();
+      this.toast(t("toast_filters"));
+    });
   },
 
   renderRequests() {
