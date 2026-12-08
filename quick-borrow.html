@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css?v=216">
-  <link rel="stylesheet" href="css/quick-borrow.css?v=286">
+  <link rel="stylesheet" href="css/quick-borrow.css?v=287">
   <link rel="stylesheet" href="css/qb-datetime.css?v=4">
 </head>
 <body>
@@ -184,8 +184,6 @@
     <section class="qb-view" id="view-wishlist" hidden aria-label="Wishlist">
       <div class="qb-section__head">
         <div>
-          <h2 class="qb-section__title">Wishlist</h2>
-          <p class="qb-section__hint">Items you've saved. Saving never reserves an item — anyone can still borrow it.</p>
         </div>
         <p class="result-line"><strong id="wishlist-count">0</strong> saved</p>
       </div>
@@ -230,6 +228,8 @@
             <div class="qb-field">
               <label for="lend-sub">Subcategory *</label>
               <select id="lend-sub" required></select>
+              <input type="text" id="lend-sub-custom" maxlength="40" hidden
+                placeholder="e.g. Baju Kebaya" aria-label="Custom subcategory">
             </div>
             <div class="qb-field">
               <label for="lend-brand">Brand</label>
@@ -308,7 +308,6 @@
     <section class="qb-view" id="view-activity" hidden aria-label="My Activity" data-route="activity">
       <div class="qb-section__head">
         <div>
-          <h2 class="qb-section__title">My Activity</h2>
         </div>
         <button type="button" class="btn-filter btn-filter--done" id="open-lend-btn">+ Lend an Item</button>
       </div>
@@ -371,8 +370,6 @@
     <section class="qb-view" id="view-requests" hidden aria-label="Requests">
       <div class="qb-section__head">
         <div>
-          <h2 class="qb-section__title">Community Requests</h2>
-          <p class="qb-section__hint">Students looking for items they couldn't find. Offer yours if you can help.</p>
         </div>
         <button type="button" class="btn-hero btn-hero--primary" id="open-request-form-btn">Post a Request</button>
       </div>
@@ -392,6 +389,8 @@
             <div class="qb-field">
               <label for="req-sub">Subcategory *</label>
               <select id="req-sub" required></select>
+              <input type="text" id="req-sub-custom" maxlength="40" hidden
+                placeholder="e.g. Baju Kebaya" aria-label="Custom subcategory">
             </div>
             <div class="qb-field">
               <label for="req-brand">Preferred brand / model</label>
@@ -626,7 +625,7 @@
   <script src="js/main.js?v=216"></script>
   <script src="js/borrow-data.js?v=109"></script>
   <script src="js/qb-datetime.js?v=4"></script>
-  <script src="js/borrow.js?v=108"></script>
+  <script src="js/borrow.js?v=109"></script>
   <script src="js/borrow-tx.js?v=106"></script>
   <script src="js/borrow-lifecycle.js?v=103"></script>
   <script src="js/borrow-rewards.js?v=102"></script>

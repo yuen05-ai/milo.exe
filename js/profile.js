@@ -895,7 +895,6 @@ function renderActivity() {
     </section>`;
 
   wrap.innerHTML = `
-    <p class="activity-demo-note">${t("act_demo_note")}</p>
     <div class="checkin-grid">
       ${section(t("act_lost"), a.lostItems, null, t("act_lost_empty"))}
       ${section(t("act_ai"), a.aiMatches, null, t("act_ai_empty"))}
