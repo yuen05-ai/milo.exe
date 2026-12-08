@@ -862,16 +862,16 @@ const I18N = {
     invitecard_history: "View referral history →",
     // account menu + Reset Demo
     menu_profile: "Profile",
-    menu_reset_demo: "Reset Demo",
-    menu_switch_title: "Switch Demo User",
-    menu_switch_hint: "Switch the whole demo to this student",
-    menu_switch_done: "Now viewing: ",
-    menu_switch_unknown: "Could not switch demo user.",
-    reset_title: "Reset demo?",
-    reset_message: "This will reset everything for this account: your pet and its care progress, points balance and history, vouchers, check-ins, referrals, notifications, activity, reviews and profile fields — so you can try the whole demo from scratch.",
-    reset_cancel: "Cancel",
-    reset_confirm: "Reset everything",
-    reset_done: "Demo reset — everything is fresh again! 🐾",
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     // adoption flow
     pet_hint: "Choose a companion, give it a name, then adopt!",
     pet_name_label: "Pet name",
@@ -1868,16 +1868,16 @@ const I18N = {
     invitecard_btn: "Jemput Rakan",
     invitecard_history: "Lihat sejarah rujukan →",
     menu_profile: "Profil",
-    menu_reset_demo: "Set Semula Demo",
-    menu_switch_title: "Tukar Pengguna Demo",
-    menu_switch_hint: "Tukar seluruh demo kepada pelajar ini",
-    menu_switch_done: "Sedang melihat: ",
-    menu_switch_unknown: "Tidak dapat menukar pengguna demo.",
-    reset_title: "Set semula demo?",
-    reset_message: "Ini akan menetapkan semula semua perkara untuk akaun ini: haiwan anda dan kemajuan penjagaannya, baki mata dan sejarah, baucar, daftar harian, rujukan, pemberitahuan, aktiviti, ulasan dan medan profil — supaya anda boleh cuba seluruh demo dari permulaan.",
-    reset_cancel: "Batal",
-    reset_confirm: "Set semula semua",
-    reset_done: "Demo telah diset semula — semuanya baharu semula! 🐾",
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     pet_hint: "Pilih rakan, berikan nama, kemudian bela!",
     pet_name_label: "Nama haiwan",
     pet_name_ph: "cth. Mochi, Milo",
@@ -2258,12 +2258,12 @@ const I18N = {
     invitecard_btn: "邀请好友",
     invitecard_history: "查看推荐历史 →",
     menu_profile: "个人资料",
-    menu_reset_demo: "重置演示",
-    reset_title: "重置演示？",
-    reset_message: "这将重置此账户的所有内容：宠物与照顾进度、积分余额与历史、优惠券、每日签到、推荐、通知、活动、评价和资料字段 — 让你从头体验整个演示。",
-    reset_cancel: "取消",
-    reset_confirm: "重置全部",
-    reset_done: "演示已重置 — 一切恢复初始！🐾",
+    
+    
+    
+    
+    
+    
     pet_hint: "选择一个伙伴，给它起个名字，然后领养！",
     pet_name_label: "宠物名字",
     pet_name_ph: "例如 Mochi、Milo",
@@ -2779,7 +2779,7 @@ function demoSwitchableUsers() {
 
 function demoSwitchToUser(userId) {
   const u = demoSwitchableUsers().find((x) => x.id === userId);
-  if (!u) return { ok: false, error: t("menu_switch_unknown") };
+  if (!u) return { ok: false, error: "Could not switch demo user." };
   let email = u.email;
   if (!email) {
     // persona without a demo account: derive a stable address from the user id
@@ -2901,7 +2901,6 @@ function buildHeader() {
             </button>
             <div class="account-menu__dropdown" hidden>
               <a class="account-menu__item" href="profile.html" data-i18n="menu_profile">${t("menu_profile")}</a>
-              <button class="account-menu__item account-menu__item--danger" id="reset-demo-btn" data-i18n="menu_reset_demo">${t("menu_reset_demo")}</button>
               <button class="account-menu__item account-menu__item--danger" id="logout-btn" data-i18n="acct_logout">${t("acct_logout")}</button>
             </div>
           </div>
@@ -2946,11 +2945,6 @@ function buildHeader() {
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") closeMenu();
     });
-    menuDrop.querySelector("#reset-demo-btn")?.addEventListener("click", () => {
-      closeMenu();
-      openResetDemoModal();
-    });
-
     // Log out: clear the shared session, then send the user to the sign-in page.
     // The demo account list lives on the profile sign-in view, so switching
     // accounts happens there from now on.
@@ -3016,94 +3010,6 @@ function renderPoints() {
  * progress AND all demo data (points ledger, vouchers, check-in history,
  * referrals, notifications, activity, reviews, profile fields, daily games)
  * so every feature can be tried from scratch. Other accounts are untouched. */
-function openResetDemoModal() {
-  let modal = document.getElementById("reset-demo-modal");
-  if (!modal) {
-    modal = document.createElement("div");
-    modal.className = "modal-backdrop";
-    modal.id = "reset-demo-modal";
-    modal.hidden = true;
-    modal.innerHTML = `
-      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="reset-demo-title">
-        <h3 id="reset-demo-title">${t("reset_title")}</h3>
-        <div class="modal__body"><p>${t("reset_message")}</p></div>
-        <div class="modal__actions">
-          <button class="btn-secondary" id="reset-demo-cancel">${t("reset_cancel")}</button>
-          <button class="btn-danger" id="reset-demo-confirm">${t("reset_confirm")}</button>
-        </div>
-      </div>`;
-    document.body.appendChild(modal);
-    modal.querySelector("#reset-demo-cancel").addEventListener("click", () => { modal.hidden = true; });
-    modal.addEventListener("click", (e) => { if (e.target === modal) modal.hidden = true; });
-  } else {
-    // re-render text so the dialog follows the active language
-    modal.querySelector("#reset-demo-title").textContent = t("reset_title");
-    modal.querySelector(".modal__body p").textContent = t("reset_message");
-    modal.querySelector("#reset-demo-cancel").textContent = t("reset_cancel");
-    modal.querySelector("#reset-demo-confirm").textContent = t("reset_confirm");
-  }
-  modal.hidden = false;
-  modal.querySelector("#reset-demo-confirm").onclick = () => {
-    modal.hidden = true;
-    const me = currentAccount();
-    if (!me) { showToast("Sign in first."); return; }
-    const email = me.email;
-    const emailKey = email.toLowerCase(); // notification store keys are lower-cased
-
-    // 1. Pet + care progress
-    if (typeof PetStore !== "undefined" && PetStore.reset) PetStore.reset(petAccountId(me));
-
-    // 2. Points ledger: vouchers, check-ins, streaks, referrals, history
-    localStorage.removeItem(Store.KEY);
-
-    // 3. Per-account profile demo stores. The notification store is keyed by
-    // lower-cased email (ProfileStore.nKey) — delete BOTH the lower-cased key
-    // and any legacy mixed-case key for this account, and only this account.
-    ["sape_punya_notifications", "sape_punya_activity", "sape_punya_reviews",
-     "sape_punya_profile"].forEach((key) => {
-      try {
-        const raw = localStorage.getItem(key);
-        if (!raw) return;
-        const all = JSON.parse(raw);
-        const isNotifs = key === "sape_punya_notifications";
-        if (isNotifs) {
-          delete all[emailKey];
-          Object.keys(all).forEach((k) => { if (k.toLowerCase() === emailKey) delete all[k]; });
-        } else {
-          delete all[email];
-          delete all[emailKey];
-        }
-        localStorage.setItem(key, JSON.stringify(all));
-      } catch (e) { /* ignore malformed */ }
-    });
-
-    // 4. Daily games (spin/scratch limits) keyed per account
-    try {
-      const raw = localStorage.getItem(DAILY_GAMES_KEY);
-      if (raw) {
-        const all = JSON.parse(raw);
-        if (all[emailKey]) { delete all[emailKey]; localStorage.setItem(DAILY_GAMES_KEY, JSON.stringify(all)); }
-        if (all[email]) { delete all[email]; localStorage.setItem(DAILY_GAMES_KEY, JSON.stringify(all)); }
-      }
-    } catch (e) { /* ignore */ }
-
-    // 5. Referrals store: drop this account's referral records
-    try {
-      if (typeof saveReferrals === "function" && typeof referralsAll === "function") {
-        const d = referralsAll();
-        delete d.claimedBy[email];
-        saveReferrals(d);
-      }
-    } catch (e) { /* ignore */ }
-
-    showToast(t("reset_done"));
-    document.dispatchEvent(new CustomEvent("pet:reset"));
-    document.dispatchEvent(new CustomEvent("rewards:changed"));
-    document.dispatchEvent(new CustomEvent("profile:changed"));
-    if (typeof renderAll === "function") renderAll();
-  };
-}
-
 /* ---------- Toast + modal helpers ---------- */
 
 function showToast(message) {
