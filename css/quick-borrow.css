@@ -1231,6 +1231,22 @@
 
 /* activity tabs */
 .act-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+/* status filter dropdown — compact, beside the activity tabs */
+.act-tabs .act-filter {
+  margin-left: auto;
+  max-width: 220px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--qb-line);
+  border-radius: 999px;
+  background: var(--qb-card);
+  font-family: var(--qb-font-body);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--qb-ink);
+  cursor: pointer;
+}
+.act-tabs .act-filter:focus { outline: none; border-color: var(--qb-primary); }
 .act-tab {
   border: 1px solid var(--line, #e3e9f1);
   background: var(--qb-surface);

@@ -738,17 +738,13 @@ BorrowTx.renderActivityPanels = function () {
   const data = BorrowStore.load();
 
   // status filter bar now includes lifecycle statuses
-  const filterBar = document.getElementById("txn-filters");
-  if (filterBar) {
-    const filters = ["all", "pending", "accepted", "ready", "borrowed", "return_pending", "overdue", "returned", "rejected", "cancelled"];
-    filterBar.innerHTML = filters.map((f) =>
-      `<button type="button" class="store-filter ${BorrowTx.activeTxnFilter === f ? "is-active" : ""}" data-txn-filter="${f}">
-        ${f === "all" ? t("sb_all_status") : BorrowTx.STATUS_LABEL[f] || f}</button>`).join("");
-    filterBar.querySelectorAll("[data-txn-filter]").forEach((b) => {
-      b.addEventListener("click", () => {
-        BorrowTx.activeTxnFilter = b.dataset.txnFilter;
-        BorrowLife.renderActivityPanels();
-      });
+  BorrowTx.txnFilterBarHTML();
+  const filterSel = document.getElementById("txn-filter-select");
+  if (filterSel && !filterSel.dataset.bound) {
+    filterSel.dataset.bound = "1";
+    filterSel.addEventListener("change", () => {
+      BorrowTx.activeTxnFilter = filterSel.value;
+      BorrowLife.renderActivityPanels();
     });
   }
 

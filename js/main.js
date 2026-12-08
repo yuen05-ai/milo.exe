@@ -2902,20 +2902,7 @@ function buildHeader() {
             <div class="account-menu__dropdown" hidden>
               <a class="account-menu__item" href="profile.html" data-i18n="menu_profile">${t("menu_profile")}</a>
               <button class="account-menu__item account-menu__item--danger" id="reset-demo-btn" data-i18n="menu_reset_demo">${t("menu_reset_demo")}</button>
-              <div class="account-menu__divider"></div>
-              <p class="account-menu__section" data-i18n="menu_switch_title">${t("menu_switch_title")}</p>
-              <div class="account-menu__users" id="demo-user-list">
-                ${demoSwitchableUsers().map((u) => `
-                  <button type="button" class="account-menu__user${headerMe && u.email && headerMe.email.toLowerCase() === u.email.toLowerCase() ? " is-current" : ""}"
-                    data-demo-user="${u.id}" title="${t("menu_switch_hint")}">
-                    <span class="account-menu__user-avatar">${String(u.name || "?").split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase()}</span>
-                    <span class="account-menu__user-meta">
-                      <span class="account-menu__user-name">${u.name}</span>
-                      <span class="account-menu__user-id">${u.displayId} · ★ ${u.rating}</span>
-                    </span>
-                    ${headerMe && u.email && headerMe.email.toLowerCase() === u.email.toLowerCase() ? `<span class="account-menu__user-check">✓</span>` : ""}
-                  </button>`).join("")}
-              </div>
+              <button class="account-menu__item account-menu__item--danger" id="logout-btn" data-i18n="acct_logout">${t("acct_logout")}</button>
             </div>
           </div>
         </div>
@@ -2964,23 +2951,13 @@ function buildHeader() {
       openResetDemoModal();
     });
 
-    // Switch Demo User: swap the signed-in account, then rebuild the header
-    // (avatar, points pill, notification badge) and let page modules re-render
-    // via the "session:changed" event.
-    menuDrop.querySelectorAll("[data-demo-user]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const res = demoSwitchToUser(btn.dataset.demoUser);
-        closeMenu();
-        if (!res.ok) { showToast(res.error || t("menu_switch_unknown")); return; }
-        showToast(`${t("menu_switch_done")}${res.user.name}`);
-        buildHeader(); // refresh avatar, points pill, badge, menu state
-        document.dispatchEvent(new CustomEvent("profile:changed"));
-        if (typeof BorrowModule !== "undefined" && typeof BorrowModule.onUserSwitched === "function") {
-          BorrowModule.onUserSwitched();
-        } else if (typeof renderAll === "function") {
-          renderAll();
-        }
-      });
+    // Log out: clear the shared session, then send the user to the sign-in page.
+    // The demo account list lives on the profile sign-in view, so switching
+    // accounts happens there from now on.
+    menuDrop.querySelector("#logout-btn")?.addEventListener("click", () => {
+      closeMenu();
+      if (typeof Account !== "undefined" && Account.logout) Account.logout();
+      window.location.href = "profile.html"; // sign-in page
     });
   }
 

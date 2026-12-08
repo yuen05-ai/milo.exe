@@ -940,7 +940,14 @@ const BorrowModule = {
       : `<div class="grid-empty" style="grid-column:1/-1;">
            <p class="grid-empty__title">${t("sb_wish_empty_title")}</p>
            <p class="grid-empty__text">${t("sb_wish_empty_text")}</p>
-                    </div>`;
+           <button type="button" class="btn-filter btn-filter--done" id="wishlist-browse">${t("sb_tab_browse")}</button>
+         </div>`;
+
+    grid.querySelector("#wishlist-browse")?.addEventListener("click", () => {
+      location.hash = "#/browse";
+      this.showTab("browse");
+      document.getElementById("browse")?.scrollIntoView({ behavior: "smooth" });
+    });
 
 
     this.wireCardActions(grid);
@@ -1895,9 +1902,8 @@ const BorrowModule = {
         document.querySelectorAll(".act-panel").forEach((p) => {
           p.hidden = p.dataset.panel !== target;
         });
-        document.querySelectorAll("#txn-filters").forEach((f) => {
-          f.hidden = target === "listings";
-        });
+        const fsel = document.getElementById("txn-filter-select");
+        if (fsel) fsel.hidden = target === "listings";
         if (target === "listings") this.renderMyListings();
         else BorrowTx.renderActivityPanels();
       });

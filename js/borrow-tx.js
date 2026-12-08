@@ -714,11 +714,20 @@ const BorrowTx = {
     }));
   },
 
+  /* Status filter options — rendered as a compact dropdown beside the
+   * My Borrowing / My Lending / My Listings tabs (replaces the old chip row). */
+  txnFilterList() {
+    return ["all", "pending", "accepted", "ready", "borrowed", "return_pending", "overdue", "returned", "rejected", "cancelled"];
+  },
+
   txnFilterBarHTML() {
-    const filters = ["all", "pending", "accepted", "ready", "rejected", "cancelled"];
-    return filters.map((f) =>
-      `<button type="button" class="store-filter ${this.activeTxnFilter === f ? "is-active" : ""}" data-txn-filter="${f}">
-        ${f === "all" ? t("sb_all_status") : this.STATUS_LABEL[f]}</button>`).join("");
+    const sel = document.getElementById("txn-filter-select");
+    if (!sel) return "";
+    const opts = this.txnFilterList().map((f) =>
+      `<option value="${f}" ${this.activeTxnFilter === f ? "selected" : ""}>${f === "all" ? t("sb_all_status") : (this.STATUS_LABEL[f] || f)}</option>`).join("");
+    sel.innerHTML = opts;
+    sel.value = this.activeTxnFilter || "all";
+    return "";
   },
 
   showMyBorrowing() {
@@ -1078,14 +1087,13 @@ const BorrowTx = {
     const data = BorrowStore.load();
 
     // status filters
-    const filterBar = document.getElementById("txn-filters");
-    if (filterBar) {
-      filterBar.innerHTML = this.txnFilterBarHTML();
-      filterBar.querySelectorAll("[data-txn-filter]").forEach((b) => {
-        b.addEventListener("click", () => {
-          this.activeTxnFilter = b.dataset.txnFilter;
-          this.renderActivityPanels();
-        });
+    this.txnFilterBarHTML();
+    const filterSel = document.getElementById("txn-filter-select");
+    if (filterSel && !filterSel.dataset.bound) {
+      filterSel.dataset.bound = "1";
+      filterSel.addEventListener("change", () => {
+        this.activeTxnFilter = filterSel.value;
+        this.renderActivityPanels();
       });
     }
 

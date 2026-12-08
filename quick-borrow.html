@@ -309,7 +309,6 @@
       <div class="qb-section__head">
         <div>
           <h2 class="qb-section__title">My Activity</h2>
-          <p class="qb-section__hint">Borrowing, lending and your listings — all in one place.</p>
         </div>
         <button type="button" class="btn-filter btn-filter--done" id="open-lend-btn">+ Lend an Item</button>
       </div>
@@ -318,9 +317,8 @@
         <button type="button" class="act-tab is-active" id="activity-tab-borrowing" data-acttab="borrowing" role="tab" aria-selected="true">My Borrowing</button>
         <button type="button" class="act-tab" id="activity-tab-lending" data-acttab="lending" role="tab" aria-selected="false">My Lending</button>
         <button type="button" class="act-tab" data-acttab="listings" role="tab" aria-selected="false">My Listings</button>
+        <select id="txn-filter-select" class="act-filter" aria-label="Filter by status"></select>
       </div>
-
-      <div class="store-filters" id="txn-filters" data-panel="borrowing"><!-- status filters built by borrow-tx.js --></div>
 
       <div class="act-panel" id="act-panel-borrowing" data-panel="borrowing">
         <div class="txn-grid" id="borrowing-grid"></div>
@@ -625,12 +623,12 @@
   <div class="toast" id="toast" role="status"></div>
 
   <script src="js/demo-users.js?v=1"></script>
-  <script src="js/main.js?v=215"></script>
+  <script src="js/main.js?v=216"></script>
   <script src="js/borrow-data.js?v=109"></script>
   <script src="js/qb-datetime.js?v=4"></script>
-  <script src="js/borrow.js?v=107"></script>
-  <script src="js/borrow-tx.js?v=105"></script>
-  <script src="js/borrow-lifecycle.js?v=102"></script>
+  <script src="js/borrow.js?v=108"></script>
+  <script src="js/borrow-tx.js?v=106"></script>
+  <script src="js/borrow-lifecycle.js?v=103"></script>
   <script src="js/borrow-rewards.js?v=102"></script>
   <script>
     // Page-level wiring: hero CTAs + filter collapse (kept inline to leave

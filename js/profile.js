@@ -39,6 +39,10 @@ const Account = {
   SAMPLES: [
     { email: "aisyah@student.uum.edu.my", name: "Nur Aisyah", verified: true },
     { email: "weijian@student.uum.edu.my", name: "Lim Wei Jian", verified: true },
+    { email: "danish@student.uum.edu.my", name: "Danish Hakim", verified: true },
+    { email: "meiling@student.uum.edu.my", name: "Choo Mei Ling", verified: true },
+    { email: "arvind@student.uum.edu.my", name: "Arvind Sivakumar", verified: true },
+    { email: "siti@student.uum.edu.my", name: "Siti Nurhaliza", verified: true },
   ],
 
   load() {
