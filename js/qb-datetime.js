@@ -21,6 +21,7 @@ const QBDatetime = (() => {
 
   let openPicker = null;
   let outsideHandler = null;
+  let reposition = null;
 
   function esc(s) {
     return String(s).replace(/[&<>"']/g, (c) =>
@@ -45,8 +46,11 @@ const QBDatetime = (() => {
     if (openPicker) {
       openPicker.panel.hidden = true;
       document.removeEventListener("mousedown", outsideHandler, true);
+      window.removeEventListener("scroll", reposition, true);
+      window.removeEventListener("resize", reposition);
       openPicker = null;
       outsideHandler = null;
+      reposition = null;
     }
   }
 
@@ -221,6 +225,20 @@ const QBDatetime = (() => {
       panel.style.left = left + "px";
       panel.style.top = (r.bottom + 8) + "px";
       openPicker = state;
+      // keep the fixed overlay anchored to the button while scrolling or
+      // resizing — without this the panel "freezes" in viewport space while
+      // the input moves under it
+      const reposition = () => {
+        if (openPicker !== state || panel.hidden) return;
+        const r = btn.getBoundingClientRect();
+        const w = panel.offsetWidth;
+        let l = r.left;
+        if (l + w > window.innerWidth - 12) l = Math.max(12, window.innerWidth - w - 12);
+        panel.style.left = l + "px";
+        panel.style.top = (r.bottom + 8) + "px";
+      };
+      window.addEventListener("scroll", reposition, true);
+      window.addEventListener("resize", reposition);
       outsideHandler = (e) => {
         if (!wrap.contains(e.target) && !panel.contains(e.target)) closeOpen();
       };

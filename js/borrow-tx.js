@@ -109,7 +109,21 @@ const BorrowTx = {
 
   /* ================= Borrowing request form ================= */
 
+  /* Account-dependent mutations require a signed-in main account. Returns
+   * true when allowed; otherwise shows a sign-in prompt and returns false.
+   * Uses the shared session directly — BorrowStore.currentUser() derives a
+   * default identity for signed-out browsing, so it cannot gate here. */
+  requireSignIn() {
+    const me = (typeof Account !== "undefined" && Account.current())
+      || (typeof currentAccount === "function" && currentAccount())
+      || null;
+    if (me) return true;
+    BorrowModule.toast(t("toast_signin_required"));
+    return false;
+  },
+
   openBorrowForm(itemId, preset) {
+    if (!this.requireSignIn()) return;
     const item = BorrowStore.findItem(itemId);
     if (!item) { BorrowModule.toast(t("toast_gone")); return; }
     const me = this.me();
@@ -145,7 +159,7 @@ const BorrowTx = {
         <div class="lend-grid">
           <div class="qb-field">
             <label for="bform-qty">${t("bf_qty")}</label>
-            <input type="number" id="bform-qty" min="1" max="1" step="1" value="1">
+            <input type="number" id="bform-qty" min="1" max="10" step="1" value="1">
             <p class="lend-field-msg" id="bform-avail" data-avail="1"></p>
           </div>
           <div class="qb-field">
@@ -234,7 +248,7 @@ const BorrowTx = {
           avail = Math.max(0, baseQty - BorrowStore.reservedQtyInWindow(item.id, start.toISOString(), end.toISOString()));
         }
       }
-      qtyEl.max = String(avail);
+      qtyEl.max = String(Math.min(avail, 10));
       availEl.dataset.avail = String(avail);
       availEl.textContent = `${avail} ${BorrowTx.i18n("bf_qty_avail")}`;
       if (avail === 0) {
@@ -311,8 +325,8 @@ const BorrowTx = {
     const urgency = document.getElementById("bform-urgency").value;
     const message = document.getElementById("bform-message").value.trim();
 
-    if (!Number.isInteger(qty) || qty < 1) {
-      return fail(`${t("bf_qty_range_a")}${baseQty}${t("bf_qty_range_b")}`);
+    if (!Number.isInteger(qty) || qty < 1 || qty > 10) {
+      return fail(`${t("bf_qty_range_a")}10${t("bf_qty_range_b")}`);
     }
     if (!date || !time) return fail("Please choose a collection date and time.");
     const start = new Date(`${date}T${time}`);
@@ -904,6 +918,7 @@ const BorrowTx = {
   /* ================= Community offers ================= */
 
   openOfferForm(requestId) {
+    if (!this.requireSignIn()) return;
     const r = BorrowStore.load().requests.find((x) => x.id === requestId);
     if (!r) return;
     const me = this.me();
