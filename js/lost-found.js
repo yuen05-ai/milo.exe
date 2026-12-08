@@ -1053,9 +1053,12 @@ const LF = {
       matchScores[m.lost.id] = Math.max(matchScores[m.lost.id] || 0, m.score);
     });
 
-    // PUBLIC Browse: open LOST reports only. Found items are never listed
-    // here — the finder sees them in My Reports, the owner via AI Matches.
-    let items = this.publicItems().filter((i) => {
+    // Browse shows every report, filtered by the All / Lost items / Found
+    // items chips. Returned/Closed items stay private to their participants
+    // (canSee rules unchanged).
+    let items = this.data.items.filter((i) => {
+      if (this.browseKind !== "all" && i.kind !== this.browseKind) return false;
+      if (!this.canSee(i)) return false;
       if (q && !i.name.toLowerCase().includes(q)) return false;
       if (cat && i.category !== cat) return false;
       if (loc && i.location !== loc) return false;
